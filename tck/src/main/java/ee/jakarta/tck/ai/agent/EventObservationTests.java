@@ -59,7 +59,7 @@ public class EventObservationTests {
         return ShrinkWrap.create(WebArchive.class, "eventobservation.war")
                 .addClasses(
                         AppScopedObserverAgent.class,
-                        EventObservationTriggerEvent.class,
+                        AppScopedTriggerEvent.class,
                         GeneralObservationEvent.class,
                         WorkflowScopedObserverAgent.class,
                         WorkflowScopedTriggerEvent.class,
@@ -111,7 +111,7 @@ public class EventObservationTests {
     @Inject
     Event<GeneralObservationEvent> generalEvents;
 
-    public record EventObservationTriggerEvent(String payload) {}
+    public record AppScopedTriggerEvent(String payload) {}
 
     public record GeneralObservationEvent(String payload) {}
 
@@ -127,7 +127,7 @@ public class EventObservationTests {
         ExecutionTraceRecorder trace;
 
         @Trigger
-        public void onTriggerEvent(@Observes EventObservationTriggerEvent event) {
+        public void onTriggerEvent(@Observes AppScopedTriggerEvent event) {
             trace.record(Phase.TRIGGER, "onTriggerEvent", event);
         }
 

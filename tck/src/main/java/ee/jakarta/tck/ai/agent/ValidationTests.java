@@ -65,8 +65,8 @@ public class ValidationTests {
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "validation.war")
                 .addClasses(
-                        ValidatedAgent.class,
-                        ValidationEvent.class,
+                        ActionValidatedAgent.class,
+                        ActionValidationEvent.class,
                         InputData.class,
                         UnhandledValidatedAgent.class,
                         UnhandledValidationEvent.class,
@@ -94,13 +94,13 @@ public class ValidationTests {
     public record InputData(@NotNull String value) {}
 
     @Inject
-    Event<ValidationEvent> events;
+    Event<ActionValidationEvent> actionEvents;
 
     /**
      * A non-{@code null} payload produces valid {@link InputData}, a
      * {@code null} payload input that fails validation.
      */
-    public record ValidationEvent(String payload) {}
+    public record ActionValidationEvent(String payload) {}
 
     /**
      * The {@code @Trigger} always runs and produces an {@link InputData}
@@ -111,13 +111,13 @@ public class ValidationTests {
      */
     @Agent
     @ApplicationScoped
-    public static class ValidatedAgent {
+    public static class ActionValidatedAgent {
 
         @Inject
         ExecutionTraceRecorder trace;
 
         @Trigger
-        public InputData onEvent(@Observes ValidationEvent event) {
+        public InputData onEvent(@Observes ActionValidationEvent event) {
             trace.record(Phase.TRIGGER, "onEvent", event);
             return new InputData(event.payload());
         }
@@ -142,7 +142,7 @@ public class ValidationTests {
     @Test
     public void validInputProceedsThroughAction() {
         trace.reset();
-        events.fire(new ValidationEvent("ok"));
+        actionEvents.fire(new ActionValidationEvent("ok"));
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
     }
@@ -156,7 +156,7 @@ public class ValidationTests {
     @Test
     public void invalidInputDoesNotRunActionBody() {
         trace.reset();
-        events.fire(new ValidationEvent(null));
+        actionEvents.fire(new ActionValidationEvent(null));
 
         assertFalse(trace.phases().contains(Phase.ACTION));
     }
@@ -171,7 +171,7 @@ public class ValidationTests {
     @Test
     public void invalidInputRoutedToHandler() {
         trace.reset();
-        events.fire(new ValidationEvent(null));
+        actionEvents.fire(new ActionValidationEvent(null));
 
         assertInstanceOf(
                 ConstraintViolationException.class,
@@ -184,8 +184,8 @@ public class ValidationTests {
     public record UnhandledValidationEvent(String payload) {}
 
     /**
-     * Like {@link ValidatedAgent} but with no {@code @OnException} method, so a
-     * validation failure has no matching handler and must propagate to the
+     * Like {@link ActionValidatedAgent} but with no {@code @OnException} method,
+     * so a validation failure has no matching handler and must propagate to the
      * container.
      */
     @Agent

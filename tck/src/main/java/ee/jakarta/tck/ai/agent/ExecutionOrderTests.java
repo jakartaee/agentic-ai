@@ -58,8 +58,8 @@ public class ExecutionOrderTests {
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "executionorder.war")
                 .addClasses(
-                        OrderAttrAgent.class,
-                        OrderAttrEvent.class,
+                        OrderAttributeAgent.class,
+                        OrderAttributeEvent.class,
                         PriorityAgent.class,
                         PriorityEvent.class,
                         PriorityOverOrderAgent.class,
@@ -125,9 +125,9 @@ public class ExecutionOrderTests {
     }
 
     @Inject
-    Event<OrderAttrEvent> orderAttrEvents;
+    Event<OrderAttributeEvent> orderAttributeEvents;
 
-    public record OrderAttrEvent(String payload) {}
+    public record OrderAttributeEvent(String payload) {}
 
     /**
      * Every action and decision declares {@code order}, as the consistency rule
@@ -135,13 +135,13 @@ public class ExecutionOrderTests {
      */
     @Agent
     @ApplicationScoped
-    public static class OrderAttrAgent {
+    public static class OrderAttributeAgent {
 
         @Inject
         ExecutionTraceRecorder trace;
 
         @Trigger
-        public void onEvent(@Observes OrderAttrEvent event) {
+        public void onEvent(@Observes OrderAttributeEvent event) {
             trace.record(Phase.TRIGGER, "onEvent", event);
         }
 
@@ -171,7 +171,7 @@ public class ExecutionOrderTests {
     @Test
     public void orderAttributeIsHonored() {
         trace.reset();
-        orderAttrEvents.fire(new OrderAttrEvent("x"));
+        orderAttributeEvents.fire(new OrderAttributeEvent("x"));
 
         assertEquals(List.of("onEvent", "first", "second", "third"), trace.methodNames());
     }
