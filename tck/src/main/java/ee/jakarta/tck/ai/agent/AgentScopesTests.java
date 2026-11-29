@@ -47,11 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 /**
  * Agent scopes (specification section <em>Agent Scopes</em>). {@code @WorkflowScoped} gives each
  * workflow its own instance, destroyed when the workflow ends however it ends;
- * {@code @ApplicationScoped} shares one instance across workflows and phases. That
- * {@code @WorkflowScoped} is the default is not tested here, since the signature test pins the
- * stereotype on {@code @Agent} and CDI applies it. The tests observe construction and
- * destruction through {@code @PostConstruct} and {@code @PreDestroy}, which CDI itself
- * guarantees, so they do not test those callbacks as such.
+ * {@code @ApplicationScoped} shares one instance across workflows and phases.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
  * {@code @BeforeEach} does not run reliably between methods of an Arquillian test class inside
