@@ -39,7 +39,7 @@ public class DeploymentErrorTwoOutcomeTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "deployerror-twooutcome.war")
-                .addClasses(TwoOutcomeAgent.class, DeploymentErrorEvent.class)
+                .addClasses(DeploymentErrorTwoOutcomeTests.class, TwoOutcomeAgent.class, DeploymentErrorEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 

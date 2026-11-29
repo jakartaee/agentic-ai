@@ -18,8 +18,13 @@ import org.jboss.shrinkwrap.api.Archive;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 
 /**
- * Arquillian archive processor that adds the test class, the TCK's recorders and test helpers
- * to every {@link WebArchive} before it is deployed to the container.
+ * Arquillian archive processor that adds the TCK's recorders and test helpers to every testable
+ * {@link WebArchive} before it is deployed to the container.
+ *
+ * <p>Arquillian applies archive processors only to testable deployments, so this processor never
+ * sees a {@code @ShouldThrowException} deployment. Such a deployment adds its own test class instead,
+ * because its nested fixtures cannot be loaded without it. Arquillian adds the test class to every
+ * testable archive.
  */
 public class TckArchiveProcessor implements ApplicationArchiveProcessor {
 
@@ -28,11 +33,6 @@ public class TckArchiveProcessor implements ApplicationArchiveProcessor {
         if (!(applicationArchive instanceof WebArchive webArchive)) {
             return;
         }
-
-        // Fixtures are nested in the test class, and CDI cannot load a nested class without its
-        // enclosing class. Arquillian adds the test class only to testable archives, so a deployment
-        // marked {@code @ShouldThrowException} would otherwise lack it.
-        webArchive.addClass(testClass.getJavaClass());
         webArchive.addClasses(ExecutionTraceRecorder.class, LifecycleRecorder.class, Causes.class);
     }
 }

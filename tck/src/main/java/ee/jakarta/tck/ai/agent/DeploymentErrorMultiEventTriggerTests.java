@@ -37,7 +37,11 @@ public class DeploymentErrorMultiEventTriggerTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "deployerror-multievent.war")
-                .addClasses(MultiEventTriggerAgent.class, DeploymentErrorEvent.class, SecondTriggerEvent.class)
+                .addClasses(
+                        DeploymentErrorMultiEventTriggerTests.class,
+                        MultiEventTriggerAgent.class,
+                        DeploymentErrorEvent.class,
+                        SecondTriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 

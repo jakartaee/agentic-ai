@@ -41,7 +41,8 @@ public class DeploymentErrorMixedPriorityTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "deployerror-mixedpriority.war")
-                .addClasses(MixedPriorityAgent.class, DeploymentErrorEvent.class)
+                .addClasses(
+                        DeploymentErrorMixedPriorityTests.class, MixedPriorityAgent.class, DeploymentErrorEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 

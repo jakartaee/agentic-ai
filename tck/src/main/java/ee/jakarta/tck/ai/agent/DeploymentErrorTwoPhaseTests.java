@@ -40,7 +40,7 @@ public class DeploymentErrorTwoPhaseTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "deployerror-twophase.war")
-                .addClasses(TwoPhaseMethodAgent.class, TwoPhaseMethodEvent.class)
+                .addClasses(DeploymentErrorTwoPhaseTests.class, TwoPhaseMethodAgent.class, TwoPhaseMethodEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 

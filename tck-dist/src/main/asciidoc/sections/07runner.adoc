@@ -48,3 +48,7 @@ The starter ships a commented template.
 
 Deployment archives are complete as the TCK builds them.
 If your runtime needs an additional deployment descriptor in every archive, add it with your own Arquillian `ApplicationArchiveProcessor`, registered through `META-INF/services/org.jboss.arquillian.core.spi.LoadableExtension` in the runner project.
+
+Some adapters report a failed deployment as their own exception carrying the server's message, with no `jakarta.enterprise.inject.spi.DeploymentException` in the chain.
+The deployment-error tests then fail even though the deployment failed as expected.
+For such an adapter, register an Arquillian `DeploymentExceptionTransformer` in the same `LoadableExtension` that maps the failure back to `DeploymentException`, as runners for the CDI TCK do.
