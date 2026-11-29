@@ -17,8 +17,8 @@ import org.jboss.arquillian.core.spi.LoadableExtension;
 
 /**
  * Registers the {@link TckArchiveProcessor} as an Arquillian
- * {@link ApplicationArchiveProcessor} so the TCK framework classes are
- * added to every deployment archive before it reaches the container.
+ * {@link ApplicationArchiveProcessor} so the test class and the TCK framework
+ * classes are added to every deployment archive before it reaches the container.
  */
 public class TckLoadableExtension implements LoadableExtension {
 
