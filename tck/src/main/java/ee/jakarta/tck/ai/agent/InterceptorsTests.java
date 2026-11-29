@@ -47,7 +47,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Agents as CDI beans (specification section <em>Interceptors</em>). CDI interceptors apply to an
+ * Interceptors (specification section <em>Interceptors</em>). CDI interceptors apply to an
  * agent's phases, which holds only if the implementation invokes them through the bean rather than
  * on the raw instance. What CDI guarantees for any managed bean, such as injection and discovery,
  * is left to the CDI TCK.
@@ -58,7 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class CdiBeanTests {
+public class InterceptorsTests {
 
     // AgentInterceptorImpl carries no @Priority. Enabling it both ways would enable it twice.
     private static final String BEANS_XML = """
@@ -76,7 +76,7 @@ public class CdiBeanTests {
 
     @Deployment
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "cdibeans.war")
+        return ShrinkWrap.create(WebArchive.class, "interceptors.war")
                 .addClasses(
                         InterceptedAgent.class,
                         InterceptedEvent.class,
