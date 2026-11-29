@@ -36,11 +36,14 @@ setting up the runner.
 
 The TCK jar registers an Arquillian `ApplicationArchiveProcessor` through
 `META-INF/services`.
-It adds to every test archive two CDI beans the tests inject, both in
+It adds to every test archive three CDI beans the tests inject, all in
 `ee.jakarta.tck.ai.agent.framework`.
 `ExecutionTraceRecorder` records the order in which workflow phases run and the
 values they receive.
 `LifecycleRecorder` records which agent instances are constructed and destroyed.
+`ConcurrencyCoordinator` starts several workflows from their own threads and
+holds them until all of them are in progress, so a test can check that
+concurrent workflows stay isolated.
 It also adds `Causes`, a helper the tests use to find an expected exception
 anywhere in a cause chain, since an implementation may wrap an agent's exception
 in its own.
