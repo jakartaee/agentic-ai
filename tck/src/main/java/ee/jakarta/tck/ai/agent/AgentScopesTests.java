@@ -71,19 +71,13 @@ public class AgentScopesTests {
     }
 
     @Inject
-    Event<LifecycleSpyEvent> lifecycleSpyEvents;
-
-    @Inject
-    Event<DecisionStopEvent> decisionStopEvents;
-
-    @Inject
-    Event<SingletonCdiEvent> singletonEvents;
-
-    @Inject
     ExecutionTraceRecorder trace;
 
     @Inject
     LifecycleRecorder lifecycle;
+
+    @Inject
+    Event<LifecycleSpyEvent> lifecycleSpyEvents;
 
     public record LifecycleSpyEvent(String payload) {}
 
@@ -204,6 +198,9 @@ public class AgentScopesTests {
         assertEquals(lifecycle.constructed(LifecycleSpyAgent.class), lifecycle.destroyed(LifecycleSpyAgent.class));
     }
 
+    @Inject
+    Event<DecisionStopEvent> decisionStopEvents;
+
     public record DecisionStopEvent(String payload) {}
 
     /** Its {@code @Decision} returns {@code false}, so the workflow ends before the action. */
@@ -269,6 +266,9 @@ public class AgentScopesTests {
         assertEquals(
                 lifecycle.constructed(DecisionStopSpyAgent.class), lifecycle.destroyed(DecisionStopSpyAgent.class));
     }
+
+    @Inject
+    Event<SingletonCdiEvent> singletonEvents;
 
     public record SingletonCdiEvent(String payload) {}
 

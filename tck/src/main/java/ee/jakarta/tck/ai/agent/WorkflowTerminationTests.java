@@ -69,19 +69,10 @@ public class WorkflowTerminationTests {
     }
 
     @Inject
-    Event<BooleanTerminationEvent> booleanEvents;
-
-    @Inject
-    Event<ResultTerminationEvent> resultEvents;
-
-    @Inject
-    Event<ObjectTerminationEvent> objectEvents;
-
-    @Inject
-    Event<BranchingEvent> branchingEvents;
-
-    @Inject
     ExecutionTraceRecorder trace;
+
+    @Inject
+    Event<BooleanTerminationEvent> booleanEvents;
 
     public record BooleanTerminationEvent(String payload) {}
 
@@ -126,6 +117,9 @@ public class WorkflowTerminationTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION), trace.phases());
     }
+
+    @Inject
+    Event<ResultTerminationEvent> resultEvents;
 
     public record ResultTerminationEvent(String payload) {}
 
@@ -188,6 +182,9 @@ public class WorkflowTerminationTests {
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.OUTCOME), trace.phases());
     }
 
+    @Inject
+    Event<ObjectTerminationEvent> objectEvents;
+
     public record ObjectTerminationEvent(String payload) {}
 
     public record ObjectTerminationDecision(String reason) {}
@@ -233,6 +230,9 @@ public class WorkflowTerminationTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION), trace.phases());
     }
+
+    @Inject
+    Event<BranchingEvent> branchingEvents;
 
     public record BranchingEvent(String payload) {}
 

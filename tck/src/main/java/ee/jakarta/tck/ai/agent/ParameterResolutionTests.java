@@ -78,22 +78,10 @@ public class ParameterResolutionTests {
     }
 
     @Inject
-    Event<LlmParameterEvent> llmParameterEvents;
-
-    @Inject
-    Event<ResolutionOrderEvent> resolutionOrderEvents;
-
-    @Inject
-    Event<DataPropagationEvent> dataPropagationEvents;
-
-    @Inject
-    Event<ResultDetailsEvent> resultDetailsEvents;
-
-    @Inject
-    Event<SameTypeEvent> sameTypeEvents;
-
-    @Inject
     ExecutionTraceRecorder trace;
+
+    @Inject
+    Event<LlmParameterEvent> llmParameterEvents;
 
     public record LlmParameterEvent(String payload) {}
 
@@ -151,6 +139,9 @@ public class ParameterResolutionTests {
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME), trace.phases());
         assertInstanceOf(LargeLanguageModel.class, trace.entry(Phase.ACTION).args()[1]);
     }
+
+    @Inject
+    Event<ResolutionOrderEvent> resolutionOrderEvents;
 
     public record ResolutionOrderEvent(String payload) {}
 
@@ -221,6 +212,9 @@ public class ParameterResolutionTests {
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.OUTCOME), trace.phases());
         assertInstanceOf(ResolutionCdiBean.class, trace.entry(Phase.ACTION).args()[2]);
     }
+
+    @Inject
+    Event<DataPropagationEvent> dataPropagationEvents;
 
     public record DataPropagationEvent(String input) {}
 
@@ -314,6 +308,9 @@ public class ParameterResolutionTests {
         assertInstanceOf(ActionOutput.class, outcomeArgs[3]);
     }
 
+    @Inject
+    Event<ResultDetailsEvent> resultDetailsEvents;
+
     public record ResultDetailsEvent(String input) {}
 
     /** Carried as the {@code details} of the {@code Result} that the decision below returns. */
@@ -365,6 +362,9 @@ public class ParameterResolutionTests {
                                 DecisionDetails.class, trace.entry(Phase.ACTION).args()[0])
                         .value());
     }
+
+    @Inject
+    Event<SameTypeEvent> sameTypeEvents;
 
     public record SameTypeEvent(String input) {}
 

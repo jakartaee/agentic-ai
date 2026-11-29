@@ -82,31 +82,7 @@ public class OnExceptionTests {
     }
 
     @Inject
-    Event<RecoveryEvent> recoveryEvents;
-
-    @Inject
-    Event<PropagationEvent> propagationEvents;
-
-    @Inject
-    Event<HierarchyEvent> hierarchyEvents;
-
-    @Inject
-    Event<RecursiveGuardEvent> recursiveGuardEvents;
-
-    @Inject
-    Event<PhaseFailureEvent> phaseFailureEvents;
-
-    @Inject
-    Event<NoHandlerEvent> noHandlerEvents;
-
-    @Inject
-    Event<StatefulHandlerEvent> statefulHandlerEvents;
-
-    @Inject
     ExecutionTraceRecorder trace;
-
-    @Inject
-    PhaseFailureAgent phaseFailureAgent;
 
     public static class AgentDomainException extends RuntimeException {
 
@@ -124,6 +100,9 @@ public class OnExceptionTests {
                 Causes.first(thrown, AgentDomainException.class),
                 "No AgentDomainException in the cause chain of " + thrown);
     }
+
+    @Inject
+    Event<RecoveryEvent> recoveryEvents;
 
     public record RecoveryEvent(String payload) {}
 
@@ -170,6 +149,9 @@ public class OnExceptionTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.ON_EXCEPTION, Phase.OUTCOME), trace.phases());
     }
+
+    @Inject
+    Event<PropagationEvent> propagationEvents;
 
     public record PropagationEvent(String payload) {}
 
@@ -232,6 +214,9 @@ public class OnExceptionTests {
         assertSame(cause, trace.entry(Phase.ON_EXCEPTION).args()[0]);
     }
 
+    @Inject
+    Event<RecursiveGuardEvent> recursiveGuardEvents;
+
     public record RecursiveGuardEvent(String payload) {}
 
     @Agent
@@ -274,6 +259,9 @@ public class OnExceptionTests {
         assertEquals(
                 1, trace.phases().stream().filter(p -> p == Phase.ON_EXCEPTION).count());
     }
+
+    @Inject
+    Event<HierarchyEvent> hierarchyEvents;
 
     public static class SpecificDomainException extends AgentDomainException {
 
@@ -328,6 +316,12 @@ public class OnExceptionTests {
 
         assertEquals("onSpecific", trace.entry(Phase.ON_EXCEPTION).methodName());
     }
+
+    @Inject
+    Event<PhaseFailureEvent> phaseFailureEvents;
+
+    @Inject
+    PhaseFailureAgent phaseFailureAgent;
 
     public record PhaseFailureEvent(String payload) {}
 
@@ -440,6 +434,9 @@ public class OnExceptionTests {
         assertTrue(trace.phases().containsAll(List.of(Phase.TRIGGER, Phase.OUTCOME, Phase.ON_EXCEPTION)));
     }
 
+    @Inject
+    Event<NoHandlerEvent> noHandlerEvents;
+
     public record NoHandlerEvent(String payload) {}
 
     @Agent
@@ -480,6 +477,9 @@ public class OnExceptionTests {
         agentExceptionIn(thrown);
         assertFalse(trace.phases().contains(Phase.OUTCOME));
     }
+
+    @Inject
+    Event<StatefulHandlerEvent> statefulHandlerEvents;
 
     public record StatefulHandlerEvent(String payload) {}
 

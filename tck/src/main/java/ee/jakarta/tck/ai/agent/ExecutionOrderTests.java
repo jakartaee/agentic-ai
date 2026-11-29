@@ -70,19 +70,10 @@ public class ExecutionOrderTests {
     }
 
     @Inject
-    Event<OrderAttrEvent> orderAttrEvents;
-
-    @Inject
-    Event<PriorityEvent> priorityEvents;
-
-    @Inject
-    Event<PriorityOverOrderEvent> priorityOverOrderEvents;
+    ExecutionTraceRecorder trace;
 
     @Inject
     Event<AnchoredEvent> anchoredEvents;
-
-    @Inject
-    ExecutionTraceRecorder trace;
 
     public record AnchoredEvent(String payload) {}
 
@@ -131,6 +122,9 @@ public class ExecutionOrderTests {
         assertEquals(List.of("onEvent", "act", "decide", "finish"), trace.methodNames());
     }
 
+    @Inject
+    Event<OrderAttrEvent> orderAttrEvents;
+
     public record OrderAttrEvent(String payload) {}
 
     /** Every action and decision declares {@code order}, as the consistency rule requires. */
@@ -176,6 +170,9 @@ public class ExecutionOrderTests {
 
         assertEquals(List.of("onEvent", "first", "second", "third"), trace.methodNames());
     }
+
+    @Inject
+    Event<PriorityEvent> priorityEvents;
 
     public record PriorityEvent(String payload) {}
 
@@ -225,6 +222,9 @@ public class ExecutionOrderTests {
 
         assertEquals(List.of("onEvent", "first", "second", "third"), trace.methodNames());
     }
+
+    @Inject
+    Event<PriorityOverOrderEvent> priorityOverOrderEvents;
 
     public record PriorityOverOrderEvent(String payload) {}
 

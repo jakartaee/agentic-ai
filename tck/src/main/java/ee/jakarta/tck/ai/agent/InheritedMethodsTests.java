@@ -61,12 +61,6 @@ public class InheritedMethodsTests {
     }
 
     @Inject
-    Event<InheritEvent> inheritEvents;
-
-    @Inject
-    Event<OverrideEvent> overrideEvents;
-
-    @Inject
     ExecutionTraceRecorder trace;
 
     /**
@@ -83,6 +77,9 @@ public class InheritedMethodsTests {
             trace.record(Phase.ACTION, "act");
         }
     }
+
+    @Inject
+    Event<InheritEvent> inheritEvents;
 
     public record InheritEvent(String payload) {}
 
@@ -109,6 +106,9 @@ public class InheritedMethodsTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
     }
+
+    @Inject
+    Event<OverrideEvent> overrideEvents;
 
     public record OverrideEvent(String payload) {}
 

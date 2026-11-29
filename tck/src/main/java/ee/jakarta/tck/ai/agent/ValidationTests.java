@@ -84,24 +84,6 @@ public class ValidationTests {
     }
 
     @Inject
-    Event<ValidationEvent> events;
-
-    @Inject
-    Event<UnhandledValidationEvent> unhandledEvents;
-
-    @Inject
-    Event<TriggerValidationEvent> triggerEvents;
-
-    @Inject
-    Event<DecisionValidationEvent> decisionEvents;
-
-    @Inject
-    Event<HandlerValidationEvent> handlerEvents;
-
-    @Inject
-    Event<OutcomeValidationEvent> outcomeEvents;
-
-    @Inject
     ExecutionTraceRecorder trace;
 
     /**
@@ -109,6 +91,9 @@ public class ValidationTests {
      * {@code null} {@code value} violates its {@code @NotNull} constraint.
      */
     public record InputData(@NotNull String value) {}
+
+    @Inject
+    Event<ValidationEvent> events;
 
     /**
      * A non-{@code null} payload produces valid {@link InputData}, a {@code null} payload input
@@ -189,6 +174,9 @@ public class ValidationTests {
                 trace.entry(Phase.ON_EXCEPTION).args()[0]);
     }
 
+    @Inject
+    Event<UnhandledValidationEvent> unhandledEvents;
+
     public record UnhandledValidationEvent(String payload) {}
 
     /**
@@ -229,6 +217,9 @@ public class ValidationTests {
         assertInstanceOf(ConstraintViolationException.class, Causes.first(thrown, ConstraintViolationException.class));
         assertFalse(trace.phases().contains(Phase.ACTION));
     }
+
+    @Inject
+    Event<TriggerValidationEvent> triggerEvents;
 
     /** Carries a constraint of its own, so validation applies to the {@code @Trigger} parameter itself. */
     public record TriggerValidationEvent(@NotNull String payload) {}
@@ -274,6 +265,9 @@ public class ValidationTests {
                 ConstraintViolationException.class,
                 trace.entry(Phase.ON_EXCEPTION).args()[0]);
     }
+
+    @Inject
+    Event<DecisionValidationEvent> decisionEvents;
 
     public record DecisionValidationEvent(String payload) {}
 
@@ -341,6 +335,9 @@ public class ValidationTests {
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION), trace.phases());
     }
 
+    @Inject
+    Event<OutcomeValidationEvent> outcomeEvents;
+
     public record OutcomeValidationEvent(String payload) {}
 
     /**
@@ -398,6 +395,9 @@ public class ValidationTests {
         outcomeEvents.fire(new OutcomeValidationEvent("ok"));
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME), trace.phases());
     }
+
+    @Inject
+    Event<HandlerValidationEvent> handlerEvents;
 
     public static class AgentDomainException extends RuntimeException {
 

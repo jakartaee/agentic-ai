@@ -79,12 +79,6 @@ public class LargeLanguageModelTests {
     Event<LlmProbeEvent> probes;
 
     @Inject
-    Event<LlmQuerierEvent> queries;
-
-    @Inject
-    Event<LlmFailureEvent> failures;
-
-    @Inject
     ExecutionTraceRecorder trace;
 
     @Inject
@@ -426,6 +420,9 @@ public class LargeLanguageModelTests {
         assertInstanceOf(LLMException.class, probe(llm -> llm.query("not json {}", PersonFixture.class, "x")));
     }
 
+    @Inject
+    Event<LlmFailureEvent> failures;
+
     public record LlmFailureEvent(String payload) {}
 
     @Agent
@@ -483,6 +480,9 @@ public class LargeLanguageModelTests {
     public void facadeIsUsableOutsideWorkflowContext() {
         assertEquals("Hello \"Alice\"", llm.query("Hello {}", "Alice"));
     }
+
+    @Inject
+    Event<LlmQuerierEvent> queries;
 
     public record LlmQuerierEvent(String payload) {}
 

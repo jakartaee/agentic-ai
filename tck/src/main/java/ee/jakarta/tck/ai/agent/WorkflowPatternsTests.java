@@ -70,25 +70,10 @@ public class WorkflowPatternsTests {
     }
 
     @Inject
-    Event<MinimalistEvent> minimalistEvents;
-
-    @Inject
-    Event<TriggerActionEvent> triggerActionEvents;
-
-    @Inject
-    Event<NoOutcomeEvent> noOutcomeEvents;
-
-    @Inject
-    Event<LinearEvent> linearEvents;
-
-    @Inject
-    Event<OutcomeOnlyEvent> outcomeOnlyEvents;
-
-    @Inject
-    Event<IntermixedEvent> intermixedEvents;
-
-    @Inject
     ExecutionTraceRecorder trace;
+
+    @Inject
+    Event<MinimalistEvent> minimalistEvents;
 
     public record MinimalistEvent(String payload) {}
 
@@ -118,6 +103,9 @@ public class WorkflowPatternsTests {
 
         assertEquals(List.of(Phase.TRIGGER), trace.phases());
     }
+
+    @Inject
+    Event<TriggerActionEvent> triggerActionEvents;
 
     public record TriggerActionEvent(String payload) {}
 
@@ -153,6 +141,9 @@ public class WorkflowPatternsTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
     }
+
+    @Inject
+    Event<NoOutcomeEvent> noOutcomeEvents;
 
     public record NoOutcomeEvent(String payload) {}
 
@@ -192,6 +183,9 @@ public class WorkflowPatternsTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION), trace.phases());
     }
+
+    @Inject
+    Event<LinearEvent> linearEvents;
 
     public record LinearEvent(String payload) {}
 
@@ -243,6 +237,9 @@ public class WorkflowPatternsTests {
         assertEquals(List.of("onEvent", "firstAction", "secondAction", "thirdAction", "finish"), trace.methodNames());
     }
 
+    @Inject
+    Event<OutcomeOnlyEvent> outcomeOnlyEvents;
+
     public record OutcomeOnlyEvent(String payload) {}
 
     @Agent
@@ -282,6 +279,9 @@ public class WorkflowPatternsTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.OUTCOME), trace.phases());
     }
+
+    @Inject
+    Event<IntermixedEvent> intermixedEvents;
 
     public record IntermixedEvent(String payload) {}
 

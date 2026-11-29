@@ -68,16 +68,10 @@ public class EventObservationTests {
     }
 
     @Inject
-    Event<GeneralObservationEvent> generalEvents;
+    ExecutionTraceRecorder trace;
 
     @Inject
     Event<WorkflowScopedTriggerEvent> workflowScopedEvents;
-
-    @Inject
-    Event<ImplicitObservesEvent> implicitObservesEvents;
-
-    @Inject
-    ExecutionTraceRecorder trace;
 
     public record WorkflowScopedTriggerEvent(String payload) {}
 
@@ -108,6 +102,9 @@ public class EventObservationTests {
         assertEquals(List.of(Phase.TRIGGER), trace.phases());
         assertEquals(List.of("onTriggerEvent"), trace.methodNames());
     }
+
+    @Inject
+    Event<GeneralObservationEvent> generalEvents;
 
     public record EventObservationTriggerEvent(String payload) {}
 
@@ -145,6 +142,9 @@ public class EventObservationTests {
 
         assertEquals(List.of("onGeneralEvent"), trace.methodNames());
     }
+
+    @Inject
+    Event<ImplicitObservesEvent> implicitObservesEvents;
 
     public record ImplicitObservesEvent(String payload) {}
 
