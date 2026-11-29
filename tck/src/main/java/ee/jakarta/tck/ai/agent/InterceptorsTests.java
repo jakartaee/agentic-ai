@@ -16,11 +16,12 @@ import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder.Phase;
 import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
+import jakarta.ai.agent.Decision;
+import jakarta.ai.agent.OnException;
 import jakarta.ai.agent.Outcome;
 import jakarta.ai.agent.Trigger;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
-import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.interceptor.AroundInvoke;
 import jakarta.interceptor.Interceptor;
@@ -46,7 +47,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Agents as CDI beans (specification section <em>Interceptors</em>). CDI interceptors apply to an
+ * Interceptors (specification section <em>Interceptors</em>). CDI interceptors apply to an
  * agent's phases, which holds only if the implementation invokes them through the bean rather than
  * on the raw instance. What CDI guarantees for any managed bean, such as injection and discovery,
  * is left to the CDI TCK.
@@ -57,7 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class CdiBeanTests {
+public class InterceptorsTests {
 
     // AgentInterceptorImpl carries no @Priority. Enabling it both ways would enable it twice.
     private static final String BEANS_XML = """
@@ -75,7 +76,7 @@ public class CdiBeanTests {
 
     @Deployment
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "cdibeans.war")
+        return ShrinkWrap.create(WebArchive.class, "interceptors.war")
                 .addClasses(
                         InterceptedAgent.class,
                         InterceptedEvent.class,
@@ -107,9 +108,11 @@ public class CdiBeanTests {
         @AroundInvoke
         public Object intercept(InvocationContext ctx) throws Exception {
             trace.record(Phase.ACTION, "interceptorBefore", ctx.getMethod().getName());
-            Object result = ctx.proceed();
-            trace.record(Phase.ACTION, "interceptorAfter", ctx.getMethod().getName());
-            return result;
+            try {
+                return ctx.proceed();
+            } finally {
+                trace.record(Phase.ACTION, "interceptorAfter", ctx.getMethod().getName());
+            }
         }
     }
 
@@ -122,43 +125,66 @@ public class CdiBeanTests {
         @Inject
         ExecutionTraceRecorder trace;
 
+        // No @Observes, so the implementation rather than CDI event delivery invokes the trigger.
         @Trigger
-        public void onEvent(@Observes InterceptedEvent event) {
+        @AgentInterceptorBinding
+        public void onEvent(InterceptedEvent event) {
             trace.record(Phase.TRIGGER, "onEvent", event);
         }
 
-        @Action
+        @Decision(order = 1)
+        @AgentInterceptorBinding
+        public boolean decide(InterceptedEvent event) {
+            trace.record(Phase.DECISION, "decide", event);
+            return true;
+        }
+
+        @Action(order = 2)
         @AgentInterceptorBinding
         public void process(InterceptedEvent event) {
             trace.record(Phase.ACTION, "process", event);
+            throw new IllegalStateException("Simulated action failure");
         }
 
-        // Bound to the @Outcome phase too, which shows that interception applies to every
-        // phase the implementation dispatches, not only @Action.
         @Outcome
         @AgentInterceptorBinding
         public void finish(InterceptedEvent event) {
             trace.record(Phase.OUTCOME, "finish", event);
         }
+
+        @OnException
+        @AgentInterceptorBinding
+        public void handle(IllegalStateException ex) {
+            trace.record(Phase.ON_EXCEPTION, "handle", ex);
+        }
     }
 
     /**
-     * A CDI interceptor bound through a custom {@code @InterceptorBinding} runs before and after
-     * every phase it is bound to, here the {@code @Action} and the {@code @Outcome}.
+     * A CDI interceptor bound through a custom {@code @InterceptorBinding} runs around every phase:
+     * the {@code @Trigger}, the {@code @Decision}, the {@code @Action}, the {@code @OnException}
+     * handler for the action's exception, and the {@code @Outcome}.
      *
      * <p>Specification section {@code interceptors}.
      */
     @Test
-    public void cdiInterceptorExecutesAroundActionAndOutcome() {
+    public void cdiInterceptorExecutesAroundEveryPhase() {
         trace.reset();
         interceptedEvents.fire(new InterceptedEvent("test"));
 
         List<String> names = trace.methodNames();
         assertEquals(
                 List.of(
+                        "interceptorBefore",
                         "onEvent",
+                        "interceptorAfter",
+                        "interceptorBefore",
+                        "decide",
+                        "interceptorAfter",
                         "interceptorBefore",
                         "process",
+                        "interceptorAfter",
+                        "interceptorBefore",
+                        "handle",
                         "interceptorAfter",
                         "interceptorBefore",
                         "finish",

@@ -189,12 +189,11 @@ public class ParameterResolutionTests {
         resolutionOrderEvents.fire(new ResolutionOrderEvent("event-payload"));
 
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.OUTCOME), trace.phases());
-        trace.entries().stream()
-                .filter(e -> e.phase() != Phase.TRIGGER)
-                .forEach(e -> assertEquals(
-                        "event-payload",
-                        assertInstanceOf(ResolutionOrderEvent.class, e.args()[0])
-                                .payload()));
+        for (Object event : trace.argsAt(0)) {
+            assertEquals(
+                    "event-payload",
+                    assertInstanceOf(ResolutionOrderEvent.class, event).payload());
+        }
     }
 
     /**

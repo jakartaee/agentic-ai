@@ -65,9 +65,30 @@ public class ExecutionTraceRecorder {
                 .orElseThrow(() -> new AssertionError("No " + phase + " entry was recorded. The trace is " + phases()));
     }
 
+    /**
+     * The first recorded entry of the named method, for when several agents record the same phase.
+     *
+     * @throws AssertionError if the method recorded no entry
+     */
+    public TraceEntry entry(String methodName) {
+        return entries.stream()
+                .filter(entry -> entry.methodName().equals(methodName))
+                .findFirst()
+                .orElseThrow(() ->
+                        new AssertionError("No " + methodName + " entry was recorded. The trace is " + methodNames()));
+    }
+
     /** The phase of every recorded entry, in the order they were recorded. */
     public List<Phase> phases() {
         return entries.stream().map(TraceEntry::phase).toList();
+    }
+
+    /**
+     * The argument at the given position of every recorded entry, in the order they were
+     * recorded, for when each phase records a value such as the id of the instance serving it.
+     */
+    public List<Object> argsAt(int position) {
+        return entries.stream().map(entry -> entry.args()[position]).toList();
     }
 
     /** The names of the methods that ran, in the order they were recorded. */
