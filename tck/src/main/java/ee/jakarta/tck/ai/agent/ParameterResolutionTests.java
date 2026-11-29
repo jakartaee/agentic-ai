@@ -119,11 +119,7 @@ public class ParameterResolutionTests {
         llmParameterEvents.fire(new LlmParameterEvent("my-payload"));
 
         assertEquals(
-                "my-payload",
-                assertInstanceOf(
-                                LlmParameterEvent.class,
-                                trace.entry(Phase.TRIGGER).args()[0])
-                        .payload());
+                new LlmParameterEvent("my-payload"), trace.entry(Phase.TRIGGER).args()[0]);
     }
 
     /**

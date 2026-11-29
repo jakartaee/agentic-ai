@@ -34,7 +34,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
  * Event observation (specification section <em>Event Observation Rules</em>).
@@ -153,11 +152,8 @@ public class EventObservationTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
         assertEquals(
-                "test",
-                assertInstanceOf(
-                                AppScopedImplicitObservesEvent.class,
-                                trace.entry(Phase.TRIGGER).args()[0])
-                        .payload());
+                new AppScopedImplicitObservesEvent("test"),
+                trace.entry(Phase.TRIGGER).args()[0]);
     }
 
     @Inject
@@ -201,10 +197,7 @@ public class EventObservationTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
         assertEquals(
-                "test",
-                assertInstanceOf(
-                                WorkflowScopedImplicitObservesEvent.class,
-                                trace.entry(Phase.TRIGGER).args()[0])
-                        .payload());
+                new WorkflowScopedImplicitObservesEvent("test"),
+                trace.entry(Phase.TRIGGER).args()[0]);
     }
 }
