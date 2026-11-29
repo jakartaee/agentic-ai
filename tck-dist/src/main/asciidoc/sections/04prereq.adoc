@@ -49,7 +49,8 @@ they cannot be loaded without it.
 Arquillian adds the test class to every testable archive.
 A deployment that is expected to fail is not testable.
 Arquillian neither adds the test class to it nor runs the extension on it, so
-each `DeploymentError*Tests` deployment adds its own test class.
+each deployment-error test class, which expects its deployment to fail with
+`@ShouldThrowException`, adds itself to that deployment.
 
 The TCK deploys no `LargeLanguageModel`.
 The bean the tests receive is the implementation's own facade, and the TCK

@@ -15,7 +15,6 @@ package ee.jakarta.tck.ai.agent;
 import jakarta.ai.agent.Agent;
 import jakarta.ai.agent.Trigger;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.spi.DeploymentException;
 import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.container.test.api.ShouldThrowException;
@@ -28,19 +27,19 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * An agent with more than one {@code @Trigger} method must be rejected at
- * deployment time (<em>@Trigger cardinality</em>).
+ * A {@code @Trigger} method declaring more than one event parameter must be
+ * rejected at deployment time (<em>@Trigger invocation</em>).
  */
 @ExtendWith(ArquillianExtension.class)
-public class DeploymentErrorTwoTriggerTests {
+public class TriggerInvocationTwoEventsTests {
 
     @Deployment
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "deployerror-twotrigger.war")
+        return ShrinkWrap.create(WebArchive.class, "triggerinvocation-twoevents.war")
                 .addClasses(
-                        DeploymentErrorTwoTriggerTests.class,
-                        TwoTriggerAgent.class,
+                        TriggerInvocationTwoEventsTests.class,
+                        MultiEventTriggerAgent.class,
                         DeploymentErrorEvent.class,
                         SecondTriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
@@ -50,25 +49,27 @@ public class DeploymentErrorTwoTriggerTests {
 
     public record SecondTriggerEvent(String payload) {}
 
+    /**
+     * Neither event parameter carries {@code @Observes}, so plain CDI accepts
+     * the method and only the rule that a trigger has exactly one event
+     * parameter can reject this agent.
+     */
     @Agent
     @ApplicationScoped
-    public static class TwoTriggerAgent {
+    public static class MultiEventTriggerAgent {
 
         @Trigger
-        public void onFirst(@Observes DeploymentErrorEvent event) {}
-
-        @Trigger
-        public void onSecond(@Observes SecondTriggerEvent event) {}
+        public void onEvent(DeploymentErrorEvent first, SecondTriggerEvent second) {}
     }
 
     /**
-     * An agent declaring more than one {@code @Trigger} method is a deployment
-     * error.
+     * A {@code @Trigger} method declaring more than one event parameter is a
+     * deployment error.
      *
-     * <p>Specification section {@code trigger-cardinality}.
+     * <p>Specification section {@code trigger-invocation}.
      */
     @Test
-    public void multipleTriggersAreRejected() {
+    public void multipleEventParametersAreRejected() {
         // Verified by @ShouldThrowException on the deployment.
     }
 }

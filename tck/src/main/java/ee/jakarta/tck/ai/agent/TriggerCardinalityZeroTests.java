@@ -14,10 +14,7 @@ package ee.jakarta.tck.ai.agent;
 
 import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
-import jakarta.ai.agent.Decision;
-import jakarta.ai.agent.Trigger;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.spi.DeploymentException;
 import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.container.test.api.ShouldThrowException;
@@ -30,44 +27,35 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * An agent whose method declares two phase annotations must be rejected at
- * deployment time (<em>One Phase per Method</em>).
+ * An agent with no {@code @Trigger} method must be rejected at deployment time
+ * (<em>@Trigger cardinality</em>).
  */
 @ExtendWith(ArquillianExtension.class)
-public class DeploymentErrorTwoPhaseTests {
+public class TriggerCardinalityZeroTests {
 
     @Deployment
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "deployerror-twophase.war")
-                .addClasses(DeploymentErrorTwoPhaseTests.class, TwoPhaseMethodAgent.class, TwoPhaseMethodEvent.class)
+        return ShrinkWrap.create(WebArchive.class, "triggercardinality-zero.war")
+                .addClasses(TriggerCardinalityZeroTests.class, NoTriggerAgent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record TwoPhaseMethodEvent(String payload) {}
-
     @Agent
     @ApplicationScoped
-    public static class TwoPhaseMethodAgent {
-
-        @Trigger
-        public void onEvent(@Observes TwoPhaseMethodEvent event) {}
+    public static class NoTriggerAgent {
 
         @Action
-        @Decision
-        public boolean doStuff() {
-            return true;
-        }
+        public void act() {}
     }
 
     /**
-     * Combining two phase annotations on one method is a deployment error
-     * rejected at deploy time.
+     * An agent declaring no {@code @Trigger} method is a deployment error.
      *
-     * <p>Specification section {@code one-phase-per-method}.
+     * <p>Specification section {@code trigger-cardinality}.
      */
     @Test
-    public void twoPhaseMethodIsRejected() {
+    public void missingTriggerIsRejected() {
         // Verified by @ShouldThrowException on the deployment.
     }
 }

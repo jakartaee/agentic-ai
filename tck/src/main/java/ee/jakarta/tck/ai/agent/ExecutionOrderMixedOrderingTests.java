@@ -34,14 +34,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * Requirement</em>).
  */
 @ExtendWith(ArquillianExtension.class)
-public class DeploymentErrorMixedOrderingTests {
+public class ExecutionOrderMixedOrderingTests {
 
     @Deployment
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "deployerror-mixedordering.war")
+        return ShrinkWrap.create(WebArchive.class, "executionorder-mixedordering.war")
                 .addClasses(
-                        DeploymentErrorMixedOrderingTests.class, MixedOrderingAgent.class, DeploymentErrorEvent.class)
+                        ExecutionOrderMixedOrderingTests.class, MixedOrderingAgent.class, DeploymentErrorEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 

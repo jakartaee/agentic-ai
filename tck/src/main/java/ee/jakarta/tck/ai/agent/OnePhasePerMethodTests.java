@@ -12,9 +12,11 @@
  *****************************************************************************/
 package ee.jakarta.tck.ai.agent;
 
+import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
+import jakarta.ai.agent.Decision;
 import jakarta.ai.agent.Trigger;
-import jakarta.ai.agent.WorkflowScoped;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.spi.DeploymentException;
 import org.jboss.arquillian.container.test.api.Deployment;
@@ -28,47 +30,43 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * A {@code @WorkflowScoped} agent with a general observer method must be
- * rejected at deployment time (<em>Event Observation Rules</em>).
+ * An agent whose method declares two phase annotations must be rejected at
+ * deployment time (<em>One Phase per Method</em>).
  */
 @ExtendWith(ArquillianExtension.class)
-public class DeploymentErrorWorkflowScopedObserverTests {
+public class OnePhasePerMethodTests {
 
     @Deployment
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "deployerror-workflowscopedobserver.war")
-                .addClasses(
-                        DeploymentErrorWorkflowScopedObserverTests.class,
-                        WorkflowScopedGeneralObserverAgent.class,
-                        DeploymentErrorEvent.class,
-                        GeneralObserverEvent.class)
+        return ShrinkWrap.create(WebArchive.class, "onephasepermethod.war")
+                .addClasses(OnePhasePerMethodTests.class, TwoPhaseMethodAgent.class, TwoPhaseMethodEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record DeploymentErrorEvent(String payload) {}
-
-    public record GeneralObserverEvent(String payload) {}
+    public record TwoPhaseMethodEvent(String payload) {}
 
     @Agent
-    @WorkflowScoped
-    public static class WorkflowScopedGeneralObserverAgent {
+    @ApplicationScoped
+    public static class TwoPhaseMethodAgent {
 
         @Trigger
-        public void onEvent(@Observes DeploymentErrorEvent event) {}
+        public void onEvent(@Observes TwoPhaseMethodEvent event) {}
 
-        public void onGeneralEvent(@Observes GeneralObserverEvent event) {}
+        @Action
+        @Decision
+        public boolean doStuff() {
+            return true;
+        }
     }
 
     /**
-     * A {@code @WorkflowScoped} agent that declares an {@code @Observes}
-     * parameter on a method other than its {@code @Trigger} is a deployment
-     * error.
+     * Combining two phase annotations on one method is a deployment error.
      *
-     * <p>Specification section {@code cdi-events}.
+     * <p>Specification section {@code one-phase-per-method}.
      */
     @Test
-    public void generalObserverOnWorkflowScopedAgentIsRejected() {
+    public void twoPhaseMethodIsRejected() {
         // Verified by @ShouldThrowException on the deployment.
     }
 }

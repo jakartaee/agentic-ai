@@ -13,9 +13,8 @@
 package ee.jakarta.tck.ai.agent;
 
 import jakarta.ai.agent.Agent;
-import jakarta.ai.agent.Outcome;
 import jakarta.ai.agent.Trigger;
-import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ai.agent.WorkflowScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.spi.DeploymentException;
 import org.jboss.arquillian.container.test.api.Deployment;
@@ -29,44 +28,47 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * An agent with more than one {@code @Outcome} method must be rejected at
- * deployment time (<em>@Outcome cardinality</em>).
+ * A {@code @WorkflowScoped} agent with a general observer method must be
+ * rejected at deployment time (<em>Event Observation Rules</em>).
  */
 @ExtendWith(ArquillianExtension.class)
-public class DeploymentErrorTwoOutcomeTests {
+public class EventObservationWorkflowScopedObserverTests {
 
     @Deployment
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "deployerror-twooutcome.war")
-                .addClasses(DeploymentErrorTwoOutcomeTests.class, TwoOutcomeAgent.class, DeploymentErrorEvent.class)
+        return ShrinkWrap.create(WebArchive.class, "eventobservation-workflowscopedobserver.war")
+                .addClasses(
+                        EventObservationWorkflowScopedObserverTests.class,
+                        WorkflowScopedGeneralObserverAgent.class,
+                        DeploymentErrorEvent.class,
+                        GeneralObserverEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
     public record DeploymentErrorEvent(String payload) {}
 
+    public record GeneralObserverEvent(String payload) {}
+
     @Agent
-    @ApplicationScoped
-    public static class TwoOutcomeAgent {
+    @WorkflowScoped
+    public static class WorkflowScopedGeneralObserverAgent {
 
         @Trigger
         public void onEvent(@Observes DeploymentErrorEvent event) {}
 
-        @Outcome
-        public void firstOutcome() {}
-
-        @Outcome
-        public void secondOutcome() {}
+        public void onGeneralEvent(@Observes GeneralObserverEvent event) {}
     }
 
     /**
-     * An agent declaring more than one {@code @Outcome} method is a deployment
+     * A {@code @WorkflowScoped} agent that declares an {@code @Observes}
+     * parameter on a method other than its {@code @Trigger} is a deployment
      * error.
      *
-     * <p>Specification section {@code outcome-cardinality}.
+     * <p>Specification section {@code cdi-events}.
      */
     @Test
-    public void multipleOutcomesAreRejected() {
+    public void generalObserverOnWorkflowScopedAgentIsRejected() {
         // Verified by @ShouldThrowException on the deployment.
     }
 }

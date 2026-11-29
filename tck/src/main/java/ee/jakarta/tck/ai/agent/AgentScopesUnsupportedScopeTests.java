@@ -12,9 +12,10 @@
  *****************************************************************************/
 package ee.jakarta.tck.ai.agent;
 
-import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
-import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ai.agent.Trigger;
+import jakarta.enterprise.context.Dependent;
+import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.spi.DeploymentException;
 import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.container.test.api.ShouldThrowException;
@@ -27,35 +28,39 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * An agent with no {@code @Trigger} method must be rejected at deployment time
- * (<em>@Trigger cardinality</em>).
+ * An agent whose scope is neither {@code @WorkflowScoped} nor
+ * {@code @ApplicationScoped} must be rejected at deployment time
+ * (<em>Agent Scopes</em>).
  */
 @ExtendWith(ArquillianExtension.class)
-public class DeploymentErrorNoTriggerTests {
+public class AgentScopesUnsupportedScopeTests {
 
     @Deployment
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "deployerror-notrigger.war")
-                .addClasses(DeploymentErrorNoTriggerTests.class, NoTriggerAgent.class)
+        return ShrinkWrap.create(WebArchive.class, "agentscopes-unsupportedscope.war")
+                .addClasses(
+                        AgentScopesUnsupportedScopeTests.class, DependentScopedAgent.class, DeploymentErrorEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    @Agent
-    @ApplicationScoped
-    public static class NoTriggerAgent {
+    public record DeploymentErrorEvent(String payload) {}
 
-        @Action
-        public void act() {}
+    @Agent
+    @Dependent
+    public static class DependentScopedAgent {
+
+        @Trigger
+        public void onEvent(@Observes DeploymentErrorEvent event) {}
     }
 
     /**
-     * An agent declaring no {@code @Trigger} method is a deployment error.
+     * A {@code @Dependent} agent is a deployment error.
      *
-     * <p>Specification section {@code trigger-cardinality}.
+     * <p>Specification section {@code agent-scopes}.
      */
     @Test
-    public void missingTriggerIsRejected() {
+    public void dependentAgentIsRejected() {
         // Verified by @ShouldThrowException on the deployment.
     }
 }

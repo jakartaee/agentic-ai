@@ -13,8 +13,9 @@
 package ee.jakarta.tck.ai.agent;
 
 import jakarta.ai.agent.Agent;
+import jakarta.ai.agent.Outcome;
 import jakarta.ai.agent.Trigger;
-import jakarta.enterprise.context.Dependent;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.spi.DeploymentException;
 import org.jboss.arquillian.container.test.api.Deployment;
@@ -28,39 +29,44 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * An agent whose scope is neither {@code @WorkflowScoped} nor
- * {@code @ApplicationScoped} must be rejected at deployment time
- * (<em>Agent Scopes</em>).
+ * An agent with more than one {@code @Outcome} method must be rejected at
+ * deployment time (<em>@Outcome cardinality</em>).
  */
 @ExtendWith(ArquillianExtension.class)
-public class DeploymentErrorAgentScopeTests {
+public class OutcomeCardinalityTwoTests {
 
     @Deployment
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "deployerror-agentscope.war")
-                .addClasses(
-                        DeploymentErrorAgentScopeTests.class, DependentScopedAgent.class, DeploymentErrorEvent.class)
+        return ShrinkWrap.create(WebArchive.class, "outcomecardinality-two.war")
+                .addClasses(OutcomeCardinalityTwoTests.class, TwoOutcomeAgent.class, DeploymentErrorEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
     public record DeploymentErrorEvent(String payload) {}
 
     @Agent
-    @Dependent
-    public static class DependentScopedAgent {
+    @ApplicationScoped
+    public static class TwoOutcomeAgent {
 
         @Trigger
         public void onEvent(@Observes DeploymentErrorEvent event) {}
+
+        @Outcome
+        public void firstOutcome() {}
+
+        @Outcome
+        public void secondOutcome() {}
     }
 
     /**
-     * A {@code @Dependent} agent is a deployment error.
+     * An agent declaring more than one {@code @Outcome} method is a deployment
+     * error.
      *
-     * <p>Specification section {@code agent-scopes}.
+     * <p>Specification section {@code outcome-cardinality}.
      */
     @Test
-    public void dependentAgentIsRejected() {
+    public void multipleOutcomesAreRejected() {
         // Verified by @ShouldThrowException on the deployment.
     }
 }

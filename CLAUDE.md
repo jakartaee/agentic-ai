@@ -100,7 +100,7 @@ the root package `ee.jakarta.tck.ai.agent` — `InterceptorsTests` (named
 `WorkflowTerminationTests`, `WorkflowContextTests` (a workflow started by an
 event fired from inside another keeps its own context, added 2026-11-29),
 `OnExceptionTests`, `ValidationTests`, `InheritedMethodsTests`,
-`LargeLanguageModelTests`, the nine one-archive `DeploymentError*Tests`, and
+`LargeLanguageModelTests`, the nine one-archive deployment-error classes, and
 `SignatureTests` (with the generated `.sig` beside it). Fixtures (agents,
 events, recorders) are `public static` nested classes and records inside the
 test class that uses them (since 2026-11-23, for readability; before that they
@@ -128,14 +128,27 @@ are always deployed with it. A `@ShouldThrowException` deployment is not
 testable. Arquillian adds no test class to it and runs no
 `ApplicationArchiveProcessor` on it (`DeploymentGenerator` skips non-testable
 deployments), so `TckArchiveProcessor` cannot help either, and each
-`DeploymentError*Tests` deployment therefore lists its own test class first.
+deployment-error class's deployment therefore lists its own test class first.
 Without the enclosing class, Weld cannot load a nested agent, skips it with
-WELD-000119 and the deployment succeeds, which is how all nine
-`DeploymentError*Tests` failed on GlassFish (issue #100). #101 added the test
-class in `TckArchiveProcessor`, which never runs for these archives, and Ivar
-Grimstad's #102 replaced it with the explicit `addClasses` on 2026-11-29. The
-only harness unit test,
-`src/test/java/.../framework/ConcurrencyCoordinatorTests`, tests
+WELD-000119 and the deployment succeeds, which is how all nine deployment-error
+tests failed on GlassFish (issue #100). #101 added the test class in
+`TckArchiveProcessor`, which never runs for these archives, and PR #102 by Ivar
+Grimstad replaced it with the explicit `addClasses` on 2026-11-29. Each
+deployment-error class is named after the spec section of the rule it breaks and
+the case its agent shows, so it sorts beside that section:
+`AgentScopesUnsupportedScopeTests`,
+`EventObservationWorkflowScopedObserverTests`,
+`ExecutionOrderMixedOrderingTests`, `ExecutionOrderMixedPriorityTests`,
+`OnePhasePerMethodTests`, `TriggerCardinalityZeroTests`,
+`TriggerCardinalityTwoTests`, `TriggerInvocationTwoEventsTests` and
+`OutcomeCardinalityTwoTests` (all `DeploymentError…Tests` until 2026-11-29). The
+`@ShouldThrowException` on the deployment and the `…IsRejected` method name mark
+them. They stay separate classes rather than joining their section class: a
+broken agent nested in a section class would be deployed in that class's valid
+archive, because `addClass` brings member classes along. Folding them in would
+take `managed = false` deployments, a `Deployer`, `@RunAsClient` tests and
+non-nested broken agents, which Reza declined on 2026-11-29. The only harness
+unit test, `src/test/java/.../framework/ConcurrencyCoordinatorTests`, tests
 `framework.ConcurrencyCoordinator` (nested in `ConcurrencyTests` until
 2026-11-29). `framework` is flat: `TckArchiveProcessor`, `TckLoadableExtension`,
 `TckPrompts`, `ExecutionTraceRecorder`, `LifecycleRecorder`,

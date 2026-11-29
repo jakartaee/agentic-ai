@@ -35,14 +35,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * Requirement</em>), exactly as mixing {@code order} with unordered methods is.
  */
 @ExtendWith(ArquillianExtension.class)
-public class DeploymentErrorMixedPriorityTests {
+public class ExecutionOrderMixedPriorityTests {
 
     @Deployment
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
-        return ShrinkWrap.create(WebArchive.class, "deployerror-mixedpriority.war")
+        return ShrinkWrap.create(WebArchive.class, "executionorder-mixedpriority.war")
                 .addClasses(
-                        DeploymentErrorMixedPriorityTests.class, MixedPriorityAgent.class, DeploymentErrorEvent.class)
+                        ExecutionOrderMixedPriorityTests.class, MixedPriorityAgent.class, DeploymentErrorEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
