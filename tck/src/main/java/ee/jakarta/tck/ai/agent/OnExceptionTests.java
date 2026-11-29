@@ -12,6 +12,8 @@
  *****************************************************************************/
 package ee.jakarta.tck.ai.agent;
 
+import ee.jakarta.tck.ai.agent.OnExceptionTests.FailingAgent.FailingPhase;
+import ee.jakarta.tck.ai.agent.OnExceptionTests.FailingAgent.HandlerResponse;
 import ee.jakarta.tck.ai.agent.framework.Causes;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder.Phase;
@@ -43,7 +45,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Exception handling with {@code @OnException} (specification sections <em>@OnException</em>
@@ -64,20 +65,14 @@ public class OnExceptionTests {
                 .addClasses(
                         AgentDomainException.class,
                         SpecificDomainException.class,
-                        RecoveryAgent.class,
-                        RecoveryEvent.class,
-                        PropagationAgent.class,
-                        PropagationEvent.class,
+                        FailingAgent.class,
+                        FailingAgent.FailingPhase.class,
+                        FailingAgent.HandlerResponse.class,
+                        FailureEvent.class,
                         HierarchyAgent.class,
                         HierarchyEvent.class,
-                        RecursiveGuardAgent.class,
-                        RecursiveGuardEvent.class,
-                        PhaseFailureAgent.class,
-                        PhaseFailureEvent.class,
                         NoHandlerAgent.class,
-                        NoHandlerEvent.class,
-                        StatefulHandlerAgent.class,
-                        StatefulHandlerEvent.class)
+                        NoHandlerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
@@ -102,87 +97,145 @@ public class OnExceptionTests {
     }
 
     @Inject
-    Event<RecoveryEvent> recoveryEvents;
+    Event<FailureEvent> failureEvents;
 
-    public record RecoveryEvent(String payload) {}
+    @Inject
+    FailingAgent failingAgent;
 
+    public record FailureEvent(String payload) {}
+
+    /** Fails in the phase the test selects, and its handler responds as the test selects. */
     @Agent
     @ApplicationScoped
-    public static class RecoveryAgent {
+    public static class FailingAgent {
+
+        public enum FailingPhase {
+            TRIGGER,
+            DECISION,
+            ACTION,
+            OUTCOME
+        }
+
+        public enum HandlerResponse {
+            /** Returns normally, so the workflow continues. */
+            RECOVERS,
+            /** Rethrows the exception it received. */
+            RETHROWS,
+            /** Throws a new exception. */
+            THROWS_NEW
+        }
 
         @Inject
         ExecutionTraceRecorder trace;
 
-        @Trigger
-        public void onEvent(@Observes RecoveryEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
+        private volatile FailingPhase failAt = FailingPhase.ACTION;
+        private volatile HandlerResponse response = HandlerResponse.RECOVERS;
+
+        public void configure(FailingPhase failAt, HandlerResponse response) {
+            this.failAt = failAt;
+            this.response = response;
         }
 
-        @Action
-        public void act(RecoveryEvent event) {
+        @Trigger
+        public void onEvent(@Observes FailureEvent event) {
+            trace.record(Phase.TRIGGER, "onEvent", event);
+            if (failAt == FailingPhase.TRIGGER) throw new AgentDomainException("trigger failure");
+        }
+
+        @Decision(order = 1)
+        public boolean decide(FailureEvent event) {
+            trace.record(Phase.DECISION, "decide", event);
+            if (failAt == FailingPhase.DECISION) throw new AgentDomainException("decision failure");
+            return true;
+        }
+
+        @Action(order = 2)
+        public void act(FailureEvent event) {
             trace.record(Phase.ACTION, "act", event);
-            throw new AgentDomainException("Simulated action failure");
+            if (failAt == FailingPhase.ACTION) throw new AgentDomainException("action failure");
         }
 
         @Outcome
         public void finish() {
             trace.record(Phase.OUTCOME, "finish");
+            if (failAt == FailingPhase.OUTCOME) throw new AgentDomainException("outcome failure");
         }
 
         @OnException
-        public void onError(AgentDomainException ex) {
-            trace.record(Phase.ON_EXCEPTION, "onError", ex);
-            // Returns normally, so the workflow recovers and reaches the @Outcome.
+        public void onError(AgentDomainException ex, FailureEvent event) {
+            trace.record(Phase.ON_EXCEPTION, "onError", ex, event);
+            switch (response) {
+                case RETHROWS -> throw ex;
+                case THROWS_NEW -> throw new AgentDomainException("handler failure");
+                case RECOVERS -> {}
+            }
         }
     }
 
+    private void fire(FailingPhase failAt, HandlerResponse response) {
+        trace.reset();
+        failingAgent.configure(failAt, response);
+        failureEvents.fire(new FailureEvent("x"));
+    }
+
     /**
-     * A handler that returns normally lets the {@code @Outcome} run, giving the full recovery
-     * sequence of trigger, action, handler, outcome.
+     * The handler is invoked when the exception originates in the {@code @Trigger} phase, and
+     * because it returns normally the workflow continues with the decision, action and outcome.
      *
      * <p>Specification section {@code error-handling}.
      */
     @Test
-    public void handlerNormalReturnAllowsOutcome() {
-        trace.reset();
-        recoveryEvents.fire(new RecoveryEvent("x"));
+    public void triggerFailureInvokesHandler() {
+        fire(FailingPhase.TRIGGER, HandlerResponse.RECOVERS);
 
-        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.ON_EXCEPTION, Phase.OUTCOME), trace.phases());
+        assertEquals(
+                List.of(Phase.TRIGGER, Phase.ON_EXCEPTION, Phase.DECISION, Phase.ACTION, Phase.OUTCOME),
+                trace.phases());
     }
 
-    @Inject
-    Event<PropagationEvent> propagationEvents;
+    /**
+     * The handler is invoked when the exception originates in the {@code @Decision} phase, and
+     * because it returns normally the workflow continues with the action and outcome.
+     *
+     * <p>Specification section {@code error-handling}.
+     */
+    @Test
+    public void decisionFailureInvokesHandler() {
+        fire(FailingPhase.DECISION, HandlerResponse.RECOVERS);
 
-    public record PropagationEvent(String payload) {}
+        assertEquals(
+                List.of(Phase.TRIGGER, Phase.DECISION, Phase.ON_EXCEPTION, Phase.ACTION, Phase.OUTCOME),
+                trace.phases());
+    }
 
-    @Agent
-    @ApplicationScoped
-    public static class PropagationAgent {
+    /**
+     * The handler is invoked when the exception originates in the {@code @Action} phase, and
+     * because it returns normally the workflow continues with the outcome.
+     *
+     * <p>Specification section {@code error-handling}.
+     */
+    @Test
+    public void actionFailureInvokesHandler() {
+        fire(FailingPhase.ACTION, HandlerResponse.RECOVERS);
 
-        @Inject
-        ExecutionTraceRecorder trace;
+        assertEquals(
+                List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.ON_EXCEPTION, Phase.OUTCOME),
+                trace.phases());
+    }
 
-        @Trigger
-        public void onEvent(@Observes PropagationEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
+    /**
+     * The handler is invoked when the exception originates in the {@code @Outcome} phase, and
+     * because it returns normally the workflow completes without propagating the exception.
+     *
+     * <p>Specification section {@code error-handling}.
+     */
+    @Test
+    public void outcomeFailureInvokesHandler() {
+        fire(FailingPhase.OUTCOME, HandlerResponse.RECOVERS);
 
-        @Action
-        public void act(PropagationEvent event) {
-            trace.record(Phase.ACTION, "act", event);
-            throw new AgentDomainException("Simulated action failure");
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
-        }
-
-        @OnException
-        public void onError(AgentDomainException ex) {
-            trace.record(Phase.ON_EXCEPTION, "onError", ex);
-            throw ex; // Rethrown, so the workflow ends before the @Outcome.
-        }
+        assertEquals(
+                List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.OUTCOME, Phase.ON_EXCEPTION),
+                trace.phases());
     }
 
     /**
@@ -193,8 +246,7 @@ public class OnExceptionTests {
      */
     @Test
     public void rethrowFromHandlerTerminatesWorkflow() {
-        trace.reset();
-        Throwable thrown = assertThrows(Throwable.class, () -> propagationEvents.fire(new PropagationEvent("x")));
+        Throwable thrown = assertThrows(Throwable.class, () -> fire(FailingPhase.ACTION, HandlerResponse.RETHROWS));
 
         agentExceptionIn(thrown);
         assertFalse(trace.phases().contains(Phase.OUTCOME));
@@ -207,41 +259,10 @@ public class OnExceptionTests {
      */
     @Test
     public void handlerReceivesExactExceptionInstance() {
-        trace.reset();
-        Throwable thrown = assertThrows(Throwable.class, () -> propagationEvents.fire(new PropagationEvent("x")));
+        Throwable thrown = assertThrows(Throwable.class, () -> fire(FailingPhase.ACTION, HandlerResponse.RETHROWS));
 
         AgentDomainException cause = agentExceptionIn(thrown);
         assertSame(cause, trace.entry(Phase.ON_EXCEPTION).args()[0]);
-    }
-
-    @Inject
-    Event<RecursiveGuardEvent> recursiveGuardEvents;
-
-    public record RecursiveGuardEvent(String payload) {}
-
-    @Agent
-    @ApplicationScoped
-    public static class RecursiveGuardAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes RecursiveGuardEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Action
-        public void act(RecursiveGuardEvent event) {
-            trace.record(Phase.ACTION, "act", event);
-            throw new AgentDomainException("Simulated failure");
-        }
-
-        @OnException
-        public void onError(AgentDomainException ex) {
-            trace.record(Phase.ON_EXCEPTION, "onError", ex);
-            throw new AgentDomainException("Handler failure — must not recurse");
-        }
     }
 
     /**
@@ -252,12 +273,26 @@ public class OnExceptionTests {
      */
     @Test
     public void handlerExceptionPropagatesWithoutRecursion() {
-        trace.reset();
-        Throwable thrown = assertThrows(Throwable.class, () -> recursiveGuardEvents.fire(new RecursiveGuardEvent("x")));
+        Throwable thrown = assertThrows(Throwable.class, () -> fire(FailingPhase.ACTION, HandlerResponse.THROWS_NEW));
 
         agentExceptionIn(thrown);
+        assertEquals(1, trace.entries(Phase.ON_EXCEPTION).size());
+    }
+
+    /**
+     * After the required exception parameter, a handler receives workflow state. The triggering
+     * event is resolved as its second parameter.
+     *
+     * <p>Specification section {@code onexception-parameters}.
+     */
+    @Test
+    public void handlerReceivesWorkflowStateAfterException() {
+        fire(FailingPhase.ACTION, HandlerResponse.RECOVERS);
+
+        TraceEntry handler = trace.entry(Phase.ON_EXCEPTION);
+        assertInstanceOf(AgentDomainException.class, handler.args()[0]);
         assertEquals(
-                1, trace.phases().stream().filter(p -> p == Phase.ON_EXCEPTION).count());
+                "x", assertInstanceOf(FailureEvent.class, handler.args()[1]).payload());
     }
 
     @Inject
@@ -318,123 +353,6 @@ public class OnExceptionTests {
     }
 
     @Inject
-    Event<PhaseFailureEvent> phaseFailureEvents;
-
-    @Inject
-    PhaseFailureAgent phaseFailureAgent;
-
-    public record PhaseFailureEvent(String payload) {}
-
-    /** Fails in whichever phase the test selects before firing its event. */
-    @Agent
-    @ApplicationScoped
-    public static class PhaseFailureAgent {
-
-        public enum FailingPhase {
-            NONE,
-            TRIGGER,
-            DECISION,
-            ACTION,
-            OUTCOME
-        }
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        private volatile FailingPhase failAt = FailingPhase.NONE;
-
-        public void setFailAt(FailingPhase failAt) {
-            this.failAt = failAt;
-        }
-
-        @Trigger
-        public void onEvent(@Observes PhaseFailureEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-            if (failAt == FailingPhase.TRIGGER) throw new AgentDomainException("trigger failure");
-        }
-
-        @Decision(order = 1)
-        public boolean decide(PhaseFailureEvent event) {
-            trace.record(Phase.DECISION, "decide", event);
-            if (failAt == FailingPhase.DECISION) throw new AgentDomainException("decision failure");
-            return true;
-        }
-
-        @Action(order = 2)
-        public void act(PhaseFailureEvent event) {
-            trace.record(Phase.ACTION, "act", event);
-            if (failAt == FailingPhase.ACTION) throw new AgentDomainException("action failure");
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
-            if (failAt == FailingPhase.OUTCOME) throw new AgentDomainException("outcome failure");
-        }
-
-        @OnException
-        public void onError(AgentDomainException ex) {
-            trace.record(Phase.ON_EXCEPTION, "onError", ex);
-        }
-    }
-
-    /**
-     * The handler is invoked when the exception originates in the {@code @Trigger} phase.
-     *
-     * <p>Specification section {@code error-handling}.
-     */
-    @Test
-    public void triggerFailureInvokesHandler() {
-        trace.reset();
-        phaseFailureAgent.setFailAt(PhaseFailureAgent.FailingPhase.TRIGGER);
-        phaseFailureEvents.fire(new PhaseFailureEvent("x"));
-
-        assertTrue(trace.phases().containsAll(List.of(Phase.TRIGGER, Phase.ON_EXCEPTION)));
-    }
-
-    /**
-     * The handler is invoked when the exception originates in the {@code @Decision} phase.
-     *
-     * <p>Specification section {@code error-handling}.
-     */
-    @Test
-    public void decisionFailureInvokesHandler() {
-        trace.reset();
-        phaseFailureAgent.setFailAt(PhaseFailureAgent.FailingPhase.DECISION);
-        phaseFailureEvents.fire(new PhaseFailureEvent("x"));
-
-        assertTrue(trace.phases().containsAll(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ON_EXCEPTION)));
-    }
-
-    /**
-     * The handler is invoked when the exception originates in the {@code @Action} phase.
-     *
-     * <p>Specification section {@code error-handling}.
-     */
-    @Test
-    public void actionFailureInvokesHandler() {
-        trace.reset();
-        phaseFailureAgent.setFailAt(PhaseFailureAgent.FailingPhase.ACTION);
-        phaseFailureEvents.fire(new PhaseFailureEvent("x"));
-
-        assertTrue(trace.phases().containsAll(List.of(Phase.TRIGGER, Phase.ACTION, Phase.ON_EXCEPTION)));
-    }
-
-    /**
-     * The handler is invoked when the exception originates in the {@code @Outcome} phase.
-     *
-     * <p>Specification section {@code error-handling}.
-     */
-    @Test
-    public void outcomeFailureInvokesHandler() {
-        trace.reset();
-        phaseFailureAgent.setFailAt(PhaseFailureAgent.FailingPhase.OUTCOME);
-        phaseFailureEvents.fire(new PhaseFailureEvent("x"));
-
-        assertTrue(trace.phases().containsAll(List.of(Phase.TRIGGER, Phase.OUTCOME, Phase.ON_EXCEPTION)));
-    }
-
-    @Inject
     Event<NoHandlerEvent> noHandlerEvents;
 
     public record NoHandlerEvent(String payload) {}
@@ -476,57 +394,5 @@ public class OnExceptionTests {
 
         agentExceptionIn(thrown);
         assertFalse(trace.phases().contains(Phase.OUTCOME));
-    }
-
-    @Inject
-    Event<StatefulHandlerEvent> statefulHandlerEvents;
-
-    public record StatefulHandlerEvent(String payload) {}
-
-    @Agent
-    @ApplicationScoped
-    public static class StatefulHandlerAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes StatefulHandlerEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Action
-        public void act(StatefulHandlerEvent event) {
-            trace.record(Phase.ACTION, "act", event);
-            throw new AgentDomainException("Simulated action failure");
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
-        }
-
-        @OnException
-        public void onError(AgentDomainException ex, StatefulHandlerEvent event) {
-            trace.record(Phase.ON_EXCEPTION, "onError", ex, event);
-        }
-    }
-
-    /**
-     * After the required exception parameter, a handler receives workflow state. The triggering
-     * event is resolved as its second parameter.
-     *
-     * <p>Specification section {@code onexception-parameters}.
-     */
-    @Test
-    public void handlerReceivesWorkflowStateAfterException() {
-        trace.reset();
-        statefulHandlerEvents.fire(new StatefulHandlerEvent("x"));
-
-        TraceEntry handler = trace.entry(Phase.ON_EXCEPTION);
-        assertInstanceOf(AgentDomainException.class, handler.args()[0]);
-        assertEquals(
-                "x",
-                assertInstanceOf(StatefulHandlerEvent.class, handler.args()[1]).payload());
     }
 }
