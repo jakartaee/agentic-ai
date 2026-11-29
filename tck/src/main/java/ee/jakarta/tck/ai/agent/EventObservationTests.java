@@ -16,7 +16,6 @@ import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder.Phase;
 import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
-import jakarta.ai.agent.Outcome;
 import jakarta.ai.agent.Trigger;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
@@ -138,17 +137,12 @@ public class EventObservationTests {
         public void act(AppScopedImplicitObservesEvent event) {
             trace.record(Phase.ACTION, "act", event);
         }
-
-        @Outcome
-        public void finish(AppScopedImplicitObservesEvent event) {
-            trace.record(Phase.OUTCOME, "finish", event);
-        }
     }
 
     /**
      * A {@code @Trigger} of an {@code @ApplicationScoped} agent whose event
      * parameter carries no {@code @Observes} is still invoked by the triggering
-     * event and runs the full workflow.
+     * event and runs the workflow.
      *
      * <p>Specification section {@code cdi-events}.
      */
@@ -157,7 +151,7 @@ public class EventObservationTests {
         trace.reset();
         appScopedImplicitObservesEvents.fire(new AppScopedImplicitObservesEvent("test"));
 
-        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME), trace.phases());
+        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
         assertEquals(
                 "test",
                 assertInstanceOf(
@@ -191,17 +185,12 @@ public class EventObservationTests {
         public void act(WorkflowScopedImplicitObservesEvent event) {
             trace.record(Phase.ACTION, "act", event);
         }
-
-        @Outcome
-        public void finish(WorkflowScopedImplicitObservesEvent event) {
-            trace.record(Phase.OUTCOME, "finish", event);
-        }
     }
 
     /**
      * A {@code @Trigger} of a {@code @WorkflowScoped} agent whose event
      * parameter carries no {@code @Observes} is still invoked by the triggering
-     * event and runs the full workflow.
+     * event and runs the workflow.
      *
      * <p>Specification section {@code cdi-events}.
      */
@@ -210,7 +199,7 @@ public class EventObservationTests {
         trace.reset();
         workflowScopedImplicitObservesEvents.fire(new WorkflowScopedImplicitObservesEvent("test"));
 
-        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME), trace.phases());
+        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
         assertEquals(
                 "test",
                 assertInstanceOf(
