@@ -124,15 +124,15 @@ public class OnExceptionTests {
             throw new AgentDomainException("Simulated action failure");
         }
 
+        @Outcome
+        public void finish() {
+            trace.record(Phase.OUTCOME, "finish");
+        }
+
         @OnException
         public void onError(AgentDomainException ex) {
             trace.record(Phase.ON_EXCEPTION, "onError", ex);
             // Returns normally, so the workflow recovers and reaches the @Outcome.
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
         }
     }
 
@@ -173,15 +173,15 @@ public class OnExceptionTests {
             throw new AgentDomainException("Simulated action failure");
         }
 
+        @Outcome
+        public void finish() {
+            trace.record(Phase.OUTCOME, "finish");
+        }
+
         @OnException
         public void onError(AgentDomainException ex) {
             trace.record(Phase.ON_EXCEPTION, "onError", ex);
             throw ex; // Rethrown, so the workflow ends before the @Outcome.
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
         }
     }
 
@@ -501,14 +501,14 @@ public class OnExceptionTests {
             throw new AgentDomainException("Simulated action failure");
         }
 
-        @OnException
-        public void onError(AgentDomainException ex, StatefulHandlerEvent event) {
-            trace.record(Phase.ON_EXCEPTION, "onError", ex, event);
-        }
-
         @Outcome
         public void finish() {
             trace.record(Phase.OUTCOME, "finish");
+        }
+
+        @OnException
+        public void onError(AgentDomainException ex, StatefulHandlerEvent event) {
+            trace.record(Phase.ON_EXCEPTION, "onError", ex, event);
         }
     }
 

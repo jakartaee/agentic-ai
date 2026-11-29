@@ -154,6 +154,11 @@ public class AgentScopesTests {
             }
         }
 
+        @Outcome
+        public void finish(WorkflowScopedEvent event) {
+            trace.record(Phase.OUTCOME, "finish", event, instanceId);
+        }
+
         @OnException
         public void handle(RecoverableFailure ex) {
             trace.record(
@@ -162,11 +167,6 @@ public class AgentScopesTests {
                     ex,
                     instanceId,
                     lifecycle.destroyed(WorkflowScopedAgent.class).size());
-        }
-
-        @Outcome
-        public void finish(WorkflowScopedEvent event) {
-            trace.record(Phase.OUTCOME, "finish", event, instanceId);
         }
     }
 

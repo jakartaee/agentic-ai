@@ -146,16 +146,16 @@ public class InterceptorsTests {
             throw new IllegalStateException("Simulated action failure");
         }
 
-        @OnException
-        @AgentInterceptorBinding
-        public void handle(IllegalStateException ex) {
-            trace.record(Phase.ON_EXCEPTION, "handle", ex);
-        }
-
         @Outcome
         @AgentInterceptorBinding
         public void finish(InterceptedEvent event) {
             trace.record(Phase.OUTCOME, "finish", event);
+        }
+
+        @OnException
+        @AgentInterceptorBinding
+        public void handle(IllegalStateException ex) {
+            trace.record(Phase.ON_EXCEPTION, "handle", ex);
         }
     }
 

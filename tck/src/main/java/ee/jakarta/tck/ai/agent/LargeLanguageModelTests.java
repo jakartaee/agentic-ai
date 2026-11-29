@@ -446,14 +446,14 @@ public class LargeLanguageModelTests {
             llm.query(TckModel.FAIL);
         }
 
-        @OnException
-        public void onLlmFailure(LLMException ex) {
-            trace.record(Phase.ON_EXCEPTION, "onLlmFailure", ex);
-        }
-
         @Outcome
         public void finish() {
             trace.record(Phase.OUTCOME, "finish");
+        }
+
+        @OnException
+        public void onLlmFailure(LLMException ex) {
+            trace.record(Phase.ON_EXCEPTION, "onLlmFailure", ex);
         }
     }
 
