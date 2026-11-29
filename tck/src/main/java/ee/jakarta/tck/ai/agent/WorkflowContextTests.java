@@ -109,11 +109,6 @@ public class WorkflowContextTests {
             instanceId = lifecycle.postConstruct(OuterAgent.class);
         }
 
-        @PreDestroy
-        void destroy() {
-            lifecycle.preDestroy(OuterAgent.class, instanceId);
-        }
-
         @Trigger
         public Note onEvent(@Observes OuterEvent event) {
             trace.record(Phase.TRIGGER, "outerTrigger", event);
@@ -135,6 +130,11 @@ public class WorkflowContextTests {
                     llm.query(TckModel.HISTORY),
                     lifecycle.destroyed(InnerAgent.class).size(),
                     lifecycle.destroyed(OuterAgent.class).size());
+        }
+
+        @PreDestroy
+        void destroy() {
+            lifecycle.preDestroy(OuterAgent.class, instanceId);
         }
     }
 
@@ -158,11 +158,6 @@ public class WorkflowContextTests {
             instanceId = lifecycle.postConstruct(InnerAgent.class);
         }
 
-        @PreDestroy
-        void destroy() {
-            lifecycle.preDestroy(InnerAgent.class, instanceId);
-        }
-
         @Trigger
         public Note onEvent(@Observes InnerEvent event) {
             trace.record(Phase.TRIGGER, "innerTrigger", event);
@@ -177,6 +172,11 @@ public class WorkflowContextTests {
         @Outcome
         public void finish(Note note) {
             trace.record(Phase.OUTCOME, "innerOutcome", note.value(), llm.query(TckModel.HISTORY));
+        }
+
+        @PreDestroy
+        void destroy() {
+            lifecycle.preDestroy(InnerAgent.class, instanceId);
         }
     }
 

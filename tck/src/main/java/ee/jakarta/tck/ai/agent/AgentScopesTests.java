@@ -128,11 +128,6 @@ public class AgentScopesTests {
             instanceId = lifecycle.postConstruct(WorkflowScopedAgent.class);
         }
 
-        @PreDestroy
-        void destroy() {
-            lifecycle.preDestroy(WorkflowScopedAgent.class, instanceId);
-        }
-
         @Trigger
         public void onEvent(@Observes WorkflowScopedEvent event) {
             trace.record(Phase.TRIGGER, "onEvent", event, instanceId);
@@ -167,6 +162,11 @@ public class AgentScopesTests {
                     ex,
                     instanceId,
                     lifecycle.destroyed(WorkflowScopedAgent.class).size());
+        }
+
+        @PreDestroy
+        void destroy() {
+            lifecycle.preDestroy(WorkflowScopedAgent.class, instanceId);
         }
     }
 
