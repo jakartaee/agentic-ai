@@ -180,13 +180,6 @@ public class WorkflowContextTests {
         }
     }
 
-    private void runNestedWorkflows() {
-        lifecycle.reset(OuterAgent.class);
-        lifecycle.reset(InnerAgent.class);
-        trace.reset();
-        outerEvents.fire(new OuterEvent("outer"));
-    }
-
     /**
      * An event fired from a phase that reaches another agent's {@code @Trigger} starts a
      * separate workflow, which runs to completion before the firing phase continues. Its
@@ -238,5 +231,12 @@ public class WorkflowContextTests {
 
         assertEquals("turn:\"outer\"", trace.entry("outerOutcome").args()[1], "Conversation of the outer workflow");
         assertEquals("turn:\"inner\"", trace.entry("innerOutcome").args()[1], "Conversation of the inner workflow");
+    }
+
+    private void runNestedWorkflows() {
+        lifecycle.reset(OuterAgent.class);
+        lifecycle.reset(InnerAgent.class);
+        trace.reset();
+        outerEvents.fire(new OuterEvent("outer"));
     }
 }

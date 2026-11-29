@@ -33,6 +33,7 @@ public class TckArchiveProcessor implements ApplicationArchiveProcessor {
         if (!(applicationArchive instanceof WebArchive webArchive)) {
             return;
         }
-        webArchive.addClasses(ExecutionTraceRecorder.class, LifecycleRecorder.class, Causes.class);
+        webArchive.addClasses(
+                ExecutionTraceRecorder.class, LifecycleRecorder.class, ConcurrencyCoordinator.class, Causes.class);
     }
 }

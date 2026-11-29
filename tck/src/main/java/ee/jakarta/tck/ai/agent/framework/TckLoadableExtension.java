@@ -16,9 +16,9 @@ import org.jboss.arquillian.container.test.spi.client.deployment.ApplicationArch
 import org.jboss.arquillian.core.spi.LoadableExtension;
 
 /**
- * Registers the {@link TckArchiveProcessor} as an Arquillian
- * {@link ApplicationArchiveProcessor} so the test class and the TCK framework
- * classes are added to every deployment archive before it reaches the container.
+ * Registers the {@link TckArchiveProcessor} as an Arquillian {@link ApplicationArchiveProcessor}, so
+ * the TCK's recorders and test helpers are added to every testable archive before it reaches the
+ * container.
  */
 public class TckLoadableExtension implements LoadableExtension {
 

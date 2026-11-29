@@ -122,12 +122,6 @@ public class LargeLanguageModelTests {
         }
     }
 
-    private Object probe(Function<LargeLanguageModel, Object> call) {
-        trace.reset();
-        probes.fire(new LlmProbeEvent(call));
-        return trace.entry(Phase.TRIGGER).args()[0];
-    }
-
     /**
      * Null prompt on query(String) throws IllegalArgumentException.
      *
@@ -528,5 +522,11 @@ public class LargeLanguageModelTests {
         List<TraceEntry> actions = trace.entries(Phase.ACTION);
         assertEquals("turn for \"workflow-1\"", actions.get(0).args()[1]);
         assertEquals("turn for \"workflow-2\"", actions.get(1).args()[1]);
+    }
+
+    private Object probe(Function<LargeLanguageModel, Object> call) {
+        trace.reset();
+        probes.fire(new LlmProbeEvent(call));
+        return trace.entry(Phase.TRIGGER).args()[0];
     }
 }

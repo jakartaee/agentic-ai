@@ -88,14 +88,6 @@ public class OnExceptionTests {
         }
     }
 
-    // The container may rethrow the agent's exception as is or wrapped; the spec only says it propagates.
-    private static AgentDomainException agentExceptionIn(Throwable thrown) {
-        return assertInstanceOf(
-                AgentDomainException.class,
-                Causes.first(thrown, AgentDomainException.class),
-                "No AgentDomainException in the cause chain of " + thrown);
-    }
-
     @Inject
     Event<FailureEvent> failureEvents;
 
@@ -170,12 +162,6 @@ public class OnExceptionTests {
                 case RECOVERS -> {}
             }
         }
-    }
-
-    private void fire(FailingPhase failAt, HandlerResponse response) {
-        trace.reset();
-        failingAgent.configure(failAt, response);
-        failureEvents.fire(new FailureEvent("x"));
     }
 
     /**
@@ -394,5 +380,19 @@ public class OnExceptionTests {
 
         agentExceptionIn(thrown);
         assertFalse(trace.phases().contains(Phase.OUTCOME));
+    }
+
+    private void fire(FailingPhase failAt, HandlerResponse response) {
+        trace.reset();
+        failingAgent.configure(failAt, response);
+        failureEvents.fire(new FailureEvent("x"));
+    }
+
+    // The container may rethrow the agent's exception as is or wrapped; the spec only says it propagates.
+    private static AgentDomainException agentExceptionIn(Throwable thrown) {
+        return assertInstanceOf(
+                AgentDomainException.class,
+                Causes.first(thrown, AgentDomainException.class),
+                "No AgentDomainException in the cause chain of " + thrown);
     }
 }

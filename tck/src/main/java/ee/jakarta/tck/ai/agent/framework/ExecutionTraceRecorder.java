@@ -43,11 +43,6 @@ public class ExecutionTraceRecorder {
         entries.add(new TraceEntry(phase, methodName, args));
     }
 
-    /** Every recorded entry, in the order they were recorded. */
-    public List<TraceEntry> entries() {
-        return List.copyOf(entries);
-    }
-
     /** The recorded entries of the given phase, in the order they were recorded. */
     public List<TraceEntry> entries(Phase phase) {
         return entries.stream().filter(entry -> entry.phase() == phase).toList();
