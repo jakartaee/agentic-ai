@@ -5,7 +5,8 @@ This chapter is the normative reference for the annotations included in
 the specification, including the lifecycle annotations. Each lifecycle
 annotation marks a method as participating in a specific phase of the
 agent workflow. The chapter also defines parameter resolution, validation,
-error handling, return type handling, and workflow termination.
+error handling, return type handling, workflow termination, and phase method
+declaration.
 
 [[workflow-phases]]
 === Workflow Phases and Annotations
@@ -503,6 +504,9 @@ A workflow terminates when any of the following occurs:
 
 Any runtime-managed state associated with the current workflow is discarded
 once the workflow terminates.
+
+[[phase-method-declaration]]
+=== Phase Method Declaration
 
 [[one-phase-per-method]]
 ==== One Phase per Method
