@@ -37,12 +37,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * TCK coverage for phase-method inheritance. A phase method declared on a
- * superclass is inherited and participates in the workflow, while an unannotated
- * override does not participate.
+ * superclass is inherited and participates in the workflow, while an
+ * unannotated override does not participate.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test
- * class inside the container.</p>
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.</p>
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -64,8 +64,9 @@ public class InheritedMethodsTests {
     ExecutionTraceRecorder trace;
 
     /**
-     * Superclass, not itself an {@code @Agent}, that declares an {@code @Action}. Whether the
-     * phase runs depends on whether the agent subclass overrides it.
+     * Superclass, not itself an {@code @Agent}, that declares an
+     * {@code @Action}. Whether the phase runs depends on whether the agent
+     * subclass overrides it.
      */
     public static class BasePhaseAgent {
 
@@ -95,7 +96,8 @@ public class InheritedMethodsTests {
     }
 
     /**
-     * A phase method declared on a superclass is inherited and participates in the workflow.
+     * A phase method declared on a superclass is inherited and participates in
+     * the workflow.
      *
      * <p>Specification section {@code inherited-methods}.
      */
@@ -113,8 +115,9 @@ public class InheritedMethodsTests {
     public record OverrideEvent(String payload) {}
 
     /**
-     * Overrides {@link BasePhaseAgent#act()} without re-applying {@code @Action}. Annotations
-     * are not carried onto an override, so the method is not a phase.
+     * Overrides {@link BasePhaseAgent#act()} without re-applying
+     * {@code @Action}. Annotations are not carried onto an override, so the
+     * method is not a phase.
      */
     @Agent
     @ApplicationScoped
@@ -125,8 +128,8 @@ public class InheritedMethodsTests {
             trace.record(Phase.TRIGGER, "onEvent", event);
         }
 
-        // Intentionally unannotated, so it must not run as an @Action phase. It records, so the
-        // trace shows it if it does.
+        // Intentionally unannotated, so it must not run as an @Action phase. It
+        // records, so the trace shows it if it does.
         @Override
         public void act() {
             trace.record(Phase.ACTION, "overridingAct");
@@ -134,7 +137,8 @@ public class InheritedMethodsTests {
     }
 
     /**
-     * An override that drops the phase annotation does not participate in the workflow.
+     * An override that drops the phase annotation does not participate in the
+     * workflow.
      *
      * <p>Specification section {@code inherited-methods}.
      */

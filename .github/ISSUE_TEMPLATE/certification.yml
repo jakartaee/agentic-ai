@@ -84,12 +84,16 @@ body:
     attributes:
       label: Eclipse Foundation Technology Compatibility Kit License (EFTL)
       options:
-        - label: By checking this box I acknowledge that the organization I represent accepts the terms of the [EFTL](https://www.eclipse.org/legal/tck.php).
+        - label: >-
+            By checking this box I acknowledge that the organization I represent accepts the terms of the
+            [EFTL](https://www.eclipse.org/legal/tck.php).
           required: true
   - type: checkboxes
     id: ackRules
     attributes:
       label: TCK requirements and compatibility
       options:
-        - label: By checking this box I attest that all TCK requirements have been met, including any compatibility rules.
+        - label: >-
+            By checking this box I attest that all TCK requirements have been met, including any compatibility
+            rules.
           required: true

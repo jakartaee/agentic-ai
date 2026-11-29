@@ -12,8 +12,8 @@
  *****************************************************************************/
 
 /**
- * Jakarta Agentic AI API module.
- * Provides a vendor-neutral API for building agentic AI applications on Jakarta EE runtimes.
+ * Jakarta Agentic AI API module. Provides a vendor-neutral API for building
+ * agentic AI applications on Jakarta EE runtimes.
  *
  * @since 1.0
  */

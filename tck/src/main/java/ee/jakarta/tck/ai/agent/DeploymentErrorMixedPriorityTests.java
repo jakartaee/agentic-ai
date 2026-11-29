@@ -30,9 +30,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * Mixing a {@code @Priority}-ordered {@code @Action}/{@code @Decision} method with an
- * unordered one must be rejected at deployment time (<em>Consistency Requirement</em>),
- * exactly as mixing {@code order} with unordered methods is.
+ * Mixing a {@code @Priority}-ordered {@code @Action}/{@code @Decision} method
+ * with an unordered one must be rejected at deployment time (<em>Consistency
+ * Requirement</em>), exactly as mixing {@code order} with unordered methods is.
  */
 @ExtendWith(ArquillianExtension.class)
 public class DeploymentErrorMixedPriorityTests {
@@ -48,7 +48,10 @@ public class DeploymentErrorMixedPriorityTests {
 
     public record DeploymentErrorEvent(String payload) {}
 
-    /** One {@code @Action} declares {@code @Priority} and the other declares neither {@code @Priority} nor {@code order}. */
+    /**
+     * One {@code @Action} declares {@code @Priority} and the other declares
+     * neither {@code @Priority} nor {@code order}.
+     */
     @Agent
     @ApplicationScoped
     public static class MixedPriorityAgent {
@@ -65,8 +68,8 @@ public class DeploymentErrorMixedPriorityTests {
     }
 
     /**
-     * Mixing a {@code @Priority}-ordered method with an unordered one is a deployment error, the
-     * same rule as for order.
+     * Mixing a {@code @Priority}-ordered method with an unordered one is a
+     * deployment error, the same rule as for order.
      *
      * <p>Specification section {@code consistency-requirement}.
      */

@@ -70,7 +70,10 @@ public class SignatureTests {
     static final String SIGNATURE_RESOURCE = "ee/jakarta/tck/ai/agent/jakarta.ai.agent.sig_1.0";
     static final int JAVA_SE_RELEASE = 17;
 
-    /** The engine's own classes and the Java SE API data it resolves JDK types from. */
+    /**
+     * The engine's own classes and the Java SE API data it resolves JDK types
+     * from.
+     */
     private static final String[] ENGINE_ENTRIES = {"com/sun/tdk/", "META-INF/sigtest"};
 
     @Deployment
@@ -81,8 +84,8 @@ public class SignatureTests {
     }
 
     /**
-     * Run the Jakarta TCK signature test engine in strict static mode against the recorded
-     * jakarta.ai.agent signature file.
+     * Run the Jakarta TCK signature test engine in strict static mode against
+     * the recorded jakarta.ai.agent signature file.
      *
      * <p>Specification section {@code programming-model}.
      */
@@ -95,7 +98,8 @@ public class SignatureTests {
                 Files.copy(in, signatureFile, StandardCopyOption.REPLACE_EXISTING);
             }
             Path apiLocation = locationOf(Agent.class);
-            // The CDI types the API extends and is annotated with must be resolvable too.
+            // The CDI types the API extends and is annotated with must be
+            // resolvable too.
             String classpath = Stream.of(
                             apiLocation, locationOf(NormalScope.class), locationOf(AnnotationLiteral.class))
                     .distinct()

@@ -39,15 +39,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * TCK coverage for scope-dependent event observation. An {@code @ApplicationScoped}
- * agent may observe events through both a {@code @Trigger} method and a general
- * {@code @Observes} observer, whereas a {@code @WorkflowScoped} agent observes only
- * through its {@code @Trigger} method. A trigger observes its event whether or not it
- * declares {@code @Observes}.
+ * TCK coverage for scope-dependent event observation. An
+ * {@code @ApplicationScoped} agent may observe events through both a
+ * {@code @Trigger} method and a general {@code @Observes} observer, whereas a
+ * {@code @WorkflowScoped} agent observes only through its {@code @Trigger}
+ * method. A trigger observes its event whether or not it declares
+ * {@code @Observes}.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test
- * class inside the container.
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -75,7 +76,10 @@ public class EventObservationTests {
 
     public record WorkflowScopedTriggerEvent(String payload) {}
 
-    /** Observes events only through its {@code @Trigger}, the one way a workflow-scoped agent may. */
+    /**
+     * Observes events only through its {@code @Trigger}, the one way a
+     * workflow-scoped agent may.
+     */
     @Agent
     @WorkflowScoped
     public static class WorkflowScopedObserverAgent {
@@ -90,7 +94,8 @@ public class EventObservationTests {
     }
 
     /**
-     * A {@code @WorkflowScoped} agent observes an event through its {@code @Trigger} method.
+     * A {@code @WorkflowScoped} agent observes an event through its
+     * {@code @Trigger} method.
      *
      * <p>Specification section {@code cdi-events}.
      */
@@ -110,7 +115,10 @@ public class EventObservationTests {
 
     public record GeneralObservationEvent(String payload) {}
 
-    /** Observes events through both a {@code @Trigger} and a general observer method. */
+    /**
+     * Observes events through both a {@code @Trigger} and a general observer
+     * method.
+     */
     @Agent
     @ApplicationScoped
     public static class AppScopedObserverAgent {
@@ -123,15 +131,16 @@ public class EventObservationTests {
             trace.record(Phase.TRIGGER, "onTriggerEvent", event);
         }
 
-        // Not a phase, so it is recorded under TRIGGER and told apart by its method name.
+        // Not a phase, so it is recorded under TRIGGER and told apart by its
+        // method name.
         public void onGeneralEvent(@Observes GeneralObservationEvent event) {
             trace.record(Phase.TRIGGER, "onGeneralEvent", event);
         }
     }
 
     /**
-     * An {@code @ApplicationScoped} agent also observes events through a general {@code @Observes}
-     * method that is not a {@code @Trigger}.
+     * An {@code @ApplicationScoped} agent also observes events through a
+     * general {@code @Observes} method that is not a {@code @Trigger}.
      *
      * <p>Specification section {@code cdi-events}.
      */
@@ -148,7 +157,10 @@ public class EventObservationTests {
 
     public record ImplicitObservesEvent(String payload) {}
 
-    /** Declares its trigger without {@code @Observes}, the optional form the specification's own examples use. */
+    /**
+     * Declares its trigger without {@code @Observes}, the optional form the
+     * specification's own examples use.
+     */
     @Agent
     @ApplicationScoped
     public static class ImplicitObservesAgent {
@@ -173,8 +185,8 @@ public class EventObservationTests {
     }
 
     /**
-     * A {@code @Trigger} whose event parameter carries no {@code @Observes} is still invoked by
-     * the triggering event and runs the full workflow.
+     * A {@code @Trigger} whose event parameter carries no {@code @Observes} is
+     * still invoked by the triggering event and runs the full workflow.
      *
      * <p>Specification section {@code cdi-events}.
      */

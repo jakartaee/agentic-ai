@@ -17,9 +17,9 @@ implementation.
 **Vendor flexibility**:: Implementations can integrate any LLM provider or
 underlying SDK.
 
-**Unwrapping**:: The `unwrap()` method, defined in the `LargeLanguageModel` interface, allows access to vendor-specific
-APIs when needed, following the `EntityManager.unwrap()` pattern from
-Jakarta Persistence.
+**Unwrapping**:: The `unwrap()` method, defined in the `LargeLanguageModel`
+interface, allows access to vendor-specific APIs when needed, following the
+`EntityManager.unwrap()` pattern from Jakarta Persistence.
 
 **Evolution**:: LLM technologies evolve rapidly; the facade insulates
 applications from those changes. The facade could be evolved into a
@@ -31,14 +31,15 @@ separate specification in the future.
 The `jakarta.ai.agent.LargeLanguageModel` interface defines a focused set of
 operations:
 
-- **`query(...)`** — an overloaded method that sends a prompt to the model. Overloads cover two
-  independent choices: whether to receive the raw `String` response or a
-  value deserialized to a caller-specified type, and whether to supply
-  positional parameters substituted into `{}` placeholders in the prompt
-  (or, when no placeholder is present, attached as a single piece of
-  structured context). Jakarta JSON Binding is used to serialize prompt
-  parameters and deserialize typed responses, letting domain objects flow
-  in and out without application-specific serialization code.
+- **`query(...)`** — an overloaded method that sends a prompt to the model.
+  Overloads cover two independent choices: whether to receive the raw `String`
+  response or a value deserialized to a caller-specified type, and whether to
+  supply positional parameters substituted into `{}` placeholders in the prompt
+  (or, when no placeholder is present, attached as a single piece of structured
+  context). Jakarta JSON Binding is used to convert prompt parameters to text
+  and to deserialize typed responses. Simple values such as strings, numbers,
+  and dates reach the model as plain text, and domain objects as JSON, without
+  application-specific serialization code.
 - **`unwrap(...)`** — return the underlying vendor-specific implementation
   so callers can reach provider APIs or features not exposed by the
   facade.
@@ -54,17 +55,17 @@ contract.
 [[llm-conversational-state]]
 ==== Conversational State and Threading
 
-Implementations of the `LargeLanguageModel` interface maintain conversational state for the
-current workflow context across calls to the `query(...)` method, so that successive
-calls within a workflow can build on prior exchanges. The lifecycle of that
-state follows the workflow context boundaries defined in
+Implementations of the `LargeLanguageModel` interface maintain conversational
+state for the current workflow context across calls to the `query(...)` method,
+so that successive calls within a workflow can build on prior exchanges. The
+lifecycle of that state follows the workflow context boundaries defined in
 xref:cdi-integration[CDI Integration].
 
 - **`@WorkflowScoped` agents** — conversational state is bound to the
   workflow context and must end when the workflow context ends.
-- **`@ApplicationScoped` agents** — an instance of the `LargeLanguageModel` interface may
-  be shared across concurrent workflows, but conversational state must
-  remain isolated per workflow context and must not leak across concurrent
+- **`@ApplicationScoped` agents** — an instance of the `LargeLanguageModel`
+  interface may be shared across concurrent workflows, but conversational state
+  must remain isolated per workflow context and must not leak across concurrent
   invocations.
 - **Thread safety** — implementations must be thread-safe within a single
   workflow context.
@@ -87,9 +88,10 @@ implementation cannot be unwrapped to the requested type.
 [[llm-exception]]
 ==== LLMException
 
-The `LLMException` class is a runtime exception thrown when LLM operations fail. As a
-runtime exception, it does not require explicit handling but may be caught
-by methods annotated with the `@OnException` annotation in agent workflows. Common failure scenarios include:
+The `LLMException` class is a runtime exception thrown when LLM operations fail.
+As a runtime exception, it does not require explicit handling but may be caught
+by methods annotated with the `@OnException` annotation in agent workflows.
+Common failure scenarios include:
 
 - Communication failures with the LLM service
 - Invalid or malformed responses from the LLM (truncated output, error
@@ -105,8 +107,8 @@ by methods annotated with the `@OnException` annotation in agent workflows. Comm
 [[prompt-construction]]
 ==== Prompt Construction
 
-When using the varargs versions of the `query(...)` overloaded methods, use the exact token `{}` for
-positional substitution.
+When using the varargs versions of the `query(...)` overloaded methods, use the
+exact token `{}` for positional substitution.
 
 - When a prompt contains one or more `{}` placeholders, the number of
   supplied parameters must exactly match the number of placeholders.
@@ -243,8 +245,8 @@ public void handleLLMError(LLMException e, Task task) {
 [[vendor-specific-access]]
 ==== Vendor-Specific Access
 
-Use the `unwrap()` method to reach vendor-specific features when portability is not
-required:
+Use the `unwrap()` method to reach vendor-specific features when portability is
+not required:
 
 [source,java]
 ----

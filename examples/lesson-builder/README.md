@@ -33,7 +33,8 @@ payara.agentic.llm.system=You are an expert curriculum designer and teacher...
 
 ## Prerequisites
 
-- JDK 21+ and Maven 3.9+ (JDK 21 is what Payara 7 itself requires to run; the example code compiles at Java 17)
+- JDK 21+ and Maven 3.9+ (JDK 21 is what Payara 7 itself requires to run; the
+  example code compiles at Java 17)
 - Payara Server Community 7.2026.8 or newer, which bundles Jakarta Agentic AI.
   Download, start and `asadmin` setup are in
   [Set up the environment](../README.md#set-up-the-environment-payara-server-community).
@@ -45,7 +46,8 @@ payara.agentic.llm.system=You are an expert curriculum designer and teacher...
 
 ## Build & deploy
 
-Run from the repository root, with the Payara domain started (`asadmin start-domain`).
+Run from the repository root, with the Payara domain started
+(`asadmin start-domain`).
 
 ```bash
 mvn -pl examples/lesson-builder -am clean package
@@ -62,4 +64,6 @@ rename it to *Momentum* and publish to see the content-match halt.
 
 ## Verify and troubleshoot
 
-Watch `$PAYARA_HOME/glassfish/domains/domain1/logs/server.log` while you use the example; each agent logs its phases. If answers look canned, the LLM provider is not configured. See [Troubleshooting](../README.md#troubleshooting).
+Watch `$PAYARA_HOME/glassfish/domains/domain1/logs/server.log` while you use the
+example; each agent logs its phases. If answers look canned, the LLM provider is
+not configured. See [Troubleshooting](../README.md#troubleshooting).

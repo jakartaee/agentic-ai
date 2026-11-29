@@ -13,8 +13,9 @@ technologies such as Large Language Models.
 * Provides a minimal facade for foundational AI capabilities (e.g., LLMs),
   with pluggable access to existing APIs.
 * A mechanism to define dynamic agent workflows using a fluent Java API.
-* Integrates with other Jakarta EE APIs (Validation, RESTful Web Services, JSON Binding,
-  Persistence, Data, Transactions, NoSQL, Concurrency, Security, Messaging).
+* Integrates with other Jakarta EE APIs (Validation, RESTful Web Services, JSON
+  Binding, Persistence, Data, Transactions, NoSQL, Concurrency, Security,
+  Messaging).
 * Aims to utilize Jakarta Config and allows implementations to use
   MicroProfile Config.
 * Implementations may provide OpenTelemetry integration.
@@ -22,8 +23,8 @@ technologies such as Large Language Models.
   Micronaut, and Spring Boot.
 
 The current version of Jakarta Agentic AI targets Java SE 17 or higher and
-Jakarta EE Platform 10 or higher. See the xref:bibliography[Bibliography] for referenced
-specifications.
+Jakarta EE Platform 10 or higher. See the xref:bibliography[Bibliography] for
+referenced specifications.
 
 === Motivation
 
@@ -45,9 +46,10 @@ themselves, leading to:
 - Difficulty integrating with CDI and other Jakarta EE technologies
 - Custom boilerplate code for agent orchestration, even for common patterns
 
-Jakarta Agentic AI addresses these challenges by providing a standard API
-that feels natural to Java and Jakarta EE developers, similar to how Jakarta
-Servlet, Jakarta RESTful Web Services, and Jakarta Batch standardized their respective domains.
+Jakarta Agentic AI addresses these challenges by providing a standard API that
+feels natural to Java and Jakarta EE developers, similar to how Jakarta Servlet,
+Jakarta RESTful Web Services, and Jakarta Batch standardized their respective
+domains.
 
 === Goals
 

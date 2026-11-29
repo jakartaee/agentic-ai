@@ -50,8 +50,9 @@ public class DeploymentErrorMultiEventTriggerTests {
     public record SecondTriggerEvent(String payload) {}
 
     /**
-     * Neither event parameter carries {@code @Observes}, so plain CDI accepts the method and
-     * only the rule that a trigger has exactly one event parameter can reject this agent.
+     * Neither event parameter carries {@code @Observes}, so plain CDI accepts
+     * the method and only the rule that a trigger has exactly one event
+     * parameter can reject this agent.
      */
     @Agent
     @ApplicationScoped
@@ -62,7 +63,8 @@ public class DeploymentErrorMultiEventTriggerTests {
     }
 
     /**
-     * A {@code @Trigger} method declaring more than one event parameter is a deployment error.
+     * A {@code @Trigger} method declaring more than one event parameter is a
+     * deployment error.
      *
      * <p>Specification section {@code trigger-invocation}.
      */

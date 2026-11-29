@@ -43,14 +43,15 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Workflow context (specification section <em>Workflow Context</em>). Every workflow invocation
- * gets a fresh workflow context, including one started by an event that a phase of another
- * workflow fires. The tests run such a nested workflow and check that it and the enclosing
- * workflow keep their own phase outputs, conversations and {@code @WorkflowScoped} instances.
+ * Workflow context (specification section <em>Workflow Context</em>). Every
+ * workflow invocation gets a fresh workflow context, including one started by
+ * an event that a phase of another workflow fires. The tests run such a nested
+ * workflow and check that it and the enclosing workflow keep their own phase
+ * outputs, conversations and {@code @WorkflowScoped} instances.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test class inside
- * the container.
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -77,14 +78,16 @@ public class WorkflowContextTests {
     public record InnerEvent(String payload) {}
 
     /**
-     * Returned by both triggers. Because both workflows produce the same type, a shared context
-     * would hand the enclosing workflow's outcome the nested workflow's more recent note.
+     * Returned by both triggers. Because both workflows produce the same type,
+     * a shared context would hand the enclosing workflow's outcome the nested
+     * workflow's more recent note.
      */
     public record Note(String value) {}
 
     /**
-     * Its {@code @Action} talks to the model and then fires the event that starts the nested
-     * workflow. Its {@code @Outcome} records what it sees once that workflow has ended.
+     * Its {@code @Action} talks to the model and then fires the event that
+     * starts the nested workflow. Its {@code @Outcome} records what it sees
+     * once that workflow has ended.
      */
     @Agent
     @WorkflowScoped
@@ -181,10 +184,11 @@ public class WorkflowContextTests {
     }
 
     /**
-     * An event fired from a phase that reaches another agent's {@code @Trigger} starts a
-     * separate workflow, which runs to completion before the firing phase continues. Its
-     * {@code @WorkflowScoped} instance is its own and is destroyed when it ends, before the
-     * enclosing workflow's {@code @Outcome} runs.
+     * An event fired from a phase that reaches another agent's {@code @Trigger}
+     * starts a separate workflow, which runs to completion before the firing
+     * phase continues. Its {@code @WorkflowScoped} instance is its own and is
+     * destroyed when it ends, before the enclosing workflow's {@code @Outcome}
+     * runs.
      *
      * <p>Specification section {@code workflow-context}.
      */
@@ -201,10 +205,11 @@ public class WorkflowContextTests {
     }
 
     /**
-     * A nested workflow leaves the enclosing workflow's context intact. The enclosing
-     * {@code @WorkflowScoped} instance survives the nested workflow, serves the {@code @Outcome}
-     * and is destroyed only when its own workflow ends, and its {@code @Outcome} receives the
-     * enclosing trigger's output rather than the nested trigger's output of the same type.
+     * A nested workflow leaves the enclosing workflow's context intact. The
+     * enclosing {@code @WorkflowScoped} instance survives the nested workflow,
+     * serves the {@code @Outcome} and is destroyed only when its own workflow
+     * ends, and its {@code @Outcome} receives the enclosing trigger's output
+     * rather than the nested trigger's output of the same type.
      *
      * <p>Specification section {@code workflow-context}.
      */
@@ -220,8 +225,8 @@ public class WorkflowContextTests {
     }
 
     /**
-     * A nested workflow has its own conversation with the model. Each workflow's conversation
-     * holds only its own turn.
+     * A nested workflow has its own conversation with the model. Each
+     * workflow's conversation holds only its own turn.
      *
      * <p>Specification section {@code workflow-context}.
      */
@@ -229,8 +234,8 @@ public class WorkflowContextTests {
     public void nestedWorkflowHasItsOwnConversation() {
         runNestedWorkflows();
 
-        assertEquals("turn:\"outer\"", trace.entry("outerOutcome").args()[1], "Conversation of the outer workflow");
-        assertEquals("turn:\"inner\"", trace.entry("innerOutcome").args()[1], "Conversation of the inner workflow");
+        assertEquals("turn:outer", trace.entry("outerOutcome").args()[1], "Conversation of the outer workflow");
+        assertEquals("turn:inner", trace.entry("innerOutcome").args()[1], "Conversation of the inner workflow");
     }
 
     private void runNestedWorkflows() {

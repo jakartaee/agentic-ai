@@ -7,4 +7,5 @@
 * {APILongName} project home page — {APIEclipseSite}
 * Jakarta EE TCK Process — {TCKProcessDoc}
 * {license} — {licenseURL}
-* Arquillian and ShrinkWrap — https://arquillian.org/guides/shrinkwrap_introduction/
+* Arquillian and ShrinkWrap —
+  https://arquillian.org/guides/shrinkwrap_introduction/

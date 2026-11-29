@@ -61,7 +61,8 @@ public class DeploymentErrorTwoPhaseTests {
     }
 
     /**
-     * Combining two phase annotations on one method is a deployment error rejected at deploy time.
+     * Combining two phase annotations on one method is a deployment error
+     * rejected at deploy time.
      *
      * <p>Specification section {@code one-phase-per-method}.
      */

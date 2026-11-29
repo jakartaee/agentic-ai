@@ -2,9 +2,8 @@
 
 The Technology Compatibility Kit for Jakarta Agentic AI.
 
-The tests ship in the
-published TCK jar. An implementation runs them from its own repository to certify.
-This repository only builds the jar.
+The tests ship in the published TCK jar. An implementation runs them from its
+own repository to certify. This repository only builds the jar.
 
 To certify an implementation, read the TCK Reference Guide built by the
 [`tck-dist`](../tck-dist/) module. It covers the requirements, running the TCK,

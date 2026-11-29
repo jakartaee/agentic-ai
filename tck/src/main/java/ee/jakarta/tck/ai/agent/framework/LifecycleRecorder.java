@@ -21,13 +21,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Records the construction and destruction of bean instances, so a test can check how many
- * instances a scope created, which ones, and which of them were destroyed.
+ * Records the construction and destruction of bean instances, so a test can
+ * check how many instances a scope created, which ones, and which of them were
+ * destroyed.
  *
- * <p>A bean calls {@link #postConstruct(Class)} from its {@code @PostConstruct} method and keeps
- * the id it returns, and passes that id to {@link #preDestroy(Class, String)} from its
- * {@code @PreDestroy} method. Records are kept per bean class, so one bean's lifecycle never
- * shows up in another's, and {@link #reset(Class)} clears one class without touching the rest.
+ * <p>A bean calls {@link #postConstruct(Class)} from its {@code @PostConstruct}
+ * method and keeps the id it returns, and passes that id to
+ * {@link #preDestroy(Class, String)} from its {@code @PreDestroy} method.
+ * Records are kept per bean class, so one bean's lifecycle never shows up in
+ * another's, and {@link #reset(Class)} clears one class without touching the
+ * rest.
  */
 @ApplicationScoped
 public class LifecycleRecorder {
@@ -38,24 +41,36 @@ public class LifecycleRecorder {
 
     private final Map<Class<?>, List<String>> destroyed = new ConcurrentHashMap<>();
 
-    /** Records that an instance of the bean class was constructed and returns the instance's new id. */
+    /**
+     * Records that an instance of the bean class was constructed and returns
+     * the instance's new id.
+     */
     public String postConstruct(Class<?> beanClass) {
         String id = beanClass.getSimpleName() + "#" + sequence.incrementAndGet();
         records(constructed, beanClass).add(id);
         return id;
     }
 
-    /** Records that the instance of the bean class with the given id was destroyed. */
+    /**
+     * Records that the instance of the bean class with the given id was
+     * destroyed.
+     */
     public void preDestroy(Class<?> beanClass, String id) {
         records(destroyed, beanClass).add(id);
     }
 
-    /** The ids of the constructed instances of the bean class, in the order they were constructed. */
+    /**
+     * The ids of the constructed instances of the bean class, in the order they
+     * were constructed.
+     */
     public List<String> constructed(Class<?> beanClass) {
         return List.copyOf(records(constructed, beanClass));
     }
 
-    /** The ids of the destroyed instances of the bean class, in the order they were destroyed. */
+    /**
+     * The ids of the destroyed instances of the bean class, in the order they
+     * were destroyed.
+     */
     public List<String> destroyed(Class<?> beanClass) {
         return List.copyOf(records(destroyed, beanClass));
     }

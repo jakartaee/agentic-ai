@@ -19,8 +19,8 @@ package jakarta.ai.agent;
  *                {@code false} otherwise. When used as a
  *                {@link Decision @Decision} return type, {@code true}
  *                means the workflow proceeds and {@code false} stops it.
- * @param details can hold additional information, such as error messages, domain objects,
- *                or context.
+ * @param details can hold additional information, such as error messages,
+ *                domain objects, or context.
  *
  * @since 1.0
  */

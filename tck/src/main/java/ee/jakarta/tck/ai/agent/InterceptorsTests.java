@@ -47,20 +47,22 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Interceptors (specification section <em>Interceptors</em>). CDI interceptors apply to an
- * agent's phases, which holds only if the implementation invokes them through the bean rather than
- * on the raw instance. What CDI guarantees for any managed bean, such as injection and discovery,
- * is left to the CDI TCK.
+ * Interceptors (specification section <em>Interceptors</em>). CDI interceptors
+ * apply to an agent's phases, which holds only if the implementation invokes
+ * them through the bean rather than on the raw instance. What CDI guarantees
+ * for any managed bean, such as injection and discovery, is left to the CDI
+ * TCK.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test
- * class inside the container.
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class InterceptorsTests {
 
-    // AgentInterceptorImpl carries no @Priority. Enabling it both ways would enable it twice.
+    // AgentInterceptorImpl carries no @Priority. Enabling it both ways would
+    // enable it twice.
     private static final String BEANS_XML = """
             <?xml version="1.0" encoding="UTF-8"?>
             <beans xmlns="https://jakarta.ee/xml/ns/jakartaee"
@@ -97,7 +99,8 @@ public class InterceptorsTests {
     @Inherited
     public @interface AgentInterceptorBinding {}
 
-    // No @Priority. The interceptor is enabled through the <interceptors> element of BEANS_XML.
+    // No @Priority. The interceptor is enabled through the <interceptors>
+    // element of BEANS_XML.
     @AgentInterceptorBinding
     @Interceptor
     public static class AgentInterceptorImpl {
@@ -125,7 +128,8 @@ public class InterceptorsTests {
         @Inject
         ExecutionTraceRecorder trace;
 
-        // No @Observes, so the implementation rather than CDI event delivery invokes the trigger.
+        // No @Observes, so the implementation rather than CDI event delivery
+        // invokes the trigger.
         @Trigger
         @AgentInterceptorBinding
         public void onEvent(InterceptedEvent event) {
@@ -160,9 +164,10 @@ public class InterceptorsTests {
     }
 
     /**
-     * A CDI interceptor bound through a custom {@code @InterceptorBinding} runs around every phase:
-     * the {@code @Trigger}, the {@code @Decision}, the {@code @Action}, the {@code @OnException}
-     * handler for the action's exception, and the {@code @Outcome}.
+     * A CDI interceptor bound through a custom {@code @InterceptorBinding} runs
+     * around every phase: the {@code @Trigger}, the {@code @Decision}, the
+     * {@code @Action}, the {@code @OnException} handler for the action's
+     * exception, and the {@code @Outcome}.
      *
      * <p>Specification section {@code interceptors}.
      */

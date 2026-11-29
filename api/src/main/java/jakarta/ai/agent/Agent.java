@@ -51,7 +51,8 @@ public @interface Agent {
      * The agent's name.
      * <p>
      * If not specified, the simple class name with the first letter lowercased
-     * will be used as a default (e.g., {@code MyAgent} becomes {@code myAgent}).
+     * will be used as a default (e.g., {@code MyAgent} becomes
+     * {@code myAgent}).
      *
      * @return the configured agent name, or an empty string to use the default
      * derived name

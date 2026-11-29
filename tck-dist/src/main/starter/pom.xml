@@ -2,7 +2,8 @@
 <!--
     Starter runner for the Jakarta Agentic AI TCK. Copy this project, then
     complete the two TODO items: the Arquillian container adapter for your
-    runtime (below) and its connection settings (src/test/resources/arquillian.xml).
+    runtime (below) and its connection settings
+    (src/test/resources/arquillian.xml).
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -96,10 +97,11 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- TODO: the Arquillian container adapter for your runtime, for example
-             a managed or remote adapter for an application server. An embedded
-             adapter runs the container in this JVM, so the implementation and
-             everything it needs must be on this class path too. -->
+        <!-- TODO: the Arquillian container adapter for your runtime, for
+             example a managed or remote adapter for an application server. An
+             embedded adapter runs the container in this JVM, so the
+             implementation and everything it needs must be on this class path
+             too. -->
     </dependencies>
     <!-- end::testClientDep[] -->
 

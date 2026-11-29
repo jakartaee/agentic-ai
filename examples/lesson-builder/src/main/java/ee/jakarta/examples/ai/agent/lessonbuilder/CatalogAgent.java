@@ -162,8 +162,8 @@ public class CatalogAgent {
     Summary describe() {
         LOGGER.info("[ACTION] describe");
         // The lesson and its coverage are not re-sent. The LLM facade keeps
-        // per-workflow conversational state, so the earlier queries in this agent are
-        // still in the model's context.
+        // per-workflow conversational state, so the earlier queries in this
+        // agent are still in the model's context.
         return new Summary(model.query("Write a three-sentence catalog abstract for the lesson, in neutral prose that"
                 + " another teacher browsing the library could use to decide whether to open"
                 + " it. Name the topic, say what the lesson teaches, and say who it is for."

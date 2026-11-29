@@ -32,9 +32,11 @@ import java.util.logging.Logger;
  * <p>WORKFLOW:</p>
  * <ol>
  *   <li>{@code @Trigger} - Detects when a pull request is created.</li>
- *   <li>{@code @Decision} - Analyzes the PR to determine if documentation is needed.
- *       Returns {@link DocumentationAnalysis} (non-null = proceed, null = stop).</li>
- *   <li>{@code @Action} - Creates a documentation pull request based on the analysis.</li>
+ *   <li>{@code @Decision} - Analyzes the PR to determine if documentation is
+ *       needed. Returns {@link DocumentationAnalysis} (non-null = proceed, null
+ *       = stop).</li>
+ *   <li>{@code @Action} - Creates a documentation pull request based on the
+ *       analysis.</li>
  *   <li>{@code @Action} - Reviews the generated documentation.</li>
  *   <li>{@code @Outcome} - Applies the documentation changes.</li>
  *   <li>{@code @OnException} - Handles any errors during the workflow.</li>
@@ -42,8 +44,10 @@ import java.util.logging.Logger;
  *
  * <p>DEMONSTRATES:</p>
  * <ul>
- *   <li>Object return from the {@code @Decision} phase ({@link DocumentationAnalysis}).</li>
- *   <li>Parameter injection of the decision result into {@code @Action} methods.</li>
+ *   <li>Object return from the {@code @Decision} phase
+ *       ({@link DocumentationAnalysis}).</li>
+ *   <li>Parameter injection of the decision result into {@code @Action}
+ *       methods.</li>
  *   <li>LLM integration for intelligent decision-making.</li>
  *   <li>Exception handling with {@code @OnException}.</li>
  * </ul>
@@ -71,12 +75,13 @@ public class DocsAgent {
      *
      * <p>This method demonstrates the object return pattern:</p>
      * <ul>
-     *   <li>Returns a {@link DocumentationAnalysis} (non-null) if documentation is needed.</li>
+     *   <li>Returns a {@link DocumentationAnalysis} (non-null) if documentation
+     *       is needed.</li>
      *   <li>Returns {@code null} if no documentation is needed.</li>
      * </ul>
      *
-     * <p>The returned {@link DocumentationAnalysis} object will be automatically injected
-     * into subsequent {@code @Action} methods.</p>
+     * <p>The returned {@link DocumentationAnalysis} object will be
+     * automatically injected into subsequent {@code @Action} methods.</p>
      */
     @Decision
     DocumentationAnalysis requiresDocumentationPullRequest(PullRequest pullRequest) {
@@ -113,10 +118,12 @@ public class DocsAgent {
      * <p>This method demonstrates parameter injection:</p>
      * <ul>
      *   <li>{@link PullRequest} - the original trigger event.</li>
-     *   <li>{@link DocumentationAnalysis} - the object returned by the {@code @Decision} phase.</li>
+     *   <li>{@link DocumentationAnalysis} - the object returned by the
+     *       {@code @Decision} phase.</li>
      * </ul>
      *
-     * <p>The analysis object provides context about what documentation is needed.</p>
+     * <p>The analysis object provides context about what documentation is
+     * needed.</p>
      */
     @Action
     DocumentationPullRequest produceDocumentationPullRequest(PullRequest pullRequest, DocumentationAnalysis analysis) {
@@ -160,8 +167,8 @@ public class DocsAgent {
                 + ", linked to " + docPR.getLinkedCodePullRequestId()
                 + ", topics " + docPR.getDocumentedTopics());
 
-        // Perform automated review (e.g., spell check, formatting, completeness)
-        // This is where additional validation logic would go
+        // Perform automated review (e.g., spell check, formatting,
+        // completeness) This is where additional validation logic would go
     }
 
     /**

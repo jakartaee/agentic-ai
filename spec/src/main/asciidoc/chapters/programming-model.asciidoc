@@ -34,7 +34,8 @@ sequential execution model:
 
 . The trigger fires.
 . Decisions and actions execute in order, intermixed as defined.
-. Decisions control flow. A positive return continues, a negative one terminates.
+. Decisions control flow. A positive return continues, a negative one
+  terminates.
 . The outcome executes once the workflow completes without
   early termination.
 . Exception handlers execute if exceptions occur in any phase.
@@ -98,7 +99,8 @@ Jakarta EE component.
 
 **Validation**::
 - Jakarta Validation — constraint annotations on agent lifecycle method
-  parameters; see xref:jakarta-validation-constraints[Jakarta Validation Constraints].
+  parameters; see
+  xref:jakarta-validation-constraints[Jakarta Validation Constraints].
 
 **Data access**::
 - Jakarta Persistence — relational databases
@@ -109,16 +111,17 @@ Jakarta EE component.
 - Jakarta Transactions — `@Transactional` agent methods
 
 **Data serialization**::
-- Jakarta JSON Binding — used by `LargeLanguageModel` for structured prompt
-  parameters and typed responses; see xref:llm-integration[Large Language Model Integration].
+- Jakarta JSON Binding — used by `LargeLanguageModel` for prompt parameters and
+  typed responses; see xref:llm-integration[Large Language Model Integration].
 
 **Messaging and integration**::
 - Jakarta Messaging — publish and consume messages (a future trigger
   source)
 
 **REST integration**::
-- Jakarta RESTful Web Services — expose agents through REST resources or consume external
-  services; a REST `POST` endpoint is an anticipated future trigger source
+- Jakarta RESTful Web Services — expose agents through REST resources or consume
+  external services; a REST `POST` endpoint is an anticipated future trigger
+  source
 
 **Asynchronous operations**::
 - Jakarta Concurrency — managed executors for asynchronous work within

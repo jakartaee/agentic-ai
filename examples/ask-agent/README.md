@@ -29,7 +29,8 @@ payara.agentic.llm.ollama.base-url=http://localhost:11434
 
 ## Prerequisites
 
-- JDK 21+ and Maven 3.9+ (JDK 21 is what Payara 7 itself requires to run; the example code compiles at Java 17)
+- JDK 21+ and Maven 3.9+ (JDK 21 is what Payara 7 itself requires to run; the
+  example code compiles at Java 17)
 - Payara Server Community 7.2026.8 or newer, which bundles Jakarta Agentic AI.
   Download, start and `asadmin` setup are in
   [Set up the environment](../README.md#set-up-the-environment-payara-server-community).
@@ -38,7 +39,8 @@ payara.agentic.llm.ollama.base-url=http://localhost:11434
 
 ## Build & deploy
 
-Run from the repository root, with the Payara domain started (`asadmin start-domain`).
+Run from the repository root, with the Payara domain started
+(`asadmin start-domain`).
 
 ```bash
 mvn -pl examples/ask-agent -am clean package
@@ -55,4 +57,6 @@ curl -s http://localhost:8080/ask-agent/api/ask \
 
 ## Verify and troubleshoot
 
-Watch `$PAYARA_HOME/glassfish/domains/domain1/logs/server.log` while you use the example; each agent logs its phases. If answers look canned, the LLM provider is not configured. See [Troubleshooting](../README.md#troubleshooting).
+Watch `$PAYARA_HOME/glassfish/domains/domain1/logs/server.log` while you use the
+example; each agent logs its phases. If answers look canned, the LLM provider is
+not configured. See [Troubleshooting](../README.md#troubleshooting).

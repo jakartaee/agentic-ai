@@ -38,13 +38,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The workflow shapes the specification allows (section <em>Workflow Patterns</em>, and the
- * cardinalities under <em>Workflow Phases and Annotations</em>): every phase but the trigger
- * is optional, actions may be sequential, and decisions and actions may be intermixed.
+ * The workflow shapes the specification allows (section <em>Workflow
+ * Patterns</em>, and the cardinalities under <em>Workflow Phases and
+ * Annotations</em>): every phase but the trigger is optional, actions may be
+ * sequential, and decisions and actions may be intermixed.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test
- * class inside the container.</p>
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.</p>
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -91,8 +92,8 @@ public class WorkflowPatternsTests {
     }
 
     /**
-     * An agent with only a {@code @Trigger} is a complete workflow. Firing the event runs the
-     * trigger and the workflow completes.
+     * An agent with only a {@code @Trigger} is a complete workflow. Firing the
+     * event runs the trigger and the workflow completes.
      *
      * <p>Specification section {@code workflow-patterns}.
      */
@@ -129,8 +130,9 @@ public class WorkflowPatternsTests {
     }
 
     /**
-     * An agent with only a {@code @Trigger} and an {@code @Action} is a complete workflow. The
-     * action runs after the trigger, and the workflow completes without an outcome.
+     * An agent with only a {@code @Trigger} and an {@code @Action} is a
+     * complete workflow. The action runs after the trigger, and the workflow
+     * completes without an outcome.
      *
      * <p>Specification section {@code pattern-trigger-action}.
      */
@@ -223,8 +225,8 @@ public class WorkflowPatternsTests {
     }
 
     /**
-     * Several explicitly ordered {@code @Action} phases execute sequentially without any
-     * {@code @Decision}.
+     * Several explicitly ordered {@code @Action} phases execute sequentially
+     * without any {@code @Decision}.
      *
      * <p>Specification section {@code pattern-sequential-phases}.
      */
@@ -267,8 +269,8 @@ public class WorkflowPatternsTests {
     }
 
     /**
-     * A {@code @Decision} proceeds directly to the {@code @Outcome} when no {@code @Action} is
-     * declared.
+     * A {@code @Decision} proceeds directly to the {@code @Outcome} when no
+     * {@code @Action} is declared.
      *
      * <p>Specification section {@code workflow-patterns}.
      */
@@ -326,8 +328,8 @@ public class WorkflowPatternsTests {
     }
 
     /**
-     * Alternating {@code @Decision} and {@code @Action} phases all execute, in their explicit
-     * order, through to the {@code @Outcome}.
+     * Alternating {@code @Decision} and {@code @Action} phases all execute, in
+     * their explicit order, through to the {@code @Outcome}.
      *
      * <p>Specification section {@code pattern-intermixed}.
      */

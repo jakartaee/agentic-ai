@@ -3,29 +3,58 @@
 
 == Certification of Compatibility
 
-The {TCKProcessDoc}[Jakarta EE TCK Process] defines how compatibility with {APILongName} is certified through execution of this TCK.
+The {TCKProcessDoc}[Jakarta EE TCK Process] defines how compatibility with
+{APILongName} is certified through execution of this TCK.
 
 From the *Jakarta EE TCK Process*:
 
 > Jakarta EE is a self-certification ecosystem.
-> If you wish to have your implementation listed on the official https://jakarta.ee implementations page for the given specification, a certification request as defined in this section is required.
+> If you wish to have your implementation listed on the official
+https://jakarta.ee implementations page for the given specification, a
+certification request as defined in this section is required.
 
 === Filing a Certification Request
 
-Certification requests are tracked as issues labeled `certification` in the {ExistingCertifications}[specification repository].
-File one with the {RequestCertification}[Compatibility Certification Request issue template].
-It asks for the organization, the product and its version, the specification and TCK versions, the SHA-256 checksum of the TCK distribution zip, a public link to the results summary, the Java runtime and environment used, acceptance of the {licenseURL}[{license}] and an attestation that all TCK requirements, including the rules in <<Rules for {APILongName} Products>>, have been met.
+Certification requests are tracked as issues labeled `certification` in the
+{ExistingCertifications}[specification repository].
+File one with the
+{RequestCertification}[Compatibility Certification Request issue template].
+It asks for the organization, the product and its version, the specification and
+TCK versions, the SHA-256 checksum of the TCK distribution zip, a public link to
+the results summary, the Java runtime and environment used, acceptance of the
+{licenseURL}[{license}] and an attestation that all TCK requirements, including
+the rules in <<Rules for {APILongName} Products>>, have been met.
 
 === Additional Certification Requirements
 
-The TCK verifies the implementation's own `LargeLanguageModel` facade.
-A real model cannot give deterministic answers, so for the duration of the TCK run the implementation must back its facade with a model that behaves as follows.
-The constants are in `ee.jakarta.tck.ai.agent.framework.TckModel`, and "rendered prompt" means the text the facade sends to the model after substituting each `{}` placeholder with the Jakarta JSON Binding serialization of the corresponding parameter (a prompt without placeholders is sent unchanged, whether or not a structured-context parameter accompanies it).
+For the TCK run, the model behind the implementation's `LargeLanguageModel` must
+answer as the table below says.
 
-. If the rendered prompt contains `TckModel.FAIL` (`[tck:fail]`), the model fails. The facade must surface that failure as `LLMException`.
-. If the rendered prompt is exactly `TckModel.HISTORY` (`[tck:history]`), the model returns the rendered prompts previously sent in the current conversation — the current workflow context — in order, one per line, joined with `\n`; the empty string if there are none. History requests are not themselves recorded.
-. Otherwise the model returns the rendered prompt, verbatim. Typed `query` overloads therefore deserialize that echoed text with JSON Binding.
+The _rendered prompt_ is the prompt with its placeholders filled in, such as
+`turn:wf-0` for `query("turn:{}", "wf-0")`.
 
-How the implementation selects this model for the run is its own concern; a test configuration or profile of the implementation is the expected means.
-The facade logic the TCK asserts — placeholder handling, serialization, deserialization, exception mapping, per-workflow conversational state and thread safety — must be the implementation's production code; only the model transport is substituted.
-State in the certification request how the requirement was met.
+[cols="1,2"]
+|===
+|When the rendered prompt |The model
+
+|contains `[tck:fail]`
+|causes an error to emit instead of a response, as a failing model service
+would.
+The TCK checks that the facade then throws `LLMException`.
+
+|is exactly `[tck:history]`
+|returns the prompts rendered earlier in the same workflow, oldest first and one
+per line, or an empty string if there were none.
+A history request is not itself added to the history.
+The TCK checks that each workflow keeps its own conversation.
+
+|matches neither row above
+|returns the rendered prompt unchanged.
+If a parameter was passed as structured context, a newline and the parameter's
+text follow the prompt.
+The TCK checks exactly what the facade sent, and chooses the answer a phase
+receives by choosing the prompt.
+|===
+
+The two tokens are the constants `FAIL` and `HISTORY` of
+`ee.jakarta.tck.ai.agent.framework.TckModel`.

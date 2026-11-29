@@ -24,18 +24,20 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 /**
  * Unit tests for {@link ConcurrencyCoordinator}.
  *
- * <p>These exercise the TCK's own concurrency harness, not the specification. They confirm that
- * the coordinator's rendezvous holds every workflow until all have arrived and that what each
- * workflow records comes back under its name, so the concurrency tests are trustworthy when an
- * implementation runs them.</p>
+ * <p>These exercise the TCK's own concurrency harness, not the specification.
+ * They confirm that the coordinator's rendezvous holds every workflow until all
+ * have arrived and that what each workflow records comes back under its name,
+ * so the concurrency tests are trustworthy when an implementation runs
+ * them.</p>
  */
 public class ConcurrencyCoordinatorTests {
 
     private static final int WORKFLOWS = 8;
 
     /**
-     * Simulates correctly isolated {@code @WorkflowScoped} instances. Each thread keeps its own
-     * name across the rendezvous, so every observation matches the workflow that recorded it.
+     * Simulates correctly isolated {@code @WorkflowScoped} instances. Each
+     * thread keeps its own name across the rendezvous, so every observation
+     * matches the workflow that recorded it.
      */
     @Test
     void eachWorkflowsObservationIsRecordedUnderItsName() throws Exception {
@@ -54,8 +56,9 @@ public class ConcurrencyCoordinatorTests {
     }
 
     /**
-     * Simulates a thread-unsafe shared instance. Every thread writes to one holder before the
-     * rendezvous and reads it back after, so all but the last writer observe another workflow's name.
+     * Simulates a thread-unsafe shared instance. Every thread writes to one
+     * holder before the rendezvous and reads it back after, so all but the last
+     * writer observe another workflow's name.
      */
     @Test
     void stateSharedAcrossTheRendezvousLeaksIntoOtherWorkflows() throws Exception {
@@ -75,7 +78,10 @@ public class ConcurrencyCoordinatorTests {
         assertEquals(WORKFLOWS - 1, leaked);
     }
 
-    /** A workflow that records twice is reported, because an implementation may have run it twice. */
+    /**
+     * A workflow that records twice is reported, because an implementation may
+     * have run it twice.
+     */
     @Test
     void recordingTwiceIsAFailure() throws Exception {
         ConcurrencyCoordinator coordinator = new ConcurrencyCoordinator();

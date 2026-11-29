@@ -1,6 +1,8 @@
 # Jakarta Agentic Artificial Intelligence Examples
 
-This module contains example applications and usage patterns for Jakarta Agentic AI. These examples demonstrate how to use the Agentic AI API to build real-world agents on Jakarta EE runtimes.
+This module contains example applications and usage patterns for Jakarta Agentic
+AI. These examples demonstrate how to use the Agentic AI API to build real-world
+agents on Jakarta EE runtimes.
 
 ## Included Examples
 
@@ -28,13 +30,14 @@ earlier results it declares as parameters. See its
 Located in `fraud-detection/`, a compile-only code sample (JAR, no web layer,
 nothing fires its `@Trigger` — see the table below). This example demonstrates:
 
-- Using the `@Agent`, `@Trigger`, `@Decision`, `@Action`, and `@Outcome` annotations
+- Using the `@Agent`, `@Trigger`, `@Decision`, `@Action`, and `@Outcome`
+  annotations
 - Integrating a Large Language Model (LLM) for fraud analysis
 - Handling workflow context and domain objects
 - Marking transactions as suspect and sending notifications
 
-**Purpose:**
-Detects potentially fraudulent bank transactions and demonstrates a typical agent workflow with LLM integration and CDI.
+**Purpose:** Detects potentially fraudulent bank transactions and demonstrates a
+typical agent workflow with LLM integration and CDI.
 
 ### Documentation Agent
 
@@ -46,19 +49,19 @@ above: a JAR with no web layer to deploy. This example demonstrates:
 - Generating and reviewing documentation pull requests
 - Handling exceptions in agent workflows
 
-**Purpose:**
-Automatically generates and applies documentation updates based on code changes, showcasing advanced workflow branching and exception handling.
+**Purpose:** Automatically generates and applies documentation updates based on
+code changes, showcasing advanced workflow branching and exception handling.
 
 ### Lesson Builder
 
-Located in `lesson-builder/`, a deployable web application with two
-agents and the teacher in between. The first writes a lesson's introduction,
-quiz and conclusion from a topic and its material. The teacher edits and
-publishes the lesson. The publication event triggers the second agent, which
-works out what the lesson covers, decides whether the content matches the stated title
-and whether the catalog already carries it, then tags curriculum standards,
-estimates class time, writes a short abstract and files the entry — or sends
-the teacher back to fix a mismatch or merge a duplicate. See its
+Located in `lesson-builder/`, a deployable web application with two agents and
+the teacher in between. The first writes a lesson's introduction, quiz and
+conclusion from a topic and its material. The teacher edits and publishes the
+lesson. The publication event triggers the second agent, which works out what
+the lesson covers, decides whether the content matches the stated title and
+whether the catalog already carries it, then tags curriculum standards,
+estimates class time, writes a short abstract and files the entry — or sends the
+teacher back to fix a mismatch or merge a duplicate. See its
 [README](lesson-builder/README.md).
 
 ## Which examples can I run?
@@ -104,8 +107,8 @@ any future implementation. Only the provider configuration would change.
 
 Get the zip from the
 [Azul Payara Community downloads](https://www.azul.com/downloads/azul-payara-community-edition/)
-or from Maven Central
-(`fish.payara.distributions:payara:<version>`, `.zip`), then:
+or from Maven Central (`fish.payara.distributions:payara:<version>`, `.zip`),
+then:
 
 ```bash
 unzip payara-<version>.zip
@@ -133,9 +136,9 @@ Central, so `-am` (also-make) builds it first:
 mvn -pl examples/ask-agent -am clean package
 ```
 
-Use `clean`: stale `target/` directories can leave old WARs behind. For
-example `course-content-studio.war`, `quickstart.war` and `tutorial-generator.war`
-may linger from older builds; `mvn clean` does not remove them because those
+Use `clean`: stale `target/` directories can leave old WARs behind. For example
+`course-content-studio.war`, `quickstart.war` and `tutorial-generator.war` may
+linger from older builds; `mvn clean` does not remove them because those
 directories are no longer modules. Delete the directories, or deploy only the
 WAR you just built.
 
@@ -194,9 +197,9 @@ tail -f "$PAYARA_HOME/glassfish/domains/domain1/logs/server.log"
 Redeploy with `--force` after every rebuild. `undeploy` takes the
 application name, not the path: `asadmin undeploy ask-agent`.
 
-Each agent logs its phases as they run (`[TRIGGER]`, `[DECISION]`,
-`[ACTION]`, `[OUTCOME]`). Watching `server.log` while you call the endpoint is the
-quickest way to see how the specification's workflow executes.
+Each agent logs its phases as they run (`[TRIGGER]`, `[DECISION]`, `[ACTION]`,
+`[OUTCOME]`). Watching `server.log` while you call the endpoint is the quickest
+way to see how the specification's workflow executes.
 
 ## Running the tests
 

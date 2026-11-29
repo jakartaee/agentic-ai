@@ -87,8 +87,9 @@ public class ValidationTests {
     ExecutionTraceRecorder trace;
 
     /**
-     * Produced by one phase and received by a later phase that declares it {@code @Valid}. A
-     * {@code null} {@code value} violates its {@code @NotNull} constraint.
+     * Produced by one phase and received by a later phase that declares it
+     * {@code @Valid}. A {@code null} {@code value} violates its
+     * {@code @NotNull} constraint.
      */
     public record InputData(@NotNull String value) {}
 
@@ -96,16 +97,17 @@ public class ValidationTests {
     Event<ValidationEvent> events;
 
     /**
-     * A non-{@code null} payload produces valid {@link InputData}, a {@code null} payload input
-     * that fails validation.
+     * A non-{@code null} payload produces valid {@link InputData}, a
+     * {@code null} payload input that fails validation.
      */
     public record ValidationEvent(String payload) {}
 
     /**
-     * The {@code @Trigger} always runs and produces an {@link InputData} carrying the event
-     * payload. The {@code @Action} receives it with {@code @Valid}, so the input is validated
-     * <em>before</em> the action body runs, and a violation is routed to the
-     * {@code @OnException} method instead.
+     * The {@code @Trigger} always runs and produces an {@link InputData}
+     * carrying the event payload. The {@code @Action} receives it with
+     * {@code @Valid}, so the input is validated <em>before</em> the action body
+     * runs, and a violation is routed to the {@code @OnException} method
+     * instead.
      */
     @Agent
     @ApplicationScoped
@@ -132,8 +134,8 @@ public class ValidationTests {
     }
 
     /**
-     * Valid input passes validation and the {@code @Action} body runs, producing the
-     * TRIGGER→ACTION sequence.
+     * Valid input passes validation and the {@code @Action} body runs,
+     * producing the TRIGGER→ACTION sequence.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -146,7 +148,8 @@ public class ValidationTests {
     }
 
     /**
-     * Invalid input fails validation before injection, so the {@code @Action} body never runs.
+     * Invalid input fails validation before injection, so the {@code @Action}
+     * body never runs.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -159,7 +162,8 @@ public class ValidationTests {
     }
 
     /**
-     * A ConstraintViolationException from failed validation is routed to a matching {@code
+     * A ConstraintViolationException from failed validation is routed to a
+     * matching {@code
      * @OnException} method.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
@@ -180,8 +184,9 @@ public class ValidationTests {
     public record UnhandledValidationEvent(String payload) {}
 
     /**
-     * Like {@link ValidatedAgent} but with no {@code @OnException} method, so a validation
-     * failure has no matching handler and must propagate to the container.
+     * Like {@link ValidatedAgent} but with no {@code @OnException} method, so a
+     * validation failure has no matching handler and must propagate to the
+     * container.
      */
     @Agent
     @ApplicationScoped
@@ -203,8 +208,8 @@ public class ValidationTests {
     }
 
     /**
-     * Without a matching {@code @OnException}, the ConstraintViolationException propagates to the
-     * container.
+     * Without a matching {@code @OnException}, the ConstraintViolationException
+     * propagates to the container.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -221,7 +226,10 @@ public class ValidationTests {
     @Inject
     Event<TriggerValidationEvent> triggerEvents;
 
-    /** Carries a constraint of its own, so validation applies to the {@code @Trigger} parameter itself. */
+    /**
+     * Carries a constraint of its own, so validation applies to the
+     * {@code @Trigger} parameter itself.
+     */
     public record TriggerValidationEvent(@NotNull String payload) {}
 
     @Agent
@@ -248,9 +256,9 @@ public class ValidationTests {
     }
 
     /**
-     * A constraint on the {@code @Trigger} event parameter is validated before the trigger body
-     * runs; the ConstraintViolationException is routed to {@code @OnException} and no later phase
-     * runs.
+     * A constraint on the {@code @Trigger} event parameter is validated before
+     * the trigger body runs; the ConstraintViolationException is routed to
+     * {@code @OnException} and no later phase runs.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -302,8 +310,9 @@ public class ValidationTests {
     }
 
     /**
-     * A constraint on a {@code @Decision} parameter is validated before the decision body runs;
-     * the ConstraintViolationException is routed to {@code @OnException} and the chain stops.
+     * A constraint on a {@code @Decision} parameter is validated before the
+     * decision body runs; the ConstraintViolationException is routed to
+     * {@code @OnException} and the chain stops.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -320,7 +329,8 @@ public class ValidationTests {
     }
 
     /**
-     * Valid input on the trigger event and the decision parameter runs those phases normally.
+     * Valid input on the trigger event and the decision parameter runs those
+     * phases normally.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -341,9 +351,10 @@ public class ValidationTests {
     public record OutcomeValidationEvent(String payload) {}
 
     /**
-     * The {@code @Action} returns an {@link InputData} built from the event payload (return
-     * values are not validated) and the {@code @Outcome} receives it with {@code @Valid}, so a
-     * {@code null} payload fails validation at the outcome.
+     * The {@code @Action} returns an {@link InputData} built from the event
+     * payload (return values are not validated) and the {@code @Outcome}
+     * receives it with {@code @Valid}, so a {@code null} payload fails
+     * validation at the outcome.
      */
     @Agent
     @ApplicationScoped
@@ -375,9 +386,9 @@ public class ValidationTests {
     }
 
     /**
-     * A constraint on an {@code @Outcome} parameter is validated before the outcome body runs; the
-     * ConstraintViolationException is routed to {@code @OnException}, and valid input reaches the
-     * outcome.
+     * A constraint on an {@code @Outcome} parameter is validated before the
+     * outcome body runs; the ConstraintViolationException is routed to
+     * {@code @OnException}, and valid input reaches the outcome.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -409,20 +420,22 @@ public class ValidationTests {
     }
 
     /**
-     * Returned by a {@code @Trigger} and consumed only by an {@code @OnException} method with
-     * {@code @Valid}. Return values are not validated, so a blank {@code note} reaches the
-     * handler's parameter validation untouched.
+     * Returned by a {@code @Trigger} and consumed only by an
+     * {@code @OnException} method with {@code @Valid}. Return values are not
+     * validated, so a blank {@code note} reaches the handler's parameter
+     * validation untouched.
      */
     public record HandlerInput(@NotBlank String note) {}
 
     public record HandlerValidationEvent(String note) {}
 
     /**
-     * The {@code @Trigger} returns a {@link HandlerInput} built from the event, the
-     * {@code @Action} always fails, and the {@code @OnException} method would receive the input
-     * with {@code @Valid}. When the input is invalid, validation of the handler's parameters
-     * fails and the {@code ConstraintViolationException} must propagate to the container rather
-     * than re-enter exception handling; the handler body must not run.
+     * The {@code @Trigger} returns a {@link HandlerInput} built from the event,
+     * the {@code @Action} always fails, and the {@code @OnException} method
+     * would receive the input with {@code @Valid}. When the input is invalid,
+     * validation of the handler's parameters fails and the
+     * {@code ConstraintViolationException} must propagate to the container
+     * rather than re-enter exception handling; the handler body must not run.
      */
     @Agent
     @ApplicationScoped
@@ -450,8 +463,9 @@ public class ValidationTests {
     }
 
     /**
-     * A constraint violation on an {@code @OnException} parameter propagates to the container
-     * instead of re-entering exception handling; the handler body does not run.
+     * A constraint violation on an {@code @OnException} parameter propagates to
+     * the container instead of re-entering exception handling; the handler body
+     * does not run.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */

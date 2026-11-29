@@ -62,7 +62,8 @@ public class DeploymentErrorTwoTriggerTests {
     }
 
     /**
-     * An agent declaring more than one {@code @Trigger} method is a deployment error.
+     * An agent declaring more than one {@code @Trigger} method is a deployment
+     * error.
      *
      * <p>Specification section {@code trigger-cardinality}.
      */

@@ -29,8 +29,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * Mixing explicitly ordered and unordered {@code @Action}/{@code @Decision} methods
- * must be rejected at deployment time (<em>Consistency Requirement</em>).
+ * Mixing explicitly ordered and unordered {@code @Action}/{@code @Decision}
+ * methods must be rejected at deployment time (<em>Consistency
+ * Requirement</em>).
  */
 @ExtendWith(ArquillianExtension.class)
 public class DeploymentErrorMixedOrderingTests {
@@ -46,7 +47,10 @@ public class DeploymentErrorMixedOrderingTests {
 
     public record DeploymentErrorEvent(String payload) {}
 
-    /** One {@code @Action} declares an explicit {@code order} and the other declares none. */
+    /**
+     * One {@code @Action} declares an explicit {@code order} and the other
+     * declares none.
+     */
     @Agent
     @ApplicationScoped
     public static class MixedOrderingAgent {
@@ -62,8 +66,8 @@ public class DeploymentErrorMixedOrderingTests {
     }
 
     /**
-     * Mixing explicitly ordered and unordered {@code @Action}/{@code @Decision} methods is a
-     * deployment error.
+     * Mixing explicitly ordered and unordered {@code @Action}/{@code @Decision}
+     * methods is a deployment error.
      *
      * <p>Specification section {@code consistency-requirement}.
      */

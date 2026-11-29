@@ -17,8 +17,9 @@ body:
     attributes:
       label: Specification
       description: The assertion of the specification at issue, quoted, with its section
-      placeholder: |
-        ex. Execution Order: "Decisions and actions execute in order, intermixed as defined." (spec/src/main/asciidoc/chapters/lifecycle.asciidoc)
+      placeholder: >
+        ex. Execution Order: "Decisions and actions execute in order, intermixed as defined."
+        (spec/src/main/asciidoc/chapters/lifecycle.asciidoc)
   - type: input
     id: test
     validations:
@@ -26,8 +27,9 @@ body:
     attributes:
       label: Test
       description: The test class and method, with a link to the source
-      placeholder: |
-        ex. ExecutionOrderTests.orderAttributeIsHonored, https://github.com/jakartaee/agentic-ai/blob/main/tck/src/main/java/ee/jakarta/tck/ai/agent/ExecutionOrderTests.java
+      placeholder: >
+        ex. ExecutionOrderTests.orderAttributeIsHonored,
+        https://github.com/jakartaee/agentic-ai/blob/main/tck/src/main/java/ee/jakarta/tck/ai/agent/ExecutionOrderTests.java
   - type: input
     id: version
     validations:
@@ -73,8 +75,9 @@ body:
   - type: checkboxes
     attributes:
       label: Is there an existing challenge for this?
-      description: |
-        Search the [existing challenges](https://github.com/jakartaee/agentic-ai/issues?q=is%3Aissue+label%3Achallenge) first.
+      description: >
+        Search the [existing challenges](https://github.com/jakartaee/agentic-ai/issues?q=is%3Aissue+label%3Achallenge)
+        first.
       options:
         - label: I have searched the existing issues
           required: true

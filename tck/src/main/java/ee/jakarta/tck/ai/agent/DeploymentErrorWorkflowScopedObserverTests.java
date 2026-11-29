@@ -61,8 +61,9 @@ public class DeploymentErrorWorkflowScopedObserverTests {
     }
 
     /**
-     * A {@code @WorkflowScoped} agent that declares an {@code @Observes} parameter on a
-     * method other than its {@code @Trigger} is a deployment error.
+     * A {@code @WorkflowScoped} agent that declares an {@code @Observes}
+     * parameter on a method other than its {@code @Trigger} is a deployment
+     * error.
      *
      * <p>Specification section {@code cdi-events}.
      */

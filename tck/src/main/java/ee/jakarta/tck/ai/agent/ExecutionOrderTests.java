@@ -41,14 +41,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Execution order of the workflow phases (specification section <em>Execution
  * Order</em>). The trigger runs first and the outcome last whatever the source
- * declaration order, and decisions and actions run by {@code @Priority}, then by
- * their {@code order} attribute. Each agent declares its methods in the reverse of
- * their intended execution order, so a trace that follows the sort key proves the
- * rule rather than the declaration order.
+ * declaration order, and decisions and actions run by {@code @Priority}, then
+ * by their {@code order} attribute. Each agent declares its methods in the
+ * reverse of their intended execution order, so a trace that follows the sort
+ * key proves the rule rather than the declaration order.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test
- * class inside the container.
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -107,11 +107,13 @@ public class ExecutionOrderTests {
     }
 
     /**
-     * The trigger runs first and the outcome last regardless of where they are declared, and
-     * decisions and actions run in their explicit order. {@code AnchoredAgent} declares its
-     * outcome first, its trigger last, and orders its action before its decision.
+     * The trigger runs first and the outcome last regardless of where they are
+     * declared, and decisions and actions run in their explicit order.
+     * {@code AnchoredAgent} declares its outcome first, its trigger last, and
+     * orders its action before its decision.
      *
-     * <p>Specification sections {@code workflow-execution} and {@code execution-order}.
+     * <p>Specification sections {@code workflow-execution} and
+     * {@code execution-order}.
      */
     @Test
     public void phasesExecuteInExplicitOrderRegardlessOfDeclaration() {
@@ -127,7 +129,10 @@ public class ExecutionOrderTests {
 
     public record OrderAttrEvent(String payload) {}
 
-    /** Every action and decision declares {@code order}, as the consistency rule requires. */
+    /**
+     * Every action and decision declares {@code order}, as the consistency rule
+     * requires.
+     */
     @Agent
     @ApplicationScoped
     public static class OrderAttrAgent {
@@ -158,8 +163,8 @@ public class ExecutionOrderTests {
     }
 
     /**
-     * {@code @Action} and {@code @Decision} methods execute by ascending {@code order} attribute,
-     * not source declaration order.
+     * {@code @Action} and {@code @Decision} methods execute by ascending
+     * {@code order} attribute, not source declaration order.
      *
      * <p>Specification section {@code execution-order}.
      */
@@ -176,7 +181,10 @@ public class ExecutionOrderTests {
 
     public record PriorityEvent(String payload) {}
 
-    /** Every action and decision declares {@code @Priority}, as the consistency rule requires. */
+    /**
+     * Every action and decision declares {@code @Priority}, as the consistency
+     * rule requires.
+     */
     @Agent
     @ApplicationScoped
     public static class PriorityAgent {
@@ -210,8 +218,8 @@ public class ExecutionOrderTests {
     }
 
     /**
-     * {@code @Action} and {@code @Decision} methods execute by ascending {@code @Priority} value,
-     * not source declaration order.
+     * {@code @Action} and {@code @Decision} methods execute by ascending
+     * {@code @Priority} value, not source declaration order.
      *
      * <p>Specification section {@code execution-order}.
      */
@@ -228,7 +236,10 @@ public class ExecutionOrderTests {
 
     public record PriorityOverOrderEvent(String payload) {}
 
-    /** Each action's {@code order} and {@code @Priority} disagree, so the trace shows which one wins. */
+    /**
+     * Each action's {@code order} and {@code @Priority} disagree, so the trace
+     * shows which one wins.
+     */
     @Agent
     @ApplicationScoped
     public static class PriorityOverOrderAgent {
@@ -257,8 +268,8 @@ public class ExecutionOrderTests {
     }
 
     /**
-     * When a method declares both, {@code @Priority} takes precedence over the {@code order}
-     * attribute.
+     * When a method declares both, {@code @Priority} takes precedence over the
+     * {@code order} attribute.
      *
      * <p>Specification section {@code execution-order}.
      */

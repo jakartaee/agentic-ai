@@ -76,7 +76,8 @@ public class FraudDetectionAgent {
     @Transactional(dontRollbackOn = LLMException.class)
     public void handleModelUnavailable(LLMException e, BankTransaction transaction) {
         logger.warn("Fraud model unavailable for transaction: " + transaction.getId(), e);
-        // Route to manual review, then stop so the outcome does not mark it SUSPECT
+        // Route to manual review, then stop so the outcome does not mark it
+        // SUSPECT
         transaction.setStatus(TransactionStatus.NEEDS_REVIEW);
         entityManager.merge(transaction);
         throw e;
@@ -333,13 +334,15 @@ public class OnboardingAgent {
 
 These examples demonstrate:
 
-1. **Different Scopes**: default `@WorkflowScoped`, explicit `@ApplicationScoped`
+1. **Different Scopes**: default `@WorkflowScoped`, explicit
+   `@ApplicationScoped`
 2. **LLM Integration**: Using `LargeLanguageModel` for intelligent decisions
 3. **Conditional Workflows**: Decisions that stop or continue workflows
 4. **Multiple Actions**: Sequential action execution
 5. **Error Handling**: Graceful degradation and fallback strategies
 6. **CDI Integration**: Dependency injection, transactions
 7. **Context Management**: Maintaining state across workflow phases
-8. **Parameter Validation**: Jakarta Validation constraints with failure recovery
+8. **Parameter Validation**: Jakarta Validation constraints with failure
+   recovery
 9. **Real-world Use Cases**: Fraud detection, documentation generation,
    customer support

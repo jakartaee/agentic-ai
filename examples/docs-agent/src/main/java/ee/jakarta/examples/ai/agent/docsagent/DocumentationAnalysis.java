@@ -18,9 +18,9 @@ import java.util.List;
 /**
  * Result of analyzing a pull request to determine if documentation is needed.
  *
- * This object is returned by the @Decision phase and provides detailed information
- * about what documentation changes are required. When non-null, it indicates that
- * the workflow should proceed to create documentation.
+ * This object is returned by the @Decision phase and provides detailed
+ * information about what documentation changes are required. When non-null, it
+ * indicates that the workflow should proceed to create documentation.
  */
 public class DocumentationAnalysis implements Serializable {
 

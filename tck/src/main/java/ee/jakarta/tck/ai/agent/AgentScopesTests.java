@@ -45,13 +45,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
- * Agent scopes (specification section <em>Agent Scopes</em>). {@code @WorkflowScoped} gives each
- * workflow its own instance, destroyed when the workflow ends however it ends;
- * {@code @ApplicationScoped} shares one instance across workflows and phases.
+ * Agent scopes (specification section <em>Agent Scopes</em>).
+ * {@code @WorkflowScoped} gives each workflow its own instance, destroyed when
+ * the workflow ends however it ends; {@code @ApplicationScoped} shares one
+ * instance across workflows and phases.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test class inside
- * the container.
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -89,15 +90,24 @@ public class AgentScopesTests {
         public enum Ending {
             /** Every phase runs. */
             COMPLETES,
-            /** The {@code @Decision} returns {@code false}, so the action and outcome never run. */
+            /**
+             * The {@code @Decision} returns {@code false}, so the action and
+             * outcome never run.
+             */
             DECISION_STOPS,
             /** The {@code @Action} throws an exception no handler takes. */
             FAILS,
-            /** The {@code @Action} throws, and the {@code @OnException} handler returns normally. */
+            /**
+             * The {@code @Action} throws, and the {@code @OnException} handler
+             * returns normally.
+             */
             RECOVERS
         }
 
-        /** Thrown for {@link Ending#RECOVERS}, the one exception type the handler takes. */
+        /**
+         * Thrown for {@link Ending#RECOVERS}, the one exception type the
+         * handler takes.
+         */
         public static class RecoverableFailure extends RuntimeException {
 
             private static final long serialVersionUID = 1L;
@@ -107,8 +117,8 @@ public class AgentScopesTests {
             }
         }
 
-        // Static so the tests can set it without injecting this @WorkflowScoped bean, which has
-        // no active context in the test method.
+        // Static so the tests can set it without injecting this @WorkflowScoped
+        // bean, which has no active context in the test method.
         private static volatile Ending ending = Ending.COMPLETES;
 
         @Inject
@@ -171,9 +181,10 @@ public class AgentScopesTests {
     }
 
     /**
-     * A {@code @WorkflowScoped} agent gets a distinct instance per workflow, and that one instance
-     * serves every phase of its workflow. Two sequential workflows each construct one instance,
-     * and every phase records the id of its own workflow's instance.
+     * A {@code @WorkflowScoped} agent gets a distinct instance per workflow,
+     * and that one instance serves every phase of its workflow. Two sequential
+     * workflows each construct one instance, and every phase records the id of
+     * its own workflow's instance.
      *
      * <p>Specification section {@code workflowscoped}.
      */
@@ -204,9 +215,9 @@ public class AgentScopesTests {
     }
 
     /**
-     * A {@code @WorkflowScoped} agent's instance is destroyed, exactly once, after its workflow
-     * completes through the {@code @Outcome}. The test observes the destruction through
-     * {@code @PreDestroy}.
+     * A {@code @WorkflowScoped} agent's instance is destroyed, exactly once,
+     * after its workflow completes through the {@code @Outcome}. The test
+     * observes the destruction through {@code @PreDestroy}.
      *
      * <p>Specification section {@code workflowscoped}.
      */
@@ -222,9 +233,9 @@ public class AgentScopesTests {
     }
 
     /**
-     * A {@code @WorkflowScoped} agent's instance is destroyed, exactly once, after a
-     * {@code @Decision} ends its workflow early, although the {@code @Action} and {@code @Outcome}
-     * never run.
+     * A {@code @WorkflowScoped} agent's instance is destroyed, exactly once,
+     * after a {@code @Decision} ends its workflow early, although the
+     * {@code @Action} and {@code @Outcome} never run.
      *
      * <p>Specification section {@code workflowscoped}.
      */
@@ -245,9 +256,9 @@ public class AgentScopesTests {
     }
 
     /**
-     * A {@code @WorkflowScoped} agent's instance is destroyed, exactly once, after its workflow
-     * fails. The {@code @Action} throws and the workflow never reaches its {@code @Outcome}, but
-     * the instance is still destroyed.
+     * A {@code @WorkflowScoped} agent's instance is destroyed, exactly once,
+     * after its workflow fails. The {@code @Action} throws and the workflow
+     * never reaches its {@code @Outcome}, but the instance is still destroyed.
      *
      * <p>Specification section {@code workflowscoped}.
      */
@@ -270,9 +281,11 @@ public class AgentScopesTests {
     }
 
     /**
-     * A {@code @WorkflowScoped} agent's instance stays active when a phase throws. The one
-     * instance, not yet destroyed, serves the {@code @OnException} handler and, once the handler
-     * recovers, the {@code @Outcome}, and it is destroyed exactly once when the workflow completes.
+     * A {@code @WorkflowScoped} agent's instance stays active when a phase
+     * throws. The one instance, not yet destroyed, serves the
+     * {@code @OnException} handler and, once the handler recovers, the
+     * {@code @Outcome}, and it is destroyed exactly once when the workflow
+     * completes.
      *
      * <p>Specification section {@code workflowscoped}.
      */
@@ -336,9 +349,10 @@ public class AgentScopesTests {
     }
 
     /**
-     * An {@code @ApplicationScoped} agent has one instance, shared by every workflow and every
-     * phase. Its {@code @PostConstruct} runs exactly once however many workflows are fired, and
-     * every phase of two sequential workflows records that instance's id.
+     * An {@code @ApplicationScoped} agent has one instance, shared by every
+     * workflow and every phase. Its {@code @PostConstruct} runs exactly once
+     * however many workflows are fired, and every phase of two sequential
+     * workflows records that instance's id.
      *
      * <p>Specification section {@code applicationscoped}.
      */

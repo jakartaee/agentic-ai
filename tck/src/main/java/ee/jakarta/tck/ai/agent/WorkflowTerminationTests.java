@@ -39,14 +39,15 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * How a {@code @Decision} ends a workflow early (specification section <em>Workflow
- * Termination</em>): a negative {@code boolean}, a {@code Result} whose {@code success} is
- * false, or a {@code null} domain object stops every later phase, wherever in the chain the
- * decision sits. Termination through exceptions is covered by {@link OnExceptionTests}.
+ * How a {@code @Decision} ends a workflow early (specification section
+ * <em>Workflow Termination</em>): a negative {@code boolean}, a {@code Result}
+ * whose {@code success} is false, or a {@code null} domain object stops every
+ * later phase, wherever in the chain the decision sits. Termination through
+ * exceptions is covered by {@link OnExceptionTests}.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test
- * class inside the container.</p>
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.</p>
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -123,7 +124,10 @@ public class WorkflowTerminationTests {
 
     public record ResultTerminationEvent(String payload) {}
 
-    /** Proceeds with {@code null} details when the payload is {@code "proceed"}, and terminates otherwise. */
+    /**
+     * Proceeds with {@code null} details when the payload is {@code "proceed"},
+     * and terminates otherwise.
+     */
     @Agent
     @ApplicationScoped
     public static class ResultTerminationAgent {
@@ -156,7 +160,8 @@ public class WorkflowTerminationTests {
     }
 
     /**
-     * A {@code Result} whose {@code success} is false halts all downstream phases.
+     * A {@code Result} whose {@code success} is false halts all downstream
+     * phases.
      *
      * <p>Specification section {@code workflow-termination}.
      */
@@ -169,8 +174,8 @@ public class WorkflowTerminationTests {
     }
 
     /**
-     * A {@code Result} whose {@code success} is true proceeds through all downstream phases even
-     * when its {@code details} are {@code null}.
+     * A {@code Result} whose {@code success} is true proceeds through all
+     * downstream phases even when its {@code details} are {@code null}.
      *
      * <p>Specification section {@code decision-return-type}.
      */
@@ -219,7 +224,8 @@ public class WorkflowTerminationTests {
     }
 
     /**
-     * A {@code null} domain object from a {@code @Decision} halts all downstream phases.
+     * A {@code null} domain object from a {@code @Decision} halts all
+     * downstream phases.
      *
      * <p>Specification section {@code workflow-termination}.
      */
@@ -236,7 +242,10 @@ public class WorkflowTerminationTests {
 
     public record BranchingEvent(String payload) {}
 
-    /** Two decisions around an action. The first proceeds and the second returns {@code false}. */
+    /**
+     * Two decisions around an action. The first proceeds and the second returns
+     * {@code false}.
+     */
     @Agent
     @ApplicationScoped
     public static class BranchingAgent {
@@ -278,9 +287,10 @@ public class WorkflowTerminationTests {
     }
 
     /**
-     * {@code false} from a later {@code @Decision}, after an earlier one proceeded, halts the
-     * remaining actions and the outcome. The implementation must keep checking for termination
-     * across the whole chain, not only at the first decision.
+     * {@code false} from a later {@code @Decision}, after an earlier one
+     * proceeded, halts the remaining actions and the outcome. The
+     * implementation must keep checking for termination across the whole chain,
+     * not only at the first decision.
      *
      * <p>Specification section {@code workflow-termination}.
      */

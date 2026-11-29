@@ -60,7 +60,8 @@ public class DeploymentErrorTwoOutcomeTests {
     }
 
     /**
-     * An agent declaring more than one {@code @Outcome} method is a deployment error.
+     * An agent declaring more than one {@code @Outcome} method is a deployment
+     * error.
      *
      * <p>Specification section {@code outcome-cardinality}.
      */

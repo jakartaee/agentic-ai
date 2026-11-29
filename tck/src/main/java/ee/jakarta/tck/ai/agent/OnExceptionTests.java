@@ -47,13 +47,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Exception handling with {@code @OnException} (specification sections <em>@OnException</em>
- * and <em>Error Handling</em>): which handler runs, what it receives, what happens when it
- * returns normally or rethrows, and what happens when there is none.
+ * Exception handling with {@code @OnException} (specification sections
+ * <em>@OnException</em> and <em>Error Handling</em>): which handler runs, what
+ * it receives, what happens when it returns normally or rethrows, and what
+ * happens when there is none.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test
- * class inside the container.</p>
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.</p>
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -96,7 +97,10 @@ public class OnExceptionTests {
 
     public record FailureEvent(String payload) {}
 
-    /** Fails in the phase the test selects, and its handler responds as the test selects. */
+    /**
+     * Fails in the phase the test selects, and its handler responds as the test
+     * selects.
+     */
     @Agent
     @ApplicationScoped
     public static class FailingAgent {
@@ -165,8 +169,9 @@ public class OnExceptionTests {
     }
 
     /**
-     * The handler is invoked when the exception originates in the {@code @Trigger} phase, and
-     * because it returns normally the workflow continues with the decision, action and outcome.
+     * The handler is invoked when the exception originates in the
+     * {@code @Trigger} phase, and because it returns normally the workflow
+     * continues with the decision, action and outcome.
      *
      * <p>Specification section {@code error-handling}.
      */
@@ -180,8 +185,9 @@ public class OnExceptionTests {
     }
 
     /**
-     * The handler is invoked when the exception originates in the {@code @Decision} phase, and
-     * because it returns normally the workflow continues with the action and outcome.
+     * The handler is invoked when the exception originates in the
+     * {@code @Decision} phase, and because it returns normally the workflow
+     * continues with the action and outcome.
      *
      * <p>Specification section {@code error-handling}.
      */
@@ -195,8 +201,9 @@ public class OnExceptionTests {
     }
 
     /**
-     * The handler is invoked when the exception originates in the {@code @Action} phase, and
-     * because it returns normally the workflow continues with the outcome.
+     * The handler is invoked when the exception originates in the
+     * {@code @Action} phase, and because it returns normally the workflow
+     * continues with the outcome.
      *
      * <p>Specification section {@code error-handling}.
      */
@@ -210,8 +217,9 @@ public class OnExceptionTests {
     }
 
     /**
-     * The handler is invoked when the exception originates in the {@code @Outcome} phase, and
-     * because it returns normally the workflow completes without propagating the exception.
+     * The handler is invoked when the exception originates in the
+     * {@code @Outcome} phase, and because it returns normally the workflow
+     * completes without propagating the exception.
      *
      * <p>Specification section {@code error-handling}.
      */
@@ -225,8 +233,8 @@ public class OnExceptionTests {
     }
 
     /**
-     * An exception rethrown from a handler ends the workflow before the {@code @Outcome} and
-     * propagates to the container.
+     * An exception rethrown from a handler ends the workflow before the
+     * {@code @Outcome} and propagates to the container.
      *
      * <p>Specification section {@code error-handling}.
      */
@@ -252,8 +260,8 @@ public class OnExceptionTests {
     }
 
     /**
-     * An exception thrown inside a handler propagates to the container without re-entering the
-     * handler.
+     * An exception thrown inside a handler propagates to the container without
+     * re-entering the handler.
      *
      * <p>Specification section {@code error-handling}.
      */
@@ -266,8 +274,8 @@ public class OnExceptionTests {
     }
 
     /**
-     * After the required exception parameter, a handler receives workflow state. The triggering
-     * event is resolved as its second parameter.
+     * After the required exception parameter, a handler receives workflow
+     * state. The triggering event is resolved as its second parameter.
      *
      * <p>Specification section {@code onexception-parameters}.
      */
@@ -325,8 +333,8 @@ public class OnExceptionTests {
     }
 
     /**
-     * The most specific handler is selected when several {@code @OnException} methods exist in
-     * the same agent.
+     * The most specific handler is selected when several {@code @OnException}
+     * methods exist in the same agent.
      *
      * <p>Specification section {@code error-handling}.
      */
@@ -368,8 +376,8 @@ public class OnExceptionTests {
     }
 
     /**
-     * Without a handler, an exception propagates to the container and the {@code @Outcome} does
-     * not run.
+     * Without a handler, an exception propagates to the container and the
+     * {@code @Outcome} does not run.
      *
      * <p>Specification section {@code error-handling}.
      */
@@ -388,7 +396,8 @@ public class OnExceptionTests {
         failureEvents.fire(new FailureEvent("x"));
     }
 
-    // The container may rethrow the agent's exception as is or wrapped; the spec only says it propagates.
+    // The container may rethrow the agent's exception as is or wrapped; the
+    // spec only says it propagates.
     private static AgentDomainException agentExceptionIn(Throwable thrown) {
         return assertInstanceOf(
                 AgentDomainException.class,

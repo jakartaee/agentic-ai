@@ -19,20 +19,23 @@ package jakarta.ai.agent;
  * for parameterized querying of LLMs with support for type conversion of
  * parameters and results.
  * <p>
- * Implementations must use Jakarta JSON Binding for serialization of
- * structured prompt parameters and deserialization of typed responses. This
- * ensures consistent, portable behavior across implementations.
+ * Implementations must use Jakarta JSON Binding to convert prompt parameters
+ * to text and to deserialize typed responses. A parameter that Jakarta JSON
+ * Binding maps to a JSON string, number, or boolean is converted to that
+ * value's text, without quotes or escapes. Any other
+ * parameter, such as a domain object, collection, or map, is converted to its
+ * Jakarta JSON Binding serialization.
  * <p>
  * For the varargs query methods, supplied parameters are positional. The exact
  * token {@code {}} in the prompt acts as a placeholder marker, similar to
  * well-known logger APIs. Implementations must substitute placeholders in
- * declaration order using the Jakarta JSON Binding serialization of the
- * corresponding parameter. When the prompt contains one or more
- * {@code {}} placeholders, the number of supplied parameters must exactly
- * match the number of placeholders. When the prompt contains no placeholder,
- * at most one supplied parameter may be made available to the model as
- * structured context. Only the exact token {@code {}} is treated as a
- * placeholder; other brace usage remains literal prompt text.
+ * declaration order with the text of the corresponding parameter. When the
+ * prompt contains one or more {@code {}} placeholders, the number of supplied
+ * parameters must exactly match the number of placeholders. When the prompt
+ * contains no placeholder, at most one parameter may be supplied, and
+ * implementations must send its text to the model as structured context with
+ * the prompt. Only the exact token {@code {}} is treated as a placeholder.
+ * Other brace usage remains literal prompt text.
  * A single supplied parameter is therefore valid either as the value for one
  * {@code {}} placeholder or as structured context when the prompt contains no
  * placeholder.
@@ -104,14 +107,15 @@ public interface LargeLanguageModel {
      * Sends a prompt template and a variable number of parameters to the model,
      * returning a String response.
      * <p>
-     * Parameters are serialized to JSON using Jakarta JSON Binding. The exact
-     * token {@code {}} in the prompt indicates a positional substitution point.
-     * Implementations must substitute parameters in declaration order, similar
-     * to well-known logger APIs. When the prompt contains one or more
-     * {@code {}} placeholders, the number of supplied parameters must exactly
-     * match the number of placeholders. When the prompt contains no
-     * placeholder, at most one supplied parameter may still be sent to the LLM
-     * as structured context.
+     * Parameters are converted to text as described in the interface
+     * documentation. The exact token {@code {}} in the prompt indicates a
+     * positional substitution point. Implementations must substitute parameters
+     * in declaration order, similar to well-known logger APIs. When the prompt
+     * contains one or more {@code {}} placeholders, the number of supplied
+     * parameters must exactly match the number of placeholders. When the prompt
+     * contains no placeholder, at most one parameter may be supplied, and
+     * implementations must send its text to the model as structured context
+     * with the prompt.
      *
      * @param prompt The prompt or prompt template.
      * @param parameters The positional parameters, or a single structured
@@ -123,7 +127,7 @@ public interface LargeLanguageModel {
      *                                  except that a prompt with no placeholder
      *                                  may accept at most one supplied
      *                                  parameter, or if a parameter cannot be
-     *                                  serialized to JSON.
+     *                                  converted.
      * @throws LLMException if the LLM service encounters an error during
      *                      processing.
      */
@@ -133,15 +137,16 @@ public interface LargeLanguageModel {
      * Sends a prompt template and a variable number of parameters to the model,
      * returning a response of the specified type.
      * <p>
-     * Parameters are serialized to JSON using Jakarta JSON Binding. The exact
-     * token {@code {}} in the prompt indicates a positional substitution point.
-     * Implementations must substitute parameters in declaration order, similar
-     * to well-known logger APIs. When the prompt contains one or more
-     * {@code {}} placeholders, the number of supplied parameters must exactly
-     * match the number of placeholders. When the prompt contains no
-     * placeholder, at most one supplied parameter may still be sent to the LLM
-     * as structured context. The LLM response (expected to be JSON) is
-     * deserialized to the requested type using Jakarta JSON Binding.
+     * Parameters are converted to text as described in the interface
+     * documentation. The exact token {@code {}} in the prompt indicates a
+     * positional substitution point. Implementations must substitute parameters
+     * in declaration order, similar to well-known logger APIs. When the prompt
+     * contains one or more {@code {}} placeholders, the number of supplied
+     * parameters must exactly match the number of placeholders. When the prompt
+     * contains no placeholder, at most one parameter may be supplied, and
+     * implementations must send its text to the model as structured context
+     * with the prompt. The LLM response (expected to be JSON) is deserialized
+     * to the requested type using Jakarta JSON Binding.
      *
      * @param prompt The prompt or prompt template.
      * @param resultType The expected result type.

@@ -30,7 +30,10 @@
   .entry p { margin: 6px 0; }
   [hidden] { display: none !important; }
   .tabs { display: flex; border-bottom: 1px solid #ddd; margin: 0 0 16px; }
-  .tab { background: none; border: none; border-radius: 0; border-bottom: 2px solid transparent; margin: 0; padding: 8px 14px; cursor: pointer; font: inherit; color: #555; }
+  .tab {
+    background: none; border: none; border-radius: 0; border-bottom: 2px solid transparent; margin: 0;
+    padding: 8px 14px; cursor: pointer; font: inherit; color: #555;
+  }
   .tab:hover { color: #222; }
   .tab.active { color: #222; border-bottom-color: #222; }
 </style>
@@ -47,7 +50,8 @@
 
 <section>
   <h2>New lesson</h2>
-  <p class="meta">Paste a chapter, a reading or your notes. The lesson agent writes an introduction, a multiple-choice quiz and a conclusion from it.</p>
+  <p class="meta">Paste a chapter, a reading or your notes. The lesson agent writes an introduction, a multiple-choice
+    quiz and a conclusion from it.</p>
   <label for="subject">Subject</label>
   <select id="subject">
     <option>Mathematics</option>
@@ -64,7 +68,8 @@
 
 <section class="panel" id="draft" hidden>
   <h2>Draft — edit anything, then publish</h2>
-  <p class="meta">Nothing is final yet. Change any field below; publishing stores the lesson and hands it to the catalog agent.</p>
+  <p class="meta">Nothing is final yet. Change any field below; publishing stores the lesson and hands it to the catalog
+    agent.</p>
   <p class="notice" id="notice" hidden></p>
   <label for="intro">Introduction</label>
   <textarea id="intro"></textarea>
@@ -90,7 +95,9 @@
 
 <section class="panel" id="catalog">
   <h2>Catalog</h2>
-  <p class="meta">The catalog agent files each published lesson here with its coverage, curriculum standards, class-time estimate and a short abstract. A lesson is held back when its content does not match its title, or when another entry already covers it.</p>
+  <p class="meta">The catalog agent files each published lesson here with its coverage, curriculum standards, class-time
+    estimate and a short abstract. A lesson is held back when its content does not match its title, or when another
+    entry already covers it.</p>
   <div id="entries"></div>
   <p class="exp" id="emptyCatalog" hidden>No lessons cataloged yet.</p>
 </section>
@@ -135,7 +142,8 @@ function renderDraft(d) {
     <input type="text" class="prompt" value="${esc(q.prompt)}">
     <label>Options <span class="exp">(select the correct one)</span></label>
     ${(q.options || []).map((o, j) => `<div class="opt">
-      <input type="radio" name="correct${i}" value="${j}" ${j === q.correctIndex ? 'checked' : ''} title="correct answer">
+      <input type="radio" name="correct${i}" value="${j}" ${j === q.correctIndex ? 'checked' : ''}
+        title="correct answer">
       <input type="text" class="option" value="${esc(o)}">
     </div>`).join('')}
     <label>Explanation</label>
@@ -203,7 +211,8 @@ $('publish').onclick = async () => {
       $('draftStatus').textContent = result.notice;
     } else if (result.filed) {
       const n = (result.filed.standards || []).length;
-      $('draftStatus').textContent = `Published. Cataloged${n ? ` under ${n} standard${n === 1 ? '' : 's'}` : ''} on the Catalog tab.`;
+      $('draftStatus').textContent =
+        `Published. Cataloged${n ? ` under ${n} standard${n === 1 ? '' : 's'}` : ''} on the Catalog tab.`;
     } else {
       $('draftStatus').textContent = 'Published.';
     }

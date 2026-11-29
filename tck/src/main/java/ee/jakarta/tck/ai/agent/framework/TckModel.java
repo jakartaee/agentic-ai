@@ -24,7 +24,9 @@ public final class TckModel {
     /** A rendered prompt containing this token fails at the model. */
     public static final String FAIL = "[tck:fail]";
 
-    /** A rendered prompt equal to this token returns the conversation so far. */
+    /**
+     * A rendered prompt equal to this token returns the conversation so far.
+     */
     public static final String HISTORY = "[tck:history]";
 
     private TckModel() {}

@@ -31,17 +31,20 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
 /**
- * Runs several workflows at the same time and collects what each of them observed, so a test can
- * check that concurrent workflows stay isolated from one another.
+ * Runs several workflows at the same time and collects what each of them
+ * observed, so a test can check that concurrent workflows stay isolated from
+ * one another.
  *
- * <p>{@link #run(int, Consumer)} starts every workflow from its own thread, each with a name unique
- * to the run. A phase of the workflow calls {@link #awaitAll()} to wait until every workflow of the
- * run has reached the same point, so all of them are in progress at once, and later calls
- * {@link #record(String, Object)} with its workflow's name and whatever it observed. The test then
- * reads the observations back with {@link #observations(Class)} and compares each with the
- * workflow that recorded it. A rendezvous that times out, which is what happens when an
- * implementation runs the workflows one after another, and a workflow that records more than once
- * are both reported by {@link #failures()}.
+ * <p>{@link #run(int, Consumer)} starts every workflow from its own thread,
+ * each with a name unique to the run. A phase of the workflow calls
+ * {@link #awaitAll()} to wait until every workflow of the run has reached the
+ * same point, so all of them are in progress at once, and later calls
+ * {@link #record(String, Object)} with its workflow's name and whatever it
+ * observed. The test then reads the observations back with
+ * {@link #observations(Class)} and compares each with the workflow that
+ * recorded it. A rendezvous that times out, which is what happens when an
+ * implementation runs the workflows one after another, and a workflow that
+ * records more than once are both reported by {@link #failures()}.
  */
 @ApplicationScoped
 public class ConcurrencyCoordinator {
@@ -57,10 +60,11 @@ public class ConcurrencyCoordinator {
     private volatile CyclicBarrier barrier;
 
     /**
-     * Starts the given number of workflows concurrently and returns once every start has returned.
-     * Each workflow is named {@code wf-0}, {@code wf-1} and so on, and the start is passed that name,
-     * typically to put it in the event that triggers the workflow. The observations and failures of
-     * any earlier run are discarded first.
+     * Starts the given number of workflows concurrently and returns once every
+     * start has returned. Each workflow is named {@code wf-0}, {@code wf-1} and
+     * so on, and the start is passed that name, typically to put it in the
+     * event that triggers the workflow. The observations and failures of any
+     * earlier run are discarded first.
      *
      * @param workflows the number of workflows to start
      * @param start starts one workflow with the given name
@@ -86,8 +90,9 @@ public class ConcurrencyCoordinator {
     }
 
     /**
-     * Blocks until every workflow of the current run has reached this point. A timeout or a broken
-     * rendezvous is reported as a failure rather than thrown, so the workflow carries on.
+     * Blocks until every workflow of the current run has reached this point. A
+     * timeout or a broken rendezvous is reported as a failure rather than
+     * thrown, so the workflow carries on.
      */
     public void awaitAll() {
         CyclicBarrier current = barrier;
@@ -117,7 +122,8 @@ public class ConcurrencyCoordinator {
     }
 
     /**
-     * What each workflow of the current run recorded, keyed by the workflow's name and sorted by it.
+     * What each workflow of the current run recorded, keyed by the workflow's
+     * name and sorted by it.
      *
      * @param type the type of the recorded observations
      */
@@ -129,7 +135,10 @@ public class ConcurrencyCoordinator {
         return typed;
     }
 
-    /** A description of every failed rendezvous and repeated record of the current run, empty when there was none. */
+    /**
+     * A description of every failed rendezvous and repeated record of the
+     * current run, empty when there was none.
+     */
     public List<String> failures() {
         return List.copyOf(failures);
     }

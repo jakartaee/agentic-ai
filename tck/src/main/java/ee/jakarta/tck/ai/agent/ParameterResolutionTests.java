@@ -41,14 +41,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * How the parameters of phase methods are resolved (specification section <em>Parameter
- * Resolution</em> and its <em>Resolution Order</em>): the triggering event, the values earlier
- * phases returned, the details of a {@code Result}, the {@code LargeLanguageModel} and CDI
- * beans.
+ * How the parameters of phase methods are resolved (specification section
+ * <em>Parameter Resolution</em> and its <em>Resolution Order</em>): the
+ * triggering event, the values earlier phases returned, the details of a
+ * {@code Result}, the {@code LargeLanguageModel} and CDI beans.
  *
- * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()} because
- * {@code @BeforeEach} does not run reliably between methods of an Arquillian test
- * class inside the container.
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -127,7 +127,8 @@ public class ParameterResolutionTests {
     }
 
     /**
-     * The {@code LargeLanguageModel} is resolved as a method parameter of an {@code @Action}.
+     * The {@code LargeLanguageModel} is resolved as a method parameter of an
+     * {@code @Action}.
      *
      * <p>Specification section {@code parameter-resolution}.
      */
@@ -178,8 +179,8 @@ public class ParameterResolutionTests {
     }
 
     /**
-     * The triggering event is resolved as a parameter of every downstream phase. Decision,
-     * action and outcome all receive it.
+     * The triggering event is resolved as a parameter of every downstream
+     * phase. Decision, action and outcome all receive it.
      *
      * <p>Specification section {@code parameter-resolution}.
      */
@@ -197,9 +198,10 @@ public class ParameterResolutionTests {
     }
 
     /**
-     * A parameter that matches neither the triggering event, an earlier phase's result nor the
-     * {@code LargeLanguageModel} is resolved by CDI injection. {@code ResolutionOrderAgent}'s action
-     * receives the {@code ResolutionCdiBean} bean.
+     * A parameter that matches neither the triggering event, an earlier phase's
+     * result nor the {@code LargeLanguageModel} is resolved by CDI injection.
+     * {@code ResolutionOrderAgent}'s action receives the
+     * {@code ResolutionCdiBean} bean.
      *
      * <p>Specification section {@code resolution-order}.
      */
@@ -256,8 +258,8 @@ public class ParameterResolutionTests {
     }
 
     /**
-     * The value returned by the {@code @Trigger} is resolved as a parameter of the
-     * {@code @Decision}.
+     * The value returned by the {@code @Trigger} is resolved as a parameter of
+     * the {@code @Decision}.
      *
      * <p>Specification section {@code parameter-resolution}.
      */
@@ -274,8 +276,8 @@ public class ParameterResolutionTests {
     }
 
     /**
-     * The value returned by a {@code @Decision} is resolved as a parameter of the
-     * {@code @Action}.
+     * The value returned by a {@code @Decision} is resolved as a parameter of
+     * the {@code @Action}.
      *
      * <p>Specification section {@code parameter-resolution}.
      */
@@ -290,7 +292,8 @@ public class ParameterResolutionTests {
     }
 
     /**
-     * The {@code @Outcome} can receive the values of all preceding phases at once.
+     * The {@code @Outcome} can receive the values of all preceding phases at
+     * once.
      *
      * <p>Specification section {@code parameter-resolution}.
      */
@@ -312,12 +315,17 @@ public class ParameterResolutionTests {
 
     public record ResultDetailsEvent(String input) {}
 
-    /** Carried as the {@code details} of the {@code Result} that the decision below returns. */
+    /**
+     * Carried as the {@code details} of the {@code Result} that the decision
+     * below returns.
+     */
     public record DecisionDetails(String value) {}
 
     /**
-     * Its {@code @Decision} returns {@code new Result(true, new DecisionDetails(...))}, and its
-     * {@code @Action} takes the {@link DecisionDetails}, not the {@link Result} wrapper.
+     * Its {@code @Decision} returns
+     * {@code new Result(true, new DecisionDetails(...))}, and its
+     * {@code @Action} takes the {@link DecisionDetails}, not the {@link Result}
+     * wrapper.
      */
     @Agent
     @ApplicationScoped
@@ -344,8 +352,9 @@ public class ParameterResolutionTests {
     }
 
     /**
-     * The non-{@code null} {@code details} of a {@code Result} returned by a {@code @Decision}
-     * become workflow state, resolvable by their runtime type in a later phase.
+     * The non-{@code null} {@code details} of a {@code Result} returned by a
+     * {@code @Decision} become workflow state, resolvable by their runtime type
+     * in a later phase.
      *
      * <p>Specification section {@code decision-return-type}.
      */
@@ -367,13 +376,17 @@ public class ParameterResolutionTests {
 
     public record SameTypeEvent(String input) {}
 
-    /** Returned by both the decision and the action below. The marker names the phase that produced it. */
+    /**
+     * Returned by both the decision and the action below. The marker names the
+     * phase that produced it.
+     */
     public record SameTypeOutput(String marker) {}
 
     /**
-     * Its {@code @Decision} and {@code @Action} both return a {@link SameTypeOutput}, tagged
-     * {@code "decision"} and {@code "action"}. The {@code @Outcome} takes a single one, which
-     * must be the {@code "action"} instance because it was returned last.
+     * Its {@code @Decision} and {@code @Action} both return a
+     * {@link SameTypeOutput}, tagged {@code "decision"} and {@code "action"}.
+     * The {@code @Outcome} takes a single one, which must be the
+     * {@code "action"} instance because it was returned last.
      */
     @Agent
     @ApplicationScoped
@@ -406,8 +419,8 @@ public class ParameterResolutionTests {
     }
 
     /**
-     * When more than one earlier phase returned a value of the same type, a later phase receives
-     * the most recently returned one.
+     * When more than one earlier phase returned a value of the same type, a
+     * later phase receives the most recently returned one.
      *
      * <p>Specification section {@code resolution-order}.
      */

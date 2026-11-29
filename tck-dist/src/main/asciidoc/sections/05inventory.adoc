@@ -2,8 +2,11 @@
 
 === Obtaining the Software
 
-The {APILongName} TCK is distributed as a zip file that contains everything needed to run and certify an implementation.
-Final releases are published on https://download.eclipse.org/ee4j/agentic-ai/[download.eclipse.org] with a SHA-256 checksum; the certification request asks for that checksum.
+The {APILongName} TCK is distributed as a zip file that contains everything
+needed to run and certify an implementation.
+Final releases are published on
+https://download.eclipse.org/ee4j/agentic-ai/[download.eclipse.org] with a
+SHA-256 checksum; the certification request asks for that checksum.
 The source is in the {APIGitSite}[specification repository].
 
 === The TCK Environment
@@ -27,9 +30,12 @@ agentic-ai-tck-{TCKVersion}/
   README.md
 ----
 
-* `artifacts/` holds the TCK jar and its sources, the parent pom the jar's own pom refers to, a reference copy of the API signature file, and a script that installs the jar and pom into a local Maven repository.
+* `artifacts/` holds the TCK jar and its sources, the parent pom the jar's own
+  pom refers to, a reference copy of the API signature file, and a script that
+  installs the jar and pom into a local Maven repository.
 * `docs/` holds this guide.
-* `starter/` is a minimal Maven project that runs the TCK once an Arquillian adapter is configured.
+* `starter/` is a minimal Maven project that runs the TCK once an Arquillian
+  adapter is configured.
 * `LICENSE` is the {license}.
 
 === A Quick Tour of the TCK Artifacts
@@ -38,18 +44,35 @@ agentic-ai-tck-{TCKVersion}/
 
 The TCK jar contains the following packages:
 
-`ee.jakarta.tck.ai.agent`:: The tests, one class per specification section: CDI beans, agent scopes and lifecycle callbacks, event observation, concurrency, parameter resolution, execution order, workflow patterns, workflow termination, `@OnException`, validation constraints, inherited methods, the `LargeLanguageModel` contract, one class per deployment error, and `SignatureTests`, which verifies the API's public structure — every type, member, target, retention and meta-annotation — against the recorded signature file. The agents each class deploys are under `agents`.
-`ee.jakarta.tck.ai.agent.framework`:: The test infrastructure: the Arquillian extension that adds the trace recorder to every deployment, the `TckModel` constants that define the model behaviour required during a run, and the trace recorder.
+`ee.jakarta.tck.ai.agent`:: The tests, one class per specification section: CDI
+beans, agent scopes and lifecycle callbacks, event observation, concurrency,
+parameter resolution, execution order, workflow patterns, workflow termination,
+`@OnException`, validation constraints, inherited methods, the
+`LargeLanguageModel` contract, one class per deployment error, and
+`SignatureTests`, which verifies the API's public structure — every type,
+member, target, retention and meta-annotation — against the recorded signature
+file. The agents each class deploys are under `agents`.
+`ee.jakarta.tck.ai.agent.framework`:: The test infrastructure: the Arquillian
+extension that adds the trace recorder to every deployment, the `TckModel`
+constants that define the model behaviour required during a run, and the trace
+recorder.
 
-Every test's documentation states what it verifies and names the specification section whose assertions it verifies, by the section's anchor.
-In the terms of the Jakarta EE TCK Process, an assertion is a testable statement of the specification; the tests verify assertions, and a challenge names the test by class and method and quotes the assertion it claims the test misreads.
+Every test's documentation states what it verifies and names the specification
+section whose assertions it verifies, by the section's anchor.
+In the terms of the Jakarta EE TCK Process, an assertion is a testable statement
+of the specification; the tests verify assertions, and a challenge names the
+test by class and method and quotes the assertion it claims the test misreads.
 
 ==== API signature file
 
-`artifacts/jakarta.ai.agent.sig_{APIVersion}` records the public signature of the `{APIPackage}` package for this release.
-It is included for reference; the copy the signature test uses is inside the TCK jar.
+`artifacts/jakarta.ai.agent.sig_{APIVersion}` records the public signature of
+the `{APIPackage}` package for this release.
+It is included for reference; the copy the signature test uses is inside the TCK
+jar.
 
 ==== What is not included
 
-The TCK uses but does not provide a Jakarta EE runtime, an Arquillian adapter or an implementation of {APILongName}.
-Setting up a runner project that supplies these is described in <<Creating a TCK Runner>>.
+The TCK uses but does not provide a Jakarta EE runtime, an Arquillian adapter or
+an implementation of {APILongName}.
+Setting up a runner project that supplies these is described in
+<<Creating a TCK Runner>>.

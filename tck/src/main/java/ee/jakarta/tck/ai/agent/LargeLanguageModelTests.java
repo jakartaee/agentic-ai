@@ -41,7 +41,10 @@ import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,8 +54,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The {@link LargeLanguageModel} facade contract, verified against the
- * implementation's facade backed by the {@link TckModel} echo behaviour.
- * Calls are made from inside a workflow through {@link LlmProbeAgent}, where the
+ * implementation's facade backed by the {@link TckModel} echo behaviour. Calls
+ * are made from inside a workflow through {@link LlmProbeAgent}, where the
  * facade's full contract applies, except the one verifying that the facade is
  * usable outside a workflow context.
  */
@@ -70,6 +73,7 @@ public class LargeLanguageModelTests {
                         LlmFailureHandlingAgent.class,
                         LlmFailureEvent.class,
                         PersonFixture.class,
+                        PriorityFixture.class,
                         NonSerializableParam.class,
                         NonSerializableParam.Serializer.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
@@ -88,6 +92,19 @@ public class LargeLanguageModelTests {
     public record PersonFixture(String name, int age) {}
 
     /**
+     * An enum whose {@code toString()} differs from its name, which JSON
+     * Binding uses.
+     */
+    public enum PriorityFixture {
+        HIGH;
+
+        @Override
+        public String toString() {
+            return "High priority";
+        }
+    }
+
+    /**
      * Carries one call to make against the facade from inside a workflow.
      *
      * @param probe the call; its return value, or the exception it throws, is
@@ -96,9 +113,9 @@ public class LargeLanguageModelTests {
     public record LlmProbeEvent(Function<LargeLanguageModel, Object> probe) {}
 
     /**
-     * Applies a probe to the implementation's facade inside a workflow, where the
-     * facade's full contract applies, and records the result or the exception for
-     * the test to assert on.
+     * Applies a probe to the implementation's facade inside a workflow, where
+     * the facade's full contract applies, and records the result or the
+     * exception for the test to assert on.
      */
     @Agent
     @ApplicationScoped
@@ -163,7 +180,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Null prompt on query(String, Class, Object...) throws IllegalArgumentException.
+     * Null prompt on query(String, Class, Object...) throws
+     * IllegalArgumentException.
      *
      * <p>Specification section {@code exceptions}.
      */
@@ -173,7 +191,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Null resultType on query(String, Class, Object...) throws IllegalArgumentException.
+     * Null resultType on query(String, Class, Object...) throws
+     * IllegalArgumentException.
      *
      * <p>Specification section {@code exceptions}.
      */
@@ -215,7 +234,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A prompt with no placeholder given more than one parameter throws IllegalArgumentException.
+     * A prompt with no placeholder given more than one parameter throws
+     * IllegalArgumentException.
      *
      * <p>Specification section {@code prompt-construction}.
      */
@@ -237,7 +257,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A parameter JSON Binding cannot serialize throws IllegalArgumentException.
+     * A parameter JSON Binding cannot serialize throws
+     * IllegalArgumentException.
      *
      * <p>Specification section {@code exceptions}.
      */
@@ -248,8 +269,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A parameter JSON Binding cannot serialize on the typed varargs overload throws
-     * IllegalArgumentException.
+     * A parameter JSON Binding cannot serialize on the typed varargs overload
+     * throws IllegalArgumentException.
      *
      * <p>Specification section {@code exceptions}.
      */
@@ -261,7 +282,33 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Unwrapping to a type the facade cannot be unwrapped to throws IllegalArgumentException.
+     * A structured-context parameter JSON Binding cannot serialize throws
+     * IllegalArgumentException.
+     *
+     * <p>Specification section {@code exceptions}.
+     */
+    @Test
+    public void structuredContextSerializationFailureThrowsIllegalArgumentException() {
+        assertInstanceOf(
+                IllegalArgumentException.class, probe(llm -> llm.query("process", new NonSerializableParam())));
+    }
+
+    /**
+     * A structured-context parameter JSON Binding cannot serialize on the typed
+     * varargs overload throws IllegalArgumentException.
+     *
+     * <p>Specification section {@code exceptions}.
+     */
+    @Test
+    public void structuredContextSerializationFailureOnTypedOverloadThrowsIllegalArgumentException() {
+        assertInstanceOf(
+                IllegalArgumentException.class,
+                probe(llm -> llm.query("process", PersonFixture.class, new NonSerializableParam())));
+    }
+
+    /**
+     * Unwrapping to a type the facade cannot be unwrapped to throws
+     * IllegalArgumentException.
      *
      * <p>Specification section {@code vendor-specific-access}.
      */
@@ -281,18 +328,52 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * {} placeholders are substituted in declaration order with the JSON Binding form of each
-     * parameter; the echo model returns the rendered prompt.
+     * {} placeholders are substituted in declaration order with the text of
+     * each parameter, so a string parameter arrives without JSON quotes.
      *
      * <p>Specification section {@code prompt-construction}.
      */
     @Test
-    public void positionalPlaceholdersSubstitutedInOrderViaJsonB() {
-        assertEquals("Hello \"Alice\" and \"Bob\"", probe(llm -> llm.query("Hello {} and {}", "Alice", "Bob")));
+    public void positionalPlaceholdersSubstitutedInOrder() {
+        assertEquals("Hello Alice and Bob", probe(llm -> llm.query("Hello {} and {}", "Alice", "Bob")));
     }
 
     /**
-     * Look-alike tokens ({name}, { }) are literal prompt text, not placeholders.
+     * A parameter that JSON Binding maps to a JSON string, number or boolean is
+     * substituted as that value's text. Dates take their JSON Binding format,
+     * an enum its name rather than its {@code toString()}, and an
+     * {@code Optional} its contained value.
+     *
+     * <p>Specification section {@code llm-interface}.
+     */
+    @Test
+    public void scalarParametersSubstitutedAsPlainText() {
+        assertEquals(
+                "42 true 2026-11-29 HIGH https://jakarta.ee/ x",
+                probe(llm -> llm.query(
+                        "{} {} {} {} {} {}",
+                        42,
+                        true,
+                        LocalDate.of(2026, 11, 29),
+                        PriorityFixture.HIGH,
+                        URI.create("https://jakarta.ee/"),
+                        Optional.of("x"))));
+    }
+
+    /**
+     * A string parameter's text is the string itself, so quotes and line breaks
+     * in it reach the model as they are rather than escaped.
+     *
+     * <p>Specification section {@code llm-interface}.
+     */
+    @Test
+    public void stringParameterIsNotEscaped() {
+        assertEquals("Say: He said \"hi\"\nthen left", probe(llm -> llm.query("Say: {}", "He said \"hi\"\nthen left")));
+    }
+
+    /**
+     * Look-alike tokens ({name}, { }) are literal prompt text, not
+     * placeholders.
      *
      * <p>Specification section {@code prompt-construction}.
      */
@@ -303,17 +384,32 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A prompt with no placeholder accepts one structured-context parameter and is sent unchanged.
+     * A prompt with no placeholder accepts one parameter, and the prompt
+     * reaches the model unchanged with the parameter's text, here its JSON
+     * Binding serialization, as structured context.
      *
      * <p>Specification section {@code prompt-construction}.
      */
     @Test
-    public void noPlaceholderAllowsSingleStructuredContextParam() {
-        assertEquals("Analyze this", probe(llm -> llm.query("Analyze this", new PersonFixture("A", 1))));
+    public void noPlaceholderSendsSingleParamAsStructuredContext() {
+        assertEquals(
+                "Analyze this\n{\"age\":1,\"name\":\"A\"}",
+                probe(llm -> llm.query("Analyze this", new PersonFixture("A", 1))));
     }
 
     /**
-     * A complex parameter is rendered into the prompt as its JSON Binding serialization.
+     * A string passed as structured context reaches the model as plain text.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void stringStructuredContextIsPlainText() {
+        assertEquals("Summarize\nSome text", probe(llm -> llm.query("Summarize", "Some text")));
+    }
+
+    /**
+     * A complex parameter is rendered into the prompt as its JSON Binding
+     * serialization.
      *
      * <p>Specification section {@code prompt-construction}.
      */
@@ -327,7 +423,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A typed response is deserialized from the model's JSON text with JSON Binding.
+     * A typed response is deserialized from the model's JSON text with JSON
+     * Binding.
      *
      * <p>Specification section {@code typed-responses}.
      */
@@ -339,7 +436,9 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * The typed varargs overload renders the parameters and deserializes the model's JSON text.
+     * The typed varargs overload renders the parameters and deserializes the
+     * model's JSON text. A string parameter's text carries no quotes, so the
+     * template quotes its placeholder itself.
      *
      * <p>Specification section {@code typed-responses}.
      */
@@ -347,7 +446,7 @@ public class LargeLanguageModelTests {
     public void typedVarargsResponseDeserializedViaJsonBinding() {
         PersonFixture p = assertInstanceOf(
                 PersonFixture.class,
-                probe(llm -> llm.query("{\"name\":{},\"age\":{}}", PersonFixture.class, "Bob", 25)));
+                probe(llm -> llm.query("{\"name\":\"{}\",\"age\":{}}", PersonFixture.class, "Bob", 25)));
         assertEquals(new PersonFixture("Bob", 25), p);
     }
 
@@ -372,8 +471,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A model failure surfaces as LLMException on query(String, Object...) when the rendered
-     * prompt fails.
+     * A model failure surfaces as LLMException on query(String, Object...) when
+     * the rendered prompt fails.
      *
      * <p>Specification section {@code llm-exception}.
      */
@@ -383,8 +482,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A model failure surfaces as LLMException on query(String, Class, Object...) when the
-     * rendered prompt fails.
+     * A model failure surfaces as LLMException on query(String, Class,
+     * Object...) when the rendered prompt fails.
      *
      * <p>Specification section {@code llm-exception}.
      */
@@ -394,7 +493,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A response that cannot be deserialized to the requested type surfaces as LLMException.
+     * A response that cannot be deserialized to the requested type surfaces as
+     * LLMException.
      *
      * <p>Specification section {@code llm-exception}.
      */
@@ -404,8 +504,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A response that cannot be deserialized on the typed varargs overload surfaces as
-     * LLMException.
+     * A response that cannot be deserialized on the typed varargs overload
+     * surfaces as LLMException.
      *
      * <p>Specification section {@code llm-exception}.
      */
@@ -452,7 +552,8 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * An LLMException thrown from a phase is routed to a matching {@code @OnException} method.
+     * An LLMException thrown from a phase is routed to a matching
+     * {@code @OnException} method.
      *
      * <p>Specification section {@code llm-exception}.
      */
@@ -465,14 +566,14 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * The facade can be used outside a workflow context. A call made directly from the test,
-     * with no workflow running, returns the rendered prompt.
+     * The facade can be used outside a workflow context. A call made directly
+     * from the test, with no workflow running, returns the rendered prompt.
      *
      * <p>Specification section {@code llm-as-cdi-bean}.
      */
     @Test
     public void facadeIsUsableOutsideWorkflowContext() {
-        assertEquals("Hello \"Alice\"", llm.query("Hello {}", "Alice"));
+        assertEquals("Hello Alice", llm.query("Hello {}", "Alice"));
     }
 
     @Inject
@@ -507,8 +608,9 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Each workflow's conversation holds only its own turns. After two sequential workflows, the
-     * history the model reports to the second contains only the second's turn.
+     * Each workflow's conversation holds only its own turns. After two
+     * sequential workflows, the history the model reports to the second
+     * contains only the second's turn.
      *
      * <p>Specification section {@code llm-conversational-state}.
      */
@@ -520,8 +622,8 @@ public class LargeLanguageModelTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.TRIGGER, Phase.ACTION), trace.phases());
         List<TraceEntry> actions = trace.entries(Phase.ACTION);
-        assertEquals("turn for \"workflow-1\"", actions.get(0).args()[1]);
-        assertEquals("turn for \"workflow-2\"", actions.get(1).args()[1]);
+        assertEquals("turn for workflow-1", actions.get(0).args()[1]);
+        assertEquals("turn for workflow-2", actions.get(1).args()[1]);
     }
 
     private Object probe(Function<LargeLanguageModel, Object> call) {

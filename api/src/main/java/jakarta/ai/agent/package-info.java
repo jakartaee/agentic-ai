@@ -25,27 +25,36 @@
  * <h3>Agent Annotations</h3>
  * <ul>
  *   <li>{@link jakarta.ai.agent.Agent @Agent} - Marks a class as an agent</li>
- *   <li>{@link jakarta.ai.agent.Trigger @Trigger} - Marks a workflow trigger method</li>
- *   <li>{@link jakarta.ai.agent.Decision @Decision} - Marks a decision point in the workflow</li>
- *   <li>{@link jakarta.ai.agent.Action @Action} - Marks an action execution step</li>
- *   <li>{@link jakarta.ai.agent.Outcome @Outcome} - Marks the workflow outcome phase</li>
- *   <li>{@link jakarta.ai.agent.OnException @OnException} - Marks an exception handler</li>
+ *   <li>{@link jakarta.ai.agent.Trigger @Trigger} - Marks a workflow trigger
+ *       method</li>
+ *   <li>{@link jakarta.ai.agent.Decision @Decision} - Marks a decision point in
+ *       the workflow</li>
+ *   <li>{@link jakarta.ai.agent.Action @Action} - Marks an action execution
+ *       step</li>
+ *   <li>{@link jakarta.ai.agent.Outcome @Outcome} - Marks the workflow outcome
+ *       phase</li>
+ *   <li>{@link jakarta.ai.agent.OnException @OnException} - Marks an exception
+ *       handler</li>
  * </ul>
  *
  * <h3>Core Interfaces</h3>
  * <ul>
- *   <li>{@link jakarta.ai.agent.LargeLanguageModel} - Facade for LLM operations</li>
+ *   <li>{@link jakarta.ai.agent.LargeLanguageModel} - Facade for LLM
+ *       operations</li>
  * </ul>
  *
  * <h3>CDI Integration</h3>
  * <ul>
- *   <li>{@link jakarta.ai.agent.WorkflowScoped @WorkflowScoped} - Custom CDI scope for workflow lifecycle</li>
+ *   <li>{@link jakarta.ai.agent.WorkflowScoped @WorkflowScoped} - Custom CDI
+ *       scope for workflow lifecycle</li>
  * </ul>
  *
  * <h3>Data Models</h3>
  * <ul>
- *   <li>{@link jakarta.ai.agent.Result} - Standardized decision outcome record</li>
- *   <li>{@link jakarta.ai.agent.LLMException} - Runtime exception for LLM operation failures</li>
+ *   <li>{@link jakarta.ai.agent.Result} - Standardized decision outcome
+ *       record</li>
+ *   <li>{@link jakarta.ai.agent.LLMException} - Runtime exception for LLM
+ *       operation failures</li>
  * </ul>
  *
  * <h2>Workflow Execution Model</h2>
@@ -73,7 +82,8 @@
  *       analyze the workflow state and determine whether to proceed.
  *       They support three return patterns:
  *       <ul>
- *         <li>Boolean - {@code true} to proceed, {@code false} to terminate</li>
+ *         <li>Boolean - {@code true} to proceed, {@code false} to
+ *             terminate</li>
  *         <li>{@link jakarta.ai.agent.Result} - Success flag with optional
  *             details</li>
  *         <li>Object - Non-null to proceed (object available for injection),
@@ -86,7 +96,8 @@
  *       on prior decisions.
  *       Actions support two return patterns:
  *       <ul>
- *         <li>void - Performs side effects only (e.g., alerts, database updates)</li>
+ *         <li>void - Performs side effects only (e.g., alerts, database
+ *             updates)</li>
  *         <li>Domain Object - Returns an object available for injection
  *             in subsequent workflow methods</li>
  *       </ul>

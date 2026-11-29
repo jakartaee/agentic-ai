@@ -13,19 +13,21 @@
 package ee.jakarta.tck.ai.agent.framework;
 
 /**
- * Searches the cause chain of a thrown exception. An implementation may wrap an exception from
- * an agent in exceptions of its own before it reaches the test, so tests look for the exception
- * they expect anywhere in the chain rather than at its root or top.
+ * Searches the cause chain of a thrown exception. An implementation may wrap an
+ * exception from an agent in exceptions of its own before it reaches the test,
+ * so tests look for the exception they expect anywhere in the chain rather than
+ * at its root or top.
  */
 public final class Causes {
 
     private Causes() {}
 
     /**
-     * The first exception in the cause chain of {@code thrown}, starting with {@code thrown}
-     * itself, that is an instance of any of the given types.
+     * The first exception in the cause chain of {@code thrown}, starting with
+     * {@code thrown} itself, that is an instance of any of the given types.
      *
-     * @return the exception, or {@code null} if the chain contains none of the types
+     * @return the exception, or {@code null} if the chain contains none of the
+     *         types
      */
     @SafeVarargs
     public static Throwable first(Throwable thrown, Class<? extends Throwable>... types) {

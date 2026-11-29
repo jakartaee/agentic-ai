@@ -33,17 +33,25 @@ public class ExecutionTraceRecorder {
         ON_EXCEPTION
     }
 
-    /** One recorded invocation: the phase, the method that ran, and the arguments it received. */
+    /**
+     * One recorded invocation: the phase, the method that ran, and the
+     * arguments it received.
+     */
     public record TraceEntry(Phase phase, String methodName, Object[] args) {}
 
     private final List<TraceEntry> entries = new CopyOnWriteArrayList<>();
 
-    /** Records that the named method of the given phase ran with the given arguments. */
+    /**
+     * Records that the named method of the given phase ran with the given
+     * arguments.
+     */
     public void record(Phase phase, String methodName, Object... args) {
         entries.add(new TraceEntry(phase, methodName, args));
     }
 
-    /** The recorded entries of the given phase, in the order they were recorded. */
+    /**
+     * The recorded entries of the given phase, in the order they were recorded.
+     */
     public List<TraceEntry> entries(Phase phase) {
         return entries.stream().filter(entry -> entry.phase() == phase).toList();
     }
@@ -61,7 +69,8 @@ public class ExecutionTraceRecorder {
     }
 
     /**
-     * The first recorded entry of the named method, for when several agents record the same phase.
+     * The first recorded entry of the named method, for when several agents
+     * record the same phase.
      *
      * @throws AssertionError if the method recorded no entry
      */
@@ -79,8 +88,9 @@ public class ExecutionTraceRecorder {
     }
 
     /**
-     * The argument at the given position of every recorded entry, in the order they were
-     * recorded, for when each phase records a value such as the id of the instance serving it.
+     * The argument at the given position of every recorded entry, in the order
+     * they were recorded, for when each phase records a value such as the id of
+     * the instance serving it.
      */
     public List<Object> argsAt(int position) {
         return entries.stream().map(entry -> entry.args()[position]).toList();

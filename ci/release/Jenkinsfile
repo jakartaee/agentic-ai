@@ -80,18 +80,25 @@ pipeline {
                                 exit 1
                             }
 
-                            # The TCK Process requires final EFTL releases on download.eclipse.org;
-                            # milestones stay on the GitHub release only.
+                            # The TCK Process requires final EFTL releases on
+                            # download.eclipse.org; milestones stay on the
+                            # GitHub release only.
                             STATUS="$(gh_api "$API/releases/tags/${RELEASE_VERSION}")"
-                            [ "$STATUS" = "200" ] || fail "no GitHub release exists for tag ${RELEASE_VERSION}" "$STATUS"
+                            [ "$STATUS" = "200" ] ||
+                                fail "no GitHub release exists for tag ${RELEASE_VERSION}" "$STATUS"
                             cp "$BODY" release.json
-                            if [ "$(python3 -c 'import json; print(str(json.load(open("release.json"))["prerelease"]).lower())')" = "true" ]; then
-                                echo "Release ${RELEASE_VERSION} is a pre-release; the TCK is published to download.eclipse.org for final releases only."
+                            if [ "$(python3 -c \\
+                                'import json; print(str(json.load(open("release.json"))["prerelease"]).lower())')" \\
+                                = "true" ]
+                            then
+                                echo "Release ${RELEASE_VERSION} is a pre-release;" \\
+                                    "the TCK is published to download.eclipse.org for final releases only."
                                 exit 0
                             fi
 
-                            # Take the zip the staging job attached to the release, the bytes
-                            # implementations certified against, rather than rebuilding it.
+                            # Take the zip the staging job attached to the
+                            # release, the bytes implementations certified
+                            # against, rather than rebuilding it.
                             TCK_ZIP="agentic-ai-tck-${RELEASE_VERSION}-dist.zip"
                             rm -rf tck-download && mkdir tck-download
                             for name in "$TCK_ZIP" "$TCK_ZIP.sha256"; do
@@ -99,18 +106,21 @@ pipeline {
 import json, sys
 assets = {a["name"]: a["browser_download_url"] for a in json.load(open("release.json"))["assets"]}
 print(assets.get(sys.argv[1], ""))' "$name")"
-                                [ -n "$url" ] || { echo "ERROR: release ${RELEASE_VERSION} has no asset ${name}."; exit 1; }
+                                [ -n "$url" ] ||
+                                    { echo "ERROR: release ${RELEASE_VERSION} has no asset ${name}."; exit 1; }
                                 curl -sSfL -o "tck-download/$name" "$url"
                             done
                             (cd tck-download && sha256sum -c "$TCK_ZIP.sha256")
 
                             TARGET="/home/data/httpd/download.eclipse.org/ee4j/agentic-ai/${RELEASE_VERSION}"
                             if [ "$DRY_RUN" = "true" ]; then
-                                echo "DRY_RUN: would publish ${TCK_ZIP} and ${TCK_ZIP}.sha256 to genie.agentic-ai@projects-storage.eclipse.org:${TARGET}/"
+                                echo "DRY_RUN: would publish ${TCK_ZIP} and ${TCK_ZIP}.sha256 to" \\
+                                    "genie.agentic-ai@projects-storage.eclipse.org:${TARGET}/"
                                 exit 0
                             fi
                             ssh -o BatchMode=yes genie.agentic-ai@projects-storage.eclipse.org "mkdir -p '${TARGET}'"
-                            scp -o BatchMode=yes "tck-download/${TCK_ZIP}" "tck-download/${TCK_ZIP}.sha256" "genie.agentic-ai@projects-storage.eclipse.org:${TARGET}/"
+                            scp -o BatchMode=yes "tck-download/${TCK_ZIP}" "tck-download/${TCK_ZIP}.sha256" \\
+                                "genie.agentic-ai@projects-storage.eclipse.org:${TARGET}/"
                             echo "Published https://download.eclipse.org/ee4j/agentic-ai/${RELEASE_VERSION}/${TCK_ZIP}"
                         '''
                     }
@@ -132,9 +142,13 @@ print(assets.get(sys.argv[1], ""))' "$name")"
                     sh "git fetch origin +refs/tags/${params.RELEASE_VERSION}:refs/tags/${params.RELEASE_VERSION}"
                     sh "git checkout --detach refs/tags/${params.RELEASE_VERSION}"
 
-                    def stagedVersion = sh(script: 'mvn help:evaluate -Dexpression=project.version -q -DforceStdout', returnStdout: true).trim()
+                    def stagedVersion = sh(
+                            script: 'mvn help:evaluate -Dexpression=project.version -q -DforceStdout',
+                            returnStdout: true).trim()
                     if (stagedVersion != params.RELEASE_VERSION) {
-                        throw new IllegalStateException("Tag ${params.RELEASE_VERSION} builds version ${stagedVersion}; refusing to promote.")
+                        throw new IllegalStateException(
+                                "Tag ${params.RELEASE_VERSION} builds version ${stagedVersion}; " +
+                                "refusing to promote.")
                     }
 
                     withCredentials([
@@ -148,9 +162,13 @@ print(assets.get(sys.argv[1], ""))' "$name")"
                             sh 'echo "allow-loopback-pinentry" >> ~/.gnupg/gpg-agent.conf'
                             sh 'gpgconf --kill gpg-agent || true'
                             sh 'gpg --batch --import "${KEYRING}"'
-                            sh 'for fpr in $(gpg --list-keys --with-colons  | awk -F: \'/fpr:/ {print $10}\' | sort -u); do echo -e "5\\ny\\n" |  gpg --batch --command-fd 0 --expert --edit-key ${fpr} trust; done'
+                            sh('for fpr in $(gpg --list-keys --with-colons  | ' +
+                                'awk -F: \'/fpr:/ {print $10}\' | sort -u); ' +
+                                'do echo -e "5\\ny\\n" |  ' +
+                                'gpg --batch --command-fd 0 --expert --edit-key ${fpr} trust; done')
 
-                            sh "mvn deploy -Ppromote-stage -pl .,api,tck -Dcentral.automaticPublishing=true${params.DRY_RUN ? ' -Dcentral.dryRun=true' : ''}"
+                            sh("mvn deploy -Ppromote-stage -pl .,api,tck -Dcentral.automaticPublishing=true" +
+                                    "${params.DRY_RUN ? ' -Dcentral.dryRun=true' : ''}")
                         }
                     }
                 }

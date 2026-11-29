@@ -17,7 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The Java SE baseline and the later LTS releases an implementation may certify on.
+        # The Java SE baseline and the later LTS releases an implementation may
+        # certify on.
         java-version: [17, 21, 25]
     name: build (JDK ${{ matrix.java-version }})
     steps:
@@ -39,7 +40,8 @@ jobs:
       - name: Build
         run: mvn clean install
 
-      # The starter an implementation copies must resolve against the jar just built.
+      # The starter an implementation copies must resolve against the jar just
+      # built.
       - name: Analyze the TCK starter
         run: |
           set -euo pipefail
@@ -58,7 +60,9 @@ jobs:
           max_sleep=300
           log="$(mktemp)"
 
-          transient_re='HttpTimeoutException|SocketTimeoutException|ConnectException|UnknownHostException|request timed out|Connection reset|connect timed out|Error response from the Eclipse Foundation 5[0-9][0-9]|50[234]( |$)'
+          transient_re='HttpTimeoutException|SocketTimeoutException|ConnectException|UnknownHostException'
+          transient_re+='|request timed out|Connection reset|connect timed out'
+          transient_re+='|Error response from the Eclipse Foundation 5[0-9][0-9]|50[234]( |$)'
 
           while :; do
               if mvn -B \
@@ -73,12 +77,16 @@ jobs:
               fi
 
               if ! grep -qE "$transient_re" "$log"; then
-                  echo "::error title=License check failed::A dependency is restricted or needs Eclipse IP review (look for 'restricted' or 'review' above). See CONTRIBUTING.md, Dependencies."
+                  message="A dependency is restricted or needs Eclipse IP review"
+                  message+=" (look for 'restricted' or 'review' above). See CONTRIBUTING.md, Dependencies."
+                  echo "::error title=License check failed::${message}"
                   exit 1
               fi
 
               if [ "$attempt" -ge "$max_attempts" ]; then
-                  echo "::error title=License check unavailable::The Eclipse Dash API was unreachable after ${max_attempts} attempts. This is an upstream outage, not a dependency problem; re-run the job."
+                  message="The Eclipse Dash API was unreachable after ${max_attempts} attempts."
+                  message+=" This is an upstream outage, not a dependency problem; re-run the job."
+                  echo "::error title=License check unavailable::${message}"
                   exit 1
               fi
 
@@ -103,7 +111,9 @@ jobs:
               exit 0
           fi
 
-          echo "::error title=DEPENDENCIES is out of date::Commit the regenerated manifest (the DEPENDENCIES artifact of this run). See CONTRIBUTING.md, Dependencies. Diff below: committed (-) versus generated (+)."
+          message="Commit the regenerated manifest (the DEPENDENCIES artifact of this run)."
+          message+=" See CONTRIBUTING.md, Dependencies. Diff below: committed (-) versus generated (+)."
+          echo "::error title=DEPENDENCIES is out of date::${message}"
           git --no-pager diff -- DEPENDENCIES
           exit 1
 
