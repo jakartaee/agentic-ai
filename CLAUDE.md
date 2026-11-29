@@ -120,8 +120,12 @@ comes last, after the handlers, while `@PostConstruct` stays before the phases.
 There are no section-divider comments (the `// -- topic --` dividers were
 removed on 2026-11-23 as cryptic); each test's javadoc already says what it
 verifies and cites its spec section. No fixture is shared between test classes;
-the few that were (the deployment-error event, the domain exception) are now
-one-line copies in each class. The `@Deployment` still lists the nested classes
+the few that were (the deployment-error classes' trigger event, the domain
+exception) are now one-line copies in each class. In the deployment-error
+classes that event is named for its role, `TriggerEvent` (`FirstTriggerEvent`
+and `SecondTriggerEvent` where there are two), because it is never fired and
+exists only to give the trigger a type (`DeploymentErrorEvent` until
+2026-11-29). The `@Deployment` still lists the nested classes
 explicitly, although ShrinkWrap's `addClass` adds member classes and Arquillian
 puts the test class in every testable archive, so a test class's nested fixtures
 are always deployed with it. A `@ShouldThrowException` deployment is not

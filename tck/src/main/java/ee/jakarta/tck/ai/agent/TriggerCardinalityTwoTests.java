@@ -41,12 +41,12 @@ public class TriggerCardinalityTwoTests {
                 .addClasses(
                         TriggerCardinalityTwoTests.class,
                         TwoTriggerAgent.class,
-                        DeploymentErrorEvent.class,
+                        FirstTriggerEvent.class,
                         SecondTriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record DeploymentErrorEvent(String payload) {}
+    public record FirstTriggerEvent(String payload) {}
 
     public record SecondTriggerEvent(String payload) {}
 
@@ -55,7 +55,7 @@ public class TriggerCardinalityTwoTests {
     public static class TwoTriggerAgent {
 
         @Trigger
-        public void onFirst(@Observes DeploymentErrorEvent event) {}
+        public void onFirst(@Observes FirstTriggerEvent event) {}
 
         @Trigger
         public void onSecond(@Observes SecondTriggerEvent event) {}

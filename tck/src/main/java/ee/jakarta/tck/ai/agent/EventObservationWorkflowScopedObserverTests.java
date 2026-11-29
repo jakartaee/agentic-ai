@@ -41,12 +41,12 @@ public class EventObservationWorkflowScopedObserverTests {
                 .addClasses(
                         EventObservationWorkflowScopedObserverTests.class,
                         WorkflowScopedGeneralObserverAgent.class,
-                        DeploymentErrorEvent.class,
+                        TriggerEvent.class,
                         GeneralObserverEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record DeploymentErrorEvent(String payload) {}
+    public record TriggerEvent(String payload) {}
 
     public record GeneralObserverEvent(String payload) {}
 
@@ -55,7 +55,7 @@ public class EventObservationWorkflowScopedObserverTests {
     public static class WorkflowScopedGeneralObserverAgent {
 
         @Trigger
-        public void onEvent(@Observes DeploymentErrorEvent event) {}
+        public void onEvent(@Observes TriggerEvent event) {}
 
         public void onGeneralEvent(@Observes GeneralObserverEvent event) {}
     }

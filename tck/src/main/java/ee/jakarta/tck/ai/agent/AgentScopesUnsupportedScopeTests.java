@@ -39,19 +39,18 @@ public class AgentScopesUnsupportedScopeTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "agentscopes-unsupportedscope.war")
-                .addClasses(
-                        AgentScopesUnsupportedScopeTests.class, DependentScopedAgent.class, DeploymentErrorEvent.class)
+                .addClasses(AgentScopesUnsupportedScopeTests.class, DependentScopedAgent.class, TriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record DeploymentErrorEvent(String payload) {}
+    public record TriggerEvent(String payload) {}
 
     @Agent
     @Dependent
     public static class DependentScopedAgent {
 
         @Trigger
-        public void onEvent(@Observes DeploymentErrorEvent event) {}
+        public void onEvent(@Observes TriggerEvent event) {}
     }
 
     /**

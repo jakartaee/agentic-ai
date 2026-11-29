@@ -40,18 +40,18 @@ public class OnePhasePerMethodTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "onephasepermethod.war")
-                .addClasses(OnePhasePerMethodTests.class, TwoPhaseMethodAgent.class, TwoPhaseMethodEvent.class)
+                .addClasses(OnePhasePerMethodTests.class, TwoPhaseMethodAgent.class, TriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record TwoPhaseMethodEvent(String payload) {}
+    public record TriggerEvent(String payload) {}
 
     @Agent
     @ApplicationScoped
     public static class TwoPhaseMethodAgent {
 
         @Trigger
-        public void onEvent(@Observes TwoPhaseMethodEvent event) {}
+        public void onEvent(@Observes TriggerEvent event) {}
 
         @Action
         @Decision

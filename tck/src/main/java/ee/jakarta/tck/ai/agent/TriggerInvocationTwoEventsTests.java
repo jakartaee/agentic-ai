@@ -40,12 +40,12 @@ public class TriggerInvocationTwoEventsTests {
                 .addClasses(
                         TriggerInvocationTwoEventsTests.class,
                         MultiEventTriggerAgent.class,
-                        DeploymentErrorEvent.class,
+                        FirstTriggerEvent.class,
                         SecondTriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record DeploymentErrorEvent(String payload) {}
+    public record FirstTriggerEvent(String payload) {}
 
     public record SecondTriggerEvent(String payload) {}
 
@@ -59,7 +59,7 @@ public class TriggerInvocationTwoEventsTests {
     public static class MultiEventTriggerAgent {
 
         @Trigger
-        public void onEvent(DeploymentErrorEvent first, SecondTriggerEvent second) {}
+        public void onEvent(FirstTriggerEvent first, SecondTriggerEvent second) {}
     }
 
     /**

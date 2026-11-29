@@ -41,12 +41,11 @@ public class ExecutionOrderMixedPriorityTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "executionorder-mixedpriority.war")
-                .addClasses(
-                        ExecutionOrderMixedPriorityTests.class, MixedPriorityAgent.class, DeploymentErrorEvent.class)
+                .addClasses(ExecutionOrderMixedPriorityTests.class, MixedPriorityAgent.class, TriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record DeploymentErrorEvent(String payload) {}
+    public record TriggerEvent(String payload) {}
 
     /**
      * One {@code @Action} declares {@code @Priority} and the other declares
@@ -57,7 +56,7 @@ public class ExecutionOrderMixedPriorityTests {
     public static class MixedPriorityAgent {
 
         @Trigger
-        public void onEvent(@Observes DeploymentErrorEvent event) {}
+        public void onEvent(@Observes TriggerEvent event) {}
 
         @Action
         @Priority(1)

@@ -39,18 +39,18 @@ public class OutcomeCardinalityTwoTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "outcomecardinality-two.war")
-                .addClasses(OutcomeCardinalityTwoTests.class, TwoOutcomeAgent.class, DeploymentErrorEvent.class)
+                .addClasses(OutcomeCardinalityTwoTests.class, TwoOutcomeAgent.class, TriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record DeploymentErrorEvent(String payload) {}
+    public record TriggerEvent(String payload) {}
 
     @Agent
     @ApplicationScoped
     public static class TwoOutcomeAgent {
 
         @Trigger
-        public void onEvent(@Observes DeploymentErrorEvent event) {}
+        public void onEvent(@Observes TriggerEvent event) {}
 
         @Outcome
         public void firstOutcome() {}

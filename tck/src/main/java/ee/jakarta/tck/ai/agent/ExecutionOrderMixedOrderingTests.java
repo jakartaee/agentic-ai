@@ -40,12 +40,11 @@ public class ExecutionOrderMixedOrderingTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "executionorder-mixedordering.war")
-                .addClasses(
-                        ExecutionOrderMixedOrderingTests.class, MixedOrderingAgent.class, DeploymentErrorEvent.class)
+                .addClasses(ExecutionOrderMixedOrderingTests.class, MixedOrderingAgent.class, TriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    public record DeploymentErrorEvent(String payload) {}
+    public record TriggerEvent(String payload) {}
 
     /**
      * One {@code @Action} declares an explicit {@code order} and the other
@@ -56,7 +55,7 @@ public class ExecutionOrderMixedOrderingTests {
     public static class MixedOrderingAgent {
 
         @Trigger
-        public void onEvent(@Observes DeploymentErrorEvent event) {}
+        public void onEvent(@Observes TriggerEvent event) {}
 
         @Action(order = 1)
         public void ordered() {}
