@@ -19,7 +19,7 @@ package ee.jakarta.tck.ai.agent.framework;
  * constants exist so the tests, the fixtures and the guide name the same
  * strings.
  */
-public final class TckModel {
+public final class TckPrompts {
 
     /** A rendered prompt containing this token fails at the model. */
     public static final String FAIL = "[tck:fail]";
@@ -29,5 +29,5 @@ public final class TckModel {
      */
     public static final String HISTORY = "[tck:history]";
 
-    private TckModel() {}
+    private TckPrompts() {}
 }

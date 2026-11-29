@@ -44,18 +44,19 @@ agentic-ai-tck-{TCKVersion}/
 
 The TCK jar contains the following packages:
 
-`ee.jakarta.tck.ai.agent`:: The tests, one class per specification section: CDI
-beans, agent scopes and lifecycle callbacks, event observation, concurrency,
-parameter resolution, execution order, workflow patterns, workflow termination,
-`@OnException`, validation constraints, inherited methods, the
-`LargeLanguageModel` contract, one class per deployment error, and
+`ee.jakarta.tck.ai.agent`:: The tests, one class per specification section:
+interceptors, agent scopes and lifecycle callbacks, event observation,
+concurrency, parameter resolution, execution order, workflow patterns, workflow
+termination, workflow context, `@OnException`, validation constraints, inherited
+methods, the `LargeLanguageModel` contract, one class per deployment error, and
 `SignatureTests`, which verifies the API's public structure — every type,
 member, target, retention and meta-annotation — against the recorded signature
-file. The agents each class deploys are under `agents`.
+file. The agents and events each class deploys are nested in that class.
 `ee.jakarta.tck.ai.agent.framework`:: The test infrastructure: the Arquillian
-extension that adds the trace recorder to every deployment, the `TckModel`
-constants that define the model behaviour required during a run, and the trace
-recorder.
+extension that adds the TCK's helpers to every testable deployment, the
+`TckPrompts` constants that define the model behaviour required during a run,
+the trace and lifecycle recorders, the coordinator that runs concurrent
+workflows, and a helper that searches an exception's cause chain.
 
 Every test's documentation states what it verifies and names the specification
 section whose assertions it verifies, by the section's anchor.

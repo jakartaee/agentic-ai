@@ -57,4 +57,4 @@ receives by choosing the prompt.
 |===
 
 The two tokens are the constants `FAIL` and `HISTORY` of
-`ee.jakarta.tck.ai.agent.framework.TckModel`.
+`ee.jakarta.tck.ai.agent.framework.TckPrompts`.

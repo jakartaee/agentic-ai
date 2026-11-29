@@ -138,7 +138,7 @@ only harness unit test,
 `src/test/java/.../framework/ConcurrencyCoordinatorTests`, tests
 `framework.ConcurrencyCoordinator` (nested in `ConcurrencyTests` until
 2026-11-29). `framework` is flat: `TckArchiveProcessor`, `TckLoadableExtension`,
-`TckModel`, `ExecutionTraceRecorder`, `LifecycleRecorder`,
+`TckPrompts`, `ExecutionTraceRecorder`, `LifecycleRecorder`,
 `ConcurrencyCoordinator`, `Causes`. Generic test utilities belong there rather
 than as private helpers in a test class; agent-specific fixtures stay nested.
 Before this there were 26 classes grouped by TCK-invented concerns ("topology
@@ -175,10 +175,11 @@ stereotype: `defaultScopeIsWorkflowScoped`,
 **Test infrastructure** (not specification tests):
 - The TCK deploys **no** `LargeLanguageModel`. The implementation's own facade
   is injected and verified. Determinism comes from a certification requirement
-  on the model behind it, defined by the constants in `framework/TckModel` and
-  the guide's "Additional Certification Requirements": a rendered prompt
-  containing `TckModel.FAIL` fails (→ `LLMException`), a prompt equal to
-  `TckModel.HISTORY` returns the conversation's prior rendered prompts one per
+  on the model behind it, defined by the constants in `framework/TckPrompts`
+  (named `TckModel` until 2026-11-29, which read as a TCK-owned model) and the
+  guide's "Additional Certification Requirements": a rendered prompt containing
+  `TckPrompts.FAIL` fails (→ `LLMException`), a prompt equal to
+  `TckPrompts.HISTORY` returns the conversation's prior rendered prompts one per
   line, anything else is echoed verbatim, followed by a newline and the
   structured-context parameter's text when one was passed (since 2026-11-29, so
   the TCK verifies that the context reaches the model; before, the echo left it
@@ -189,7 +190,7 @@ stereotype: `defaultScopeIsWorkflowScoped`,
   `facadeIsUsableOutsideWorkflowContext`, which calls it from the test method to
   verify that the facade works outside a workflow, where the spec leaves
   conversational state undefined (added 2026-11-22). Never use
-  `TckModel.HISTORY` outside a workflow. Do not reintroduce a TCK-owned
+  `TckPrompts.HISTORY` outside a workflow. Do not reintroduce a TCK-owned
   `LargeLanguageModel` anywhere — it would test the TCK instead of the
   implementation.
 - `ExecutionTraceRecorder` — `@ApplicationScoped` CDI bean. Records lifecycle

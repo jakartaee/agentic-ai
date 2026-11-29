@@ -13,7 +13,7 @@
 package ee.jakarta.tck.ai.agent;
 
 import ee.jakarta.tck.ai.agent.framework.ConcurrencyCoordinator;
-import ee.jakarta.tck.ai.agent.framework.TckModel;
+import ee.jakarta.tck.ai.agent.framework.TckPrompts;
 import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
 import jakarta.ai.agent.LargeLanguageModel;
@@ -136,7 +136,7 @@ public class ConcurrencyTests {
 
         @Outcome
         public void finish(ConcurrencyEvent event) {
-            coordinator.record(event.marker(), new Observation(marker, echoed, llm.query(TckModel.HISTORY)));
+            coordinator.record(event.marker(), new Observation(marker, echoed, llm.query(TckPrompts.HISTORY)));
         }
     }
 
@@ -209,7 +209,7 @@ public class ConcurrencyTests {
         @Outcome
         public void finish(SharedIsolationEvent event, SharedMarker marker, SharedEcho echo) {
             coordinator.record(
-                    event.marker(), new Observation(marker.value(), echo.value(), llm.query(TckModel.HISTORY)));
+                    event.marker(), new Observation(marker.value(), echo.value(), llm.query(TckPrompts.HISTORY)));
         }
     }
 

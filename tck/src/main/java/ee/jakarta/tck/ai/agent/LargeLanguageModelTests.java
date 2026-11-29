@@ -15,7 +15,7 @@ package ee.jakarta.tck.ai.agent;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder.Phase;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder.TraceEntry;
-import ee.jakarta.tck.ai.agent.framework.TckModel;
+import ee.jakarta.tck.ai.agent.framework.TckPrompts;
 import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
 import jakarta.ai.agent.LLMException;
@@ -54,10 +54,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The {@link LargeLanguageModel} facade contract, verified against the
- * implementation's facade backed by the {@link TckModel} echo behaviour. Calls
- * are made from inside a workflow through {@link LlmProbeAgent}, where the
- * facade's full contract applies, except the one verifying that the facade is
- * usable outside a workflow context.
+ * implementation's facade, whose model echoes prompts and answers the
+ * {@link TckPrompts} as the TCK Reference Guide requires. Calls are made from
+ * inside a workflow through {@link LlmProbeAgent}, where the facade's full
+ * contract applies, except the one verifying that the facade is usable outside
+ * a workflow context.
  */
 @ExtendWith(ArquillianExtension.class)
 public class LargeLanguageModelTests {
@@ -457,7 +458,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void serviceErrorPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query(TckModel.FAIL)));
+        assertInstanceOf(LLMException.class, probe(llm -> llm.query(TckPrompts.FAIL)));
     }
 
     /**
@@ -467,7 +468,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void serviceErrorOnTypedOverloadPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query(TckModel.FAIL, PersonFixture.class)));
+        assertInstanceOf(LLMException.class, probe(llm -> llm.query(TckPrompts.FAIL, PersonFixture.class)));
     }
 
     /**
@@ -478,7 +479,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void serviceErrorOnVarargsOverloadPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query("{} fails", TckModel.FAIL)));
+        assertInstanceOf(LLMException.class, probe(llm -> llm.query("{} fails", TckPrompts.FAIL)));
     }
 
     /**
@@ -489,7 +490,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void serviceErrorOnTypedVarargsOverloadPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query("{} fails", PersonFixture.class, TckModel.FAIL)));
+        assertInstanceOf(LLMException.class, probe(llm -> llm.query("{} fails", PersonFixture.class, TckPrompts.FAIL)));
     }
 
     /**
@@ -537,7 +538,7 @@ public class LargeLanguageModelTests {
         @Action
         public void act(LlmFailureEvent event) {
             trace.record(Phase.ACTION, "act", event);
-            llm.query(TckModel.FAIL);
+            llm.query(TckPrompts.FAIL);
         }
 
         @Outcome
@@ -603,7 +604,7 @@ public class LargeLanguageModelTests {
 
         @Action
         public void execute(LlmQuerierEvent event) {
-            trace.record(Phase.ACTION, "execute", event, llm.query(TckModel.HISTORY));
+            trace.record(Phase.ACTION, "execute", event, llm.query(TckPrompts.HISTORY));
         }
     }
 

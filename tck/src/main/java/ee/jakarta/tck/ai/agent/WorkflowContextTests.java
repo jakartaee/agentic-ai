@@ -16,7 +16,7 @@ import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder.Phase;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder.TraceEntry;
 import ee.jakarta.tck.ai.agent.framework.LifecycleRecorder;
-import ee.jakarta.tck.ai.agent.framework.TckModel;
+import ee.jakarta.tck.ai.agent.framework.TckPrompts;
 import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
 import jakarta.ai.agent.LargeLanguageModel;
@@ -130,7 +130,7 @@ public class WorkflowContextTests {
                     Phase.OUTCOME,
                     "outerOutcome",
                     note.value(),
-                    llm.query(TckModel.HISTORY),
+                    llm.query(TckPrompts.HISTORY),
                     lifecycle.destroyed(InnerAgent.class).size(),
                     lifecycle.destroyed(OuterAgent.class).size());
         }
@@ -174,7 +174,7 @@ public class WorkflowContextTests {
 
         @Outcome
         public void finish(Note note) {
-            trace.record(Phase.OUTCOME, "innerOutcome", note.value(), llm.query(TckModel.HISTORY));
+            trace.record(Phase.OUTCOME, "innerOutcome", note.value(), llm.query(TckPrompts.HISTORY));
         }
 
         @PreDestroy
