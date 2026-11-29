@@ -3,11 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jakarta Agentic AI — Interactive Tutorial</title>
-<link href="https://jakarta.ee/images/jakarta/favicon.ico" rel="icon" type="image/x-icon"/>
+<title>Jakarta Agentic AI — Interactive Tutorial</title> <link
+href="https://jakarta.ee/images/jakarta/favicon.ico" rel="icon"
+type="image/x-icon"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" type="text/css"/>
-<link href="https://fonts.googleapis.com/css2?family=Exo:wght@400;700&display=swap" rel="stylesheet">
+<link
+  href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap"
+  rel="stylesheet" type="text/css"/>
+<link
+  href="https://fonts.googleapis.com/css2?family=Exo:wght@400;700&display=swap"
+  rel="stylesheet">
 <style>
 :root{
   --orange:#f7941e; --orange-dark:#d97e0a; --orange-subtle:#fdf0dd; --orange-border:#f8d6ac;
@@ -24,21 +29,27 @@ html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--sans);color:var(--body);background:var(--light);font-size:16.5px;line-height:1.65}
 
 /* ── Top progress bar ─────────────────────────────── */
-#progressbar{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--orange),#ffbf69);width:0;z-index:60;transition:width .15s ease}
+#progressbar{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--orange),#ffbf69);width:0;
+  z-index:60;transition:width .15s ease}
 
 /* ── Sidebar ──────────────────────────────────────── */
-#sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:#fff;color:var(--body);border-right:1px solid var(--line);overflow-y:auto;z-index:50;display:flex;flex-direction:column}
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:#fff;color:var(--body);
+  border-right:1px solid var(--line);overflow-y:auto;z-index:50;display:flex;flex-direction:column}
 #sidebar .brand{padding:26px 22px 20px;border-bottom:1px solid var(--line)}
 #sidebar .brand .logo{display:block;margin-bottom:14px}
 #sidebar .brand .logo img{display:block;width:150px;height:auto}
-#sidebar .brand h1{font-family:var(--head);font-size:17px;font-weight:700;margin:0;line-height:1.3;letter-spacing:.2px;color:var(--navy)}
+#sidebar .brand h1{font-family:var(--head);font-size:17px;font-weight:700;margin:0;line-height:1.3;letter-spacing:.2px;
+  color:var(--navy)}
 #sidebar .brand h1 em{color:var(--orange-dark);font-style:normal}
 #sidebar .brand p{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
 #sidebar nav{padding:14px 12px;flex:1}
-#sidebar nav a{display:flex;align-items:center;gap:11px;padding:9px 11px;margin:2px 0;border-radius:9px;color:#3a4a52;text-decoration:none;font-size:13.8px;font-weight:500;line-height:1.35;transition:background .15s,color .15s;border:1px solid transparent}
+#sidebar nav a{display:flex;align-items:center;gap:11px;padding:9px 11px;margin:2px 0;border-radius:9px;color:#3a4a52;
+  text-decoration:none;font-size:13.8px;font-weight:500;line-height:1.35;transition:background .15s,color .15s;
+  border:1px solid transparent}
 #sidebar nav a:hover{background:rgba(0,0,0,.04);color:var(--navy)}
 #sidebar nav a.active{background:var(--orange-subtle);color:var(--navy);border-color:var(--orange-border)}
-#sidebar nav a .num{flex:none;width:26px;height:26px;border-radius:8px;background:#eceff1;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:var(--mono)}
+#sidebar nav a .num{flex:none;width:26px;height:26px;border-radius:8px;background:#eceff1;display:flex;
+  align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:var(--mono)}
 #sidebar nav a.active .num{background:var(--orange);color:var(--navy)}
 
 /* ── Content ──────────────────────────────────────── */
@@ -49,7 +60,8 @@ body{margin:0;font-family:var(--sans);color:var(--body);background:var(--light);
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* typography */
-.chapter h1{font-size:31px;line-height:1.25;margin:0 0 22px;color:var(--navy);font-weight:700;letter-spacing:-.3px;padding-bottom:16px;border-bottom:3px solid var(--orange)}
+.chapter h1{font-size:31px;line-height:1.25;margin:0 0 22px;color:var(--navy);font-weight:700;letter-spacing:-.3px;
+  padding-bottom:16px;border-bottom:3px solid var(--orange)}
 .chapter h2{font-size:22.5px;margin:44px 0 14px;color:var(--navy);font-weight:700;letter-spacing:-.2px}
 .chapter h3{font-size:18px;margin:34px 0 12px;color:var(--navy);font-weight:600}
 .chapter h4{font-size:16px;margin:28px 0 10px;color:var(--navy);font-weight:600}
@@ -60,13 +72,16 @@ body{margin:0;font-family:var(--sans);color:var(--body);background:var(--light);
 .chapter ul,.chapter ol{padding-left:26px;margin:0 0 16px}
 .chapter li{margin:6px 0}
 .chapter li::marker{color:var(--orange);font-weight:700}
-.chapter blockquote{margin:18px 0;padding:14px 20px;border-left:4px solid var(--orange);background:var(--orange-subtle);border-radius:0 10px 10px 0;color:#5f3d13}
+.chapter blockquote{margin:18px 0;padding:14px 20px;border-left:4px solid var(--orange);background:var(--orange-subtle);
+  border-radius:0 10px 10px 0;color:#5f3d13}
 .chapter blockquote p{margin:0}
 .chapter hr{border:none;border-top:1px solid var(--line);margin:38px 0}
 
 /* code */
-.chapter code{font-family:var(--mono);font-size:.86em;background:#eceff1;color:#0a3a52;padding:2px 6px;border-radius:5px}
-.chapter pre{background:var(--navy-2);border-radius:12px;padding:20px 22px;overflow-x:auto;margin:18px 0;box-shadow:0 4px 18px rgba(0,19,27,.18);border:1px solid var(--navy-soft)}
+.chapter code{font-family:var(--mono);font-size:.86em;background:#eceff1;color:#0a3a52;padding:2px 6px;
+  border-radius:5px}
+.chapter pre{background:var(--navy-2);border-radius:12px;padding:20px 22px;overflow-x:auto;margin:18px 0;
+  box-shadow:0 4px 18px rgba(0,19,27,.18);border:1px solid var(--navy-soft)}
 .chapter pre code{background:none;color:#dce7ec;padding:0;font-size:13.6px;line-height:1.62;display:block}
 .tok-kw{color:#7fc8ef;font-weight:500}
 .tok-ann{color:var(--orange);font-weight:600}
@@ -77,15 +92,19 @@ body{margin:0;font-family:var(--sans);color:var(--body);background:var(--light);
 .tok-val{color:#a8d977}
 
 /* tables */
-.chapter table{width:100%;border-collapse:separate;border-spacing:0;margin:20px 0;font-size:14.6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.chapter th{background:var(--navy);color:#fff;text-align:left;padding:11px 15px;font-weight:600;font-size:13.4px;letter-spacing:.2px}
+.chapter table{width:100%;border-collapse:separate;border-spacing:0;margin:20px 0;font-size:14.6px;
+  border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.chapter th{background:var(--navy);color:#fff;text-align:left;padding:11px 15px;font-weight:600;font-size:13.4px;
+  letter-spacing:.2px}
 .chapter td{padding:11px 15px;border-top:1px solid var(--line);vertical-align:top}
 .chapter tbody tr:nth-child(even){background:#fbfbfc}
 .chapter td code,.chapter th code{white-space:nowrap}
 
 /* ── chapter nav footer ───────────────────────────── */
-.chnav{display:flex;justify-content:space-between;gap:14px;margin:46px 0 10px;padding-top:26px;border-top:1px solid var(--line)}
-.chnav a{flex:1;max-width:48%;text-decoration:none;border:1.5px solid var(--line);border-radius:13px;padding:14px 18px;color:var(--body);transition:border-color .15s,box-shadow .15s;background:#fff}
+.chnav{display:flex;justify-content:space-between;gap:14px;margin:46px 0 10px;padding-top:26px;
+  border-top:1px solid var(--line)}
+.chnav a{flex:1;max-width:48%;text-decoration:none;border:1.5px solid var(--line);border-radius:13px;padding:14px 18px;
+  color:var(--body);transition:border-color .15s,box-shadow .15s;background:#fff}
 .chnav a:hover{border-color:var(--orange);box-shadow:0 3px 12px rgba(238,153,47,.18)}
 .chnav a .dir{font-size:11.5px;font-weight:600;letter-spacing:.8px;color:var(--muted);text-transform:uppercase}
 .chnav a .ttl{display:block;font-weight:600;color:var(--navy);margin-top:3px;font-size:14.5px}
@@ -93,7 +112,8 @@ body{margin:0;font-family:var(--sans);color:var(--body);background:var(--light);
 .chnav a.hidden{visibility:hidden}
 
 /* mobile */
-#menu-btn{display:none;position:fixed;top:14px;left:14px;z-index:70;background:var(--navy);color:#fff;border:none;border-radius:10px;width:42px;height:42px;font-size:19px;cursor:pointer}
+#menu-btn{display:none;position:fixed;top:14px;left:14px;z-index:70;background:var(--navy);color:#fff;border:none;
+  border-radius:10px;width:42px;height:42px;font-size:19px;cursor:pointer}
 @media(max-width:1024px){
   #sidebar{transform:translateX(-100%);transition:transform .25s ease}
   #sidebar.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.4)}
@@ -113,7 +133,8 @@ body{margin:0;font-family:var(--sans);color:var(--body);background:var(--light);
 <aside id="sidebar">
   <div class="brand">
     <a class="logo" href="https://jakarta.ee/" title="Jakarta EE">
-      <img src="https://jakarta.ee/images/jakarta/jakarta-ee-logo-color.svg" alt="Jakarta EE">
+      <img src="https://jakarta.ee/images/jakarta/jakarta-ee-logo-color.svg"
+        alt="Jakarta EE">
     </a>
     <h1>Agentic AI <em>Tutorial</em></h1>
     <p>Learning · Running · Examples</p>
@@ -126,64 +147,70 @@ body{margin:0;font-family:var(--sans);color:var(--body);background:var(--light);
 <h1>Overview and Motivation</h1>
 <h2>What is Jakarta Agentic AI</h2>
 <p><strong>Jakarta Agentic AI</strong> is a Jakarta EE specification (package
-<code>jakarta.ai.agent</code>) for building <strong>AI agents</strong> on Jakarta EE
-runtimes. An agent is a <strong>CDI bean</strong> that encapsulates autonomous,
-goal-driven behavior. It <strong>perceives</strong> an event, <strong>reasons</strong>
-(typically by querying an LLM), <strong>decides</strong> whether and how to proceed, and
-<strong>acts</strong> — all inside a workflow with well-defined phases.</p>
+<code>jakarta.ai.agent</code>) for building <strong>AI agents</strong> on
+Jakarta EE runtimes. An agent is a <strong>CDI bean</strong> that encapsulates
+autonomous, goal-driven behavior. It <strong>perceives</strong> an event,
+<strong>reasons</strong> (typically by querying an LLM),
+<strong>decides</strong> whether and how to proceed, and <strong>acts</strong> —
+all inside a workflow with well-defined phases.</p>
 
-<p>Just as Jakarta Persistence standardized the API, usage patterns, and paradigms for
-object-relational data access, Jakarta Agentic AI standardizes agent construction (the
-same analogy applies for basically any other Jakarta technology such as Servlet, REST, or
-Batch). You program against well-understood standard annotations and interfaces such as
-<code>@Agent</code> and <code>LargeLanguageModel</code>. A compatible runtime provides the
-actual orchestration engine, connectivity to the LLM provider, as well as natural
+<p>Just as Jakarta Persistence standardized the API, usage patterns, and
+paradigms for object-relational data access, Jakarta Agentic AI standardizes
+agent construction (the same analogy applies for basically any other Jakarta
+technology such as Servlet, REST, or Batch). You program against well-understood
+standard annotations and interfaces such as <code>@Agent</code> and
+<code>LargeLanguageModel</code>. A compatible runtime provides the actual
+orchestration engine, connectivity to the LLM provider, as well as natural
 integration with other Jakarta EE technologies.</p>
 
 <blockquote>
-<p>This tutorial uses <strong>Payara</strong> as its running implementation, so setup
-steps, configuration file paths, and configuration property names are Payara-specific. The
-specification APIs work identically on any compatible runtime — only how you configure the
-runtime varies. In the future some of these configurations will be standardized as
-well.</p>
+<p>This tutorial uses <strong>Payara</strong> as its running implementation, so
+setup steps, configuration file paths, and configuration property names are
+Payara-specific. The specification APIs work identically on any compatible
+runtime — only how you configure the runtime varies. In the future some of these
+configurations will be standardized as well.</p>
 </blockquote>
 
-<p>📖 This tutorial gives you basic orientation and runnable examples. The <strong>single
-source of truth</strong> for the programming model is the specification itself, which is
-short and meant to be read by everyone: <a
+<p>📖 This tutorial gives you basic orientation and runnable examples. The
+<strong>single source of truth</strong> for the programming model is the
+specification itself, which is short and meant to be read by everyone: <a
 href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html"
-target="_blank" rel="noopener">read the Jakarta Agentic AI 1.0 specification →</a>.
-Throughout, &quot;Read the specification →&quot; links take you to the exact section.</p>
+target="_blank" rel="noopener">read the Jakarta Agentic AI 1.0 specification
+→</a>. Throughout, &quot;Read the specification →&quot; links take you to the
+exact section.</p>
 
 <h2>Why a specification for agents?</h2>
 
-<p>Before this specification, there was no standard way to build an AI agent in a Jakarta
-EE application. Teams either adopt a vendor-specific framework, assemble the pieces
-themselves, or have no cohesive idea of an agent. The specification addresses three main
-gaps.</p>
+<p>Before this specification, there was no standard way to build an AI agent in
+a Jakarta EE application. Teams either adopt a vendor-specific framework,
+assemble the pieces themselves, or have no cohesive idea of an agent. The
+specification addresses three main gaps.</p>
 
 <ol>
-<li><strong>Familiar structure instead of chaos</strong> — without a
-defined lifecycle based on common understanding, every application invents its own usage patterns and
-APIs. Here you annotate ordinary methods and the runtime orchestrates them in a well-defined way:
-<code>Trigger → Decision* → Action* → Outcome</code>. The API is also deliberately designed to be
-familiar to Jakarta EE developers, even those new to AI.</li>
+<li><strong>Familiar structure instead of chaos</strong> — without a defined
+lifecycle based on common understanding, every application invents its own usage
+patterns and APIs. Here you annotate ordinary methods and the runtime
+orchestrates them in a well-defined way: <code>Trigger → Decision* → Action* →
+Outcome</code>. The API is also deliberately designed to be familiar to Jakarta
+EE developers, even those new to AI.</li>
 
-<li><strong>Out-of-the-box integrations</strong> — agents still need common capabilities like
-dependency injection, scopes, events, validation, JSON processing, transactions, and persistence.
-Rather than reinventing that, the specification simply integrates with existing Jakarta
-technologies. The component model itself <strong>builds on CDI</strong>. The trigger is a CDI
-event, the agent is a bean, and the workflow scope is a custom CDI scope. Everything else
-in the platform — <code>@Inject</code>, <code>@Valid</code>, <code>@Transactional</code>,
-<code>EntityManager</code> — just works. Furthermore, other common integrations such as with LLMs
-(and maybe even A2A in the future) are simply included in a way that makes sense to a Java/Jakarta
-EE developer.</li>
+<li><strong>Out-of-the-box integrations</strong> — agents still need common
+capabilities like dependency injection, scopes, events, validation, JSON
+processing, transactions, and persistence. Rather than reinventing that, the
+specification simply integrates with existing Jakarta technologies. The
+component model itself <strong>builds on CDI</strong>. The trigger is a CDI
+event, the agent is a bean, and the workflow scope is a custom CDI scope.
+Everything else in the platform — <code>@Inject</code>, <code>@Valid</code>,
+<code>@Transactional</code>, <code>EntityManager</code> — just works.
+Furthermore, other common integrations such as with LLMs (and maybe even A2A in
+the future) are simply included in a way that makes sense to a Java/Jakarta EE
+developer.</li>
 
-<li><strong>Vendor neutrality</strong> — nothing in the agent names a provider or
-a runtime. The LLM arrives as an injected <code>LargeLanguageModel</code> rather
-than a vendor client, so the provider is runtime configuration and the runtime is
-wherever you deploy. Like all Jakarta EE specifications, Agentic AI makes vendor
-neutrality possible.</li>
+<li><strong>Vendor neutrality</strong> — nothing in the agent names a provider
+or a runtime. The LLM arrives as an injected <code>LargeLanguageModel</code>
+rather than a vendor client, so the provider is runtime configuration and the
+runtime is wherever you deploy. Like all Jakarta EE specifications, Agentic AI
+makes vendor neutrality possible.</li>
 </ol>
 
 <h2>The mental model — a workflow of phases</h2>
@@ -198,28 +225,31 @@ neutrality possible.</li>
 </code></pre>
 <p>Key points:</p>
 <ul>
-<li><strong>Trigger</strong> is the only required phase — exactly <strong>one</strong> method per agent in
-version 1.0 (a restriction expected to be relaxed in the future).</li>
-<li><strong>Decisions and actions can be intermixed</strong> in any sequence, enabling anything
-from <code>Trigger + Action</code> (simple execution) up to
-<code>Trigger + Decision + Action + Decision + Action + ...</code> (complex branching). In the future
-workflows can be defined programmatically and change dynamically at runtime.</li>
-<li>A <strong>Decision can end the workflow</strong> (by returning <code>false</code>, <code>null</code> or
-<code>Result(false, ...)</code>) — the remaining phases and the Outcome do <strong>not</strong> run.</li>
-<li><strong>Outcome</strong> marks the successful end of the workflow; after it, the runtime
-destroys the workflow context.</li>
-<li><strong>Data flows between phases by type</strong>: whatever a phase returns becomes
-available as a parameter of later phases (type-based injection, no manual
-parameter passing).</li>
+<li><strong>Trigger</strong> is the only required phase — exactly
+<strong>one</strong> method per agent in version 1.0 (a restriction expected to
+be relaxed in the future).</li>
+<li><strong>Decisions and actions can be intermixed</strong> in any sequence,
+enabling anything from <code>Trigger + Action</code> (simple execution) up to
+<code>Trigger + Decision + Action + Decision + Action + ...</code> (complex
+branching). In the future workflows can be defined programmatically and change
+dynamically at runtime.</li>
+<li>A <strong>Decision can end the workflow</strong> (by returning
+<code>false</code>, <code>null</code> or <code>Result(false, ...)</code>) — the
+remaining phases and the Outcome do <strong>not</strong> run.</li>
+<li><strong>Outcome</strong> marks the successful end of the workflow; after it,
+the runtime destroys the workflow context.</li>
+<li><strong>Data flows between phases by type</strong>: whatever a phase returns
+becomes available as a parameter of later phases (type-based injection, no
+manual parameter passing).</li>
 </ul>
 
 <h2>Pluggability in action — swapping GPT (OpenAI) for Claude (Anthropic)</h2>
 
-<p>Let's take a quick look at some code, specifically highlighting easy, pluggable
-integration with LLMs. Consider a running application faced with the requirement
-<em>&quot;starting today we use Claude instead of GPT&quot;</em>. With LangChain4j's
-<code>ChatModel</code> as an example, the provider choice is compiled into the
-application:</p>
+<p>Let's take a quick look at some code, specifically highlighting easy,
+pluggable integration with LLMs. Consider a running application faced with the
+requirement <em>&quot;starting today we use Claude instead of GPT&quot;</em>.
+With LangChain4j's <code>ChatModel</code> as an example, the provider choice is
+compiled into the application:</p>
 <pre><code class="language-java">// BEFORE — pom.xml: dev.langchain4j:langchain4j-open-ai
 ChatModel model = OpenAiChatModel.builder()
         .apiKey(System.getenv(&quot;OPENAI_API_KEY&quot;))
@@ -234,11 +264,12 @@ ChatModel model = AnthropicChatModel.builder()
         .build();
 </code></pre>
 
-<p>The switch requires changing a dependency, rewriting construction code, and rebuilding
-the application. The abstraction is a library API, so it ships inside your WAR.</p>
+<p>The switch requires changing a dependency, rewriting construction code, and
+rebuilding the application. The abstraction is a library API, so it ships inside
+your WAR.</p>
 
-<p>With Jakarta Agentic AI, the agent injects the <strong>API interface</strong> and names
-no provider:</p>
+<p>With Jakarta Agentic AI, the agent injects the <strong>API interface</strong>
+and names no provider:</p>
 <pre><code class="language-java">@Agent
 public class QuestionAgent {
 
@@ -258,30 +289,31 @@ public class QuestionAgent {
     }
 }
 </code></pre>
-<p>The whole switch is <strong>one configuration file</strong>. In Payara that is
-<code>microprofile-config.properties</code>:</p>
+<p>The whole switch is <strong>one configuration file</strong>. In Payara that
+is <code>microprofile-config.properties</code>:</p>
 <pre><code class="language-properties"># BEFORE                                   # AFTER
 payara.agentic.llm.provider=ollama         payara.agentic.llm.provider=anthropic
 payara.agentic.llm.model=gemma3:4b         payara.agentic.llm.model=claude-sonnet-4-6
 </code></pre>
-<p>No code changes, no <code>pom.xml</code> changes (the provider's client infrastructure
-lives in the <strong>runtime</strong>, not in the WAR), no recompilation — at most a
-redeploy. It is the same leap Jakarta Persistence made over hand-rolled JDBC. The provider
-became a configuration detail. The examples run this live — two identically written
-agents, one on local Ollama and one on Claude, differing only in
-<code>microprofile-config.properties</code>.</p>
+<p>No code changes, no <code>pom.xml</code> changes (the provider's client
+infrastructure lives in the <strong>runtime</strong>, not in the WAR), no
+recompilation — at most a redeploy. It is the same leap Jakarta Persistence made
+over hand-rolled JDBC. The provider became a configuration detail. The examples
+run this live — two identically written agents, one on local Ollama and one on
+Claude, differing only in <code>microprofile-config.properties</code>.</p>
 <p>Next, let's tour these concepts in a bit more detail.</p>
 </section>
 <section class="chapter" id="ch-2" data-num="2">
 <h1>The Specification in Brief</h1>
-<p>This is a fast tour of the programming model — just enough to read examples and know
-what to look for. Each key concept ends with a <strong>&quot;Read the specification
-→&quot;</strong> link to the exact specification section with further details.</p>
+<p>This is a fast tour of the programming model — just enough to read examples
+and know what to look for. Each key concept ends with a <strong>&quot;Read the
+specification →&quot;</strong> link to the exact specification section with
+further details.</p>
 
 <h2>An agent, at a glance</h2>
-<p>An agent is a CDI bean annotated with <code>@Agent</code>. Its behavior is expressed as
-a small set of annotated methods (the <em>phases</em>). A complete agent can fit in one
-class:</p>
+<p>An agent is a CDI bean annotated with <code>@Agent</code>. Its behavior is
+expressed as a small set of annotated methods (the <em>phases</em>). A complete
+agent can fit in one class:</p>
 <pre><code class="language-java">@Agent
 public class QuestionAgent {
 
@@ -310,59 +342,68 @@ public class QuestionAgent {
         answers.put(question.text(), answer.text());
     }
 }</code></pre>
-<p>The runtime discovers the bean, wires the phases into a workflow and passes data
-between them by type. <a
+<p>The runtime discovers the bean, wires the phases into a workflow and passes
+data between them by type. <a
 href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#programming-model"
-target="_blank" rel="noopener">Read the specification → the programming model</a>.</p>
+target="_blank" rel="noopener">Read the specification → the programming
+model</a>.</p>
 
 <h2>The phases</h2>
 <p>The lifecycle is <code>Trigger → Decision* → Action* → Outcome</code>, with
 <code>OnException</code> cutting across every phase:</p>
 <ul>
-<li><code>@Trigger</code> — the single entry point; a CDI event observer that starts the workflow.</li>
-<li><code>@Decision</code> — optional gate(s); returning <code>false</code>/<code>null</code>/<code>Result(false, …)</code> ends the workflow early.</li>
-<li><code>@Action</code> — optional step(s) that do the work (usually an LLM call).</li>
-<li><code>@Outcome</code> — the successful end; afterwards the runtime destroys the workflow context.</li>
-<li><code>@OnException</code> — recovery: return normally to continue, rethrow to stop.</li>
+<li><code>@Trigger</code> — the single entry point; a CDI event observer that
+  starts the workflow.</li>
+<li><code>@Decision</code> — optional gate(s); returning
+  <code>false</code>/<code>null</code>/<code>Result(false, …)</code> ends the
+  workflow early.</li>
+<li><code>@Action</code> — optional step(s) that do the work (usually an LLM
+  call).</li>
+<li><code>@Outcome</code> — the successful end; afterwards the runtime destroys
+  the workflow context.</li>
+<li><code>@OnException</code> — recovery: return normally to continue, rethrow
+  to stop.</li>
 </ul>
-<p>Decisions and actions may be intermixed, and data flows between phases by return type —
-no manual parameter passing. <a
+<p>Decisions and actions may be intermixed, and data flows between phases by
+return type — no manual parameter passing. <a
 href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#agent-lifecycle"
-target="_blank" rel="noopener">Read the specification → the agent lifecycle</a> and <a
+target="_blank" rel="noopener">Read the specification → the agent lifecycle</a>
+and <a
 href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#_execution_order"
 target="_blank" rel="noopener">execution order</a>.</p>
 
 <h2>Scopes</h2>
-<p>Two scopes matter. <code>@WorkflowScoped</code> — the default, applied when an agent
-does not explicitly declare a scope — means the agent lives for exactly one workflow execution,
-ideal for state shared only across phases without leaking between concurrent runs.
-<code>@ApplicationScoped</code> agents are shared, but their LLM conversation is still
-isolated per workflow, so two concurrent executions never mix history. <a
+<p>Two scopes matter. <code>@WorkflowScoped</code> — the default, applied when
+an agent does not explicitly declare a scope — means the agent lives for exactly
+one workflow execution, ideal for state shared only across phases without
+leaking between concurrent runs. <code>@ApplicationScoped</code> agents are
+shared, but their LLM conversation is still isolated per workflow, so two
+concurrent executions never mix history. <a
 href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#_workflowscoped"
 target="_blank" rel="noopener">Read the specification → scopes</a>.</p>
 
 <h2>The LargeLanguageModel facade</h2>
-<p><code>LargeLanguageModel</code> is the simple interface an agent injects to talk to an
-LLM. <code>query(...)</code> takes a prompt with <code>{}</code> placeholders and returns
-text; an overload maps the response to a typed object via JSON-B. If the facade does not
-expose something you need, <code>unwrap(...)</code> reaches the underlying implementation.
-<a
+<p><code>LargeLanguageModel</code> is the simple interface an agent injects to
+talk to an LLM. <code>query(...)</code> takes a prompt with <code>{}</code>
+placeholders and returns text; an overload maps the response to a typed object
+via JSON-B. If the facade does not expose something you need,
+<code>unwrap(...)</code> reaches the underlying implementation. <a
 href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#llm-integration"
 target="_blank" rel="noopener">Read the specification → LLM integration</a>.</p>
 
 <h2>Errors</h2>
-<p>LLM service failures surface as <code>LLMException</code> (unchecked). A typed
-<code>query</code> that cannot be mapped to the requested type also raises
-<code>LLMException</code> rather than returning corrupted data. Catch these and any other
-errors (including invalid parameters that Jakarta Validation detects) in an
-<code>@OnException</code> method with clear semantics: return normally to continue the
-workflow, rethrow to stop it. <a
+<p>LLM service failures surface as <code>LLMException</code> (unchecked). A
+typed <code>query</code> that cannot be mapped to the requested type also raises
+<code>LLMException</code> rather than returning corrupted data. Catch these and
+any other errors (including invalid parameters that Jakarta Validation detects)
+in an <code>@OnException</code> method with clear semantics: return normally to
+continue the workflow, rethrow to stop it. <a
 href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#_exceptions"
 target="_blank" rel="noopener">Read the specification → exceptions</a>.</p>
 
-<p>That is the whole basic model. For the complete, authoritative rules — annotations,
-return patterns, ordering, cardinalities — and for more worked examples, go to the
-specification: <a
+<p>That is the whole basic model. For the complete, authoritative rules —
+annotations, return patterns, ordering, cardinalities — and for more worked
+examples, go to the specification: <a
 href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#examples"
 target="_blank" rel="noopener">read the specification → examples</a>.</p>
 
@@ -371,10 +412,11 @@ target="_blank" rel="noopener">read the specification → examples</a>.</p>
 
 <section class="chapter" id="ch-3" data-num="3">
 <h1>Running on Payara</h1>
-<p>Payara is a compatible implementation of the specification. You write the agent, Payara
-runs the workflow. It also implements the <code>LargeLanguageModel</code> facade and plugs
-in a provider-specific backend behind it (such as Ollama, Anthropic, or Vertex). There is
-really just one thing you configure: <strong>the LLM backend</strong>.</p>
+<p>Payara is a compatible implementation of the specification. You write the
+agent, Payara runs the workflow. It also implements the
+<code>LargeLanguageModel</code> facade and plugs in a provider-specific backend
+behind it (such as Ollama, Anthropic, or Vertex). There is really just one thing
+you configure: <strong>the LLM backend</strong>.</p>
 
 <h2>LLM backend with MicroProfile Config</h2>
 <p>Configuration is done through MicroProfile Config, so it can come from the
@@ -390,11 +432,13 @@ properties, or from environment variables. All keys have the
 </thead>
 <tbody><tr>
 <td><code>provider</code></td>
-<td><code>none</code> (default → no-op), <code>ollama</code>, <code>anthropic</code> (alias <code>claude</code>), <code>vertex</code></td>
+<td><code>none</code> (default → no-op), <code>ollama</code>,
+  <code>anthropic</code> (alias <code>claude</code>), <code>vertex</code></td>
 </tr>
 <tr>
 <td><code>model</code></td>
-<td>Ollama default <code>gemma</code>; Anthropic/Vertex default <code>claude-sonnet-4-6</code></td>
+<td>Ollama default <code>gemma</code>; Anthropic/Vertex default
+  <code>claude-sonnet-4-6</code></td>
 </tr>
 <tr>
 <td><code>ollama.base-url</code></td>
@@ -414,7 +458,8 @@ properties, or from environment variables. All keys have the
 </tr>
 <tr>
 <td><code>vertex.region</code></td>
-<td>or the <code>CLOUD_ML_REGION</code> env var; default <code>global</code></td>
+<td>or the <code>CLOUD_ML_REGION</code> env var; default
+  <code>global</code></td>
 </tr>
 <tr>
 <td><code>max-tokens</code></td>
@@ -427,29 +472,34 @@ properties, or from environment variables. All keys have the
 </tbody></table>
 <p>Two behaviors worth knowing:</p>
 <ul>
-<li><strong>Unknown or absent provider → no-op</strong>, never a failed deployment. Injecting
-<code>LargeLanguageModel</code> always resolves, even with nothing configured.</li>
-<li><strong>Anthropic without an API key → <code>IllegalStateException</code></strong> at startup, with a
-message naming exactly which key/env var to set — fail fast with a diagnosis.</li>
+<li><strong>Unknown or absent provider → no-op</strong>, never a failed
+deployment. Injecting <code>LargeLanguageModel</code> always resolves, even with
+nothing configured.</li>
+<li><strong>Anthropic without an API key →
+<code>IllegalStateException</code></strong> at startup, with a message naming
+exactly which key/env var to set — fail fast with a diagnosis.</li>
 </ul>
 
 <h2>The backends</h2>
 <ul>
-<li><strong>Ollama</strong> — local models over HTTP; the <strong>no-API-key, zero-cost</strong> option for
-offline demos (the ask-agent example uses <code>gemma3:4b</code>). Set <code>provider=ollama</code> and, if
-needed, <code>ollama.base-url</code>.</li>
-<li><strong>Anthropic</strong> — Claude via the Messages API. Provide the API key via
-<code>anthropic.api-key</code> or the <code>ANTHROPIC_API_KEY</code> env var (export it in the same
-shell that starts the domain — the server inherits its environment). When a
-<code>system</code> prompt is configured, Payara sends it with prompt caching so the stable
-prefix is reused across the workflow's phases, cutting cost and latency; note that
-Claude only caches prefixes above a minimum size, so short system prompts simply
-do not cache (silently — it is not an error).</li>
-<li><strong>Vertex</strong> — Claude served by Google Vertex AI: same model family, GCP
-authentication and billing (<code>vertex.project-id</code> + <code>vertex.region</code> instead of an
-API key).</li>
-<li><strong>none</strong> (default) — an inert backend that returns a fixed response; it lets you
-deploy and exercise the workflow before wiring a real provider.</li>
+<li><strong>Ollama</strong> — local models over HTTP; the <strong>no-API-key,
+zero-cost</strong> option for offline demos (the ask-agent example uses
+<code>gemma3:4b</code>). Set <code>provider=ollama</code> and, if needed,
+<code>ollama.base-url</code>.</li>
+<li><strong>Anthropic</strong> — Claude via the Messages API. Provide the API
+key via <code>anthropic.api-key</code> or the <code>ANTHROPIC_API_KEY</code> env
+var (export it in the same shell that starts the domain — the server inherits
+its environment). When a <code>system</code> prompt is configured, Payara sends
+it with prompt caching so the stable prefix is reused across the workflow's
+phases, cutting cost and latency; note that Claude only caches prefixes above a
+minimum size, so short system prompts simply do not cache (silently — it is not
+an error).</li>
+<li><strong>Vertex</strong> — Claude served by Google Vertex AI: same model
+family, GCP authentication and billing (<code>vertex.project-id</code> +
+<code>vertex.region</code> instead of an API key).</li>
+<li><strong>none</strong> (default) — an inert backend that returns a fixed
+response; it lets you deploy and exercise the workflow before wiring a real
+provider.</li>
 </ul>
 <p>If you ever need something the Agentic AI facade does not expose,
 <code>llm.unwrap(...)</code> reaches the concrete backend.</p>
@@ -458,31 +508,35 @@ deploy and exercise the workflow before wiring a real provider.</li>
 
 <section class="chapter" id="ch-4" data-num="4">
 <h1>The Examples</h1>
-<p>Three examples, three levels: the <strong>ask agent</strong> teaches the programming
-model; the <strong>customer inquiry intake</strong> example runs a short
-multi-phase pipeline inside one agent — four actions and two decisions wired together by
-parameter type, with declarative validation on the trigger, typed LLM output and
-an <code>@OnException</code> fallback for an LLM outage; and the <strong>Lesson
-Builder</strong> raises the bar to <strong>two agents chained by a CDI event</strong>, with
-the human editing and approving in between.</p>
+<p>Three examples, three levels: the <strong>ask agent</strong> teaches the
+programming model; the <strong>customer inquiry intake</strong> example runs a
+short multi-phase pipeline inside one agent — four actions and two decisions
+wired together by parameter type, with declarative validation on the trigger,
+typed LLM output and an <code>@OnException</code> fallback for an LLM outage;
+and the <strong>Lesson Builder</strong> raises the bar to <strong>two agents
+chained by a CDI event</strong>, with the human editing and approving in
+between.</p>
 
 <p>All three live in the <a
-href="https://github.com/jakartaee/agentic-ai/tree/main/examples" target="_blank"
-rel="noopener"><code>examples/</code></a> directory of the Jakarta Agentic AI repository —
-the single place where all examples are maintained. This chapter explains what each one teaches and the
-design ideas behind it; for the full source, configuration and run instructions, follow
-the <strong>Source</strong> link on each example.</p>
+href="https://github.com/jakartaee/agentic-ai/tree/main/examples"
+target="_blank" rel="noopener"><code>examples/</code></a> directory of the
+Jakarta Agentic AI repository — the single place where all examples are
+maintained. This chapter explains what each one teaches and the design ideas
+behind it; for the full source, configuration and run instructions, follow the
+<strong>Source</strong> link on each example.</p>
 
 <blockquote>
-<p>These three are not the whole set — they deliberately build on each other, so they
-are worth reading in order here. Others in the repository stand on their own, such as <a
+<p>These three are not the whole set — they deliberately build on each other, so
+they are worth reading in order here. Others in the repository stand on their
+own, such as <a
 href="https://github.com/jakartaee/agentic-ai/tree/main/examples/fraud-detection"
-target="_blank" rel="noopener"><code>fraud-detection</code></a>, which flags suspicious bank
-transactions, and <a href="https://github.com/jakartaee/agentic-ai/tree/main/examples/docs-agent"
-target="_blank" rel="noopener"><code>docs-agent</code></a>, which watches pull requests and
-drafts documentation updates. The <a
-href="https://github.com/jakartaee/agentic-ai/blob/main/examples/README.md" target="_blank"
-rel="noopener">examples README</a> describes them all.</p>
+target="_blank" rel="noopener"><code>fraud-detection</code></a>, which flags
+suspicious bank transactions, and <a
+href="https://github.com/jakartaee/agentic-ai/tree/main/examples/docs-agent"
+target="_blank" rel="noopener"><code>docs-agent</code></a>, which watches pull
+requests and drafts documentation updates. The <a
+href="https://github.com/jakartaee/agentic-ai/blob/main/examples/README.md"
+target="_blank" rel="noopener">examples README</a> describes them all.</p>
 </blockquote>
 
 <hr>
@@ -490,10 +544,10 @@ rel="noopener">examples README</a> describes them all.</p>
 <p>📦 Source: <a
 href="https://github.com/jakartaee/agentic-ai/tree/main/examples/ask-agent"
 target="_blank" rel="noopener">examples/ask-agent</a></p>
-<p><strong>A compact agent that exercises all four phases.</strong> A REST POST fires a CDI
-event and the agent answers the question with the configured LLM, unless it has answered
-that question before. It fits in one class, shown here in full apart from the
-logging:</p>
+<p><strong>A compact agent that exercises all four phases.</strong> A REST POST
+fires a CDI event and the agent answers the question with the configured LLM,
+unless it has answered that question before. It fits in one class, shown here in
+full apart from the logging:</p>
 <pre><code class="language-java">@Agent(
         name = &quot;QuestionAgent&quot;,
         description = &quot;Answers a question using the configured LLM backend.&quot;)
@@ -525,52 +579,60 @@ public class QuestionAgent {
     }
 }
 </code></pre>
-<p>Choosing the LLM backend is configuration, not code — this example runs fully local on
-Ollama at zero cost:</p>
+<p>Choosing the LLM backend is configuration, not code — this example runs fully
+local on Ollama at zero cost:</p>
 <pre><code class="language-properties">payara.agentic.llm.provider=ollama
 payara.agentic.llm.model=gemma3:4b
 payara.agentic.llm.ollama.base-url=http://localhost:11434
 </code></pre>
 <h3>What it teaches</h3>
 <ul>
-<li><strong>No scope annotation</strong> → the runtime applies <code>@WorkflowScoped</code>, the
-specification's default.</li>
-<li><strong>An agent is an ordinary CDI bean</strong>, so injection works as it does anywhere:
-the platform's <code>LargeLanguageModel</code> and the application's own <code>AnswerStore</code>
-arrive through the same <code>@Inject</code>.</li>
-<li><strong>The event type stays plain.</strong> <code>Question</code> is a record carrying one Bean
-Validation constraint and nothing else — no interface, no base class, nothing from
-<code>jakarta.ai.agent</code> — and <code>@Observes</code> on the trigger parameter is optional,
-so the form here and the explicit <code>@Observes Question question</code> form shown in
-chapter 2 are equivalent.</li>
-<li><strong><code>@Valid</code> on the trigger parameter</strong> — the phase model honors Jakarta
-Validation, and a violation is raised before the body runs. Here it is the
-<code>@NotBlank</code> on <code>Question</code>, so an agent never starts on an empty question —
-the declarative version of the manual null/blank check sketched in the earlier chapters.</li>
-<li><strong>Nothing is passed between phases by hand</strong> — the runtime invokes each phase and
-fills its parameters by type. <code>Question</code> matches the triggering event; <code>Answer</code>
-matches what <code>@Action</code> returned, which is how <code>@Outcome</code> receives it.</li>
-<li><strong>A <code>@Decision</code> says whether the workflow continues</strong>, and has three ways to
-say it: a <code>boolean</code>, a <code>Result(success, details)</code>, or a domain object where
-<code>null</code> means stop. This one returns <code>false</code> for a question already in the store, so
-a repeat never reaches the model.</li>
-<li><strong>Prompts are parameterized, not concatenated</strong> — the <code>{}</code> is filled from the
-argument that follows the prompt, positionally.</li>
+<li><strong>No scope annotation</strong> → the runtime applies
+<code>@WorkflowScoped</code>, the specification's default.</li>
+<li><strong>An agent is an ordinary CDI bean</strong>, so injection works as it
+does anywhere: the platform's <code>LargeLanguageModel</code> and the
+application's own <code>AnswerStore</code> arrive through the same
+<code>@Inject</code>.</li>
+<li><strong>The event type stays plain.</strong> <code>Question</code> is a
+record carrying one Bean Validation constraint and nothing else — no interface,
+no base class, nothing from <code>jakarta.ai.agent</code> — and
+<code>@Observes</code> on the trigger parameter is optional, so the form here
+and the explicit <code>@Observes Question question</code> form shown in chapter
+2 are equivalent.</li>
+<li><strong><code>@Valid</code> on the trigger parameter</strong> — the phase
+model honors Jakarta Validation, and a violation is raised before the body runs.
+Here it is the <code>@NotBlank</code> on <code>Question</code>, so an agent
+never starts on an empty question — the declarative version of the manual
+null/blank check sketched in the earlier chapters.</li>
+<li><strong>Nothing is passed between phases by hand</strong> — the runtime
+invokes each phase and fills its parameters by type. <code>Question</code>
+matches the triggering event; <code>Answer</code> matches what
+<code>@Action</code> returned, which is how <code>@Outcome</code> receives
+it.</li>
+<li><strong>A <code>@Decision</code> says whether the workflow
+continues</strong>, and has three ways to say it: a <code>boolean</code>, a
+<code>Result(success, details)</code>, or a domain object where
+<code>null</code> means stop. This one returns <code>false</code> for a question
+already in the store, so a repeat never reaches the model.</li>
+<li><strong>Prompts are parameterized, not concatenated</strong> — the
+<code>{}</code> is filled from the argument that follows the prompt,
+positionally.</li>
 </ul>
 <hr>
 <h2>Example 2 — Customer Inquiry Intake</h2>
 <p>📦 Source: <a
 href="https://github.com/jakartaee/agentic-ai/tree/main/examples/customer-inquiry-intake"
 target="_blank" rel="noopener">examples/customer-inquiry-intake</a></p>
-<p><strong>A realistic multi-phase pipeline behind a customer contact form.</strong> The customer types what
-they have — even just the message — and clicks <strong>Prepare inquiry</strong>; the agent
-runs a short pipeline end-to-end (pulling the sender's name and email out of the message
-when they aren't already filled in, inferring the sender's company from the business-email
-domain, picking a routing category, drafting a subject line, and rewriting the message in
-a tone that matches that category) and the customer reviews the prepared record before
-confirming.</p>
-<p>The whole agent fits in one class — four actions, two decisions; the runtime chains
-the phases by matching each method's parameters by type:</p>
+<p><strong>A realistic multi-phase pipeline behind a customer contact
+form.</strong> The customer types what they have — even just the message — and
+clicks <strong>Prepare inquiry</strong>; the agent runs a short pipeline
+end-to-end (pulling the sender's name and email out of the message when they
+aren't already filled in, inferring the sender's company from the business-email
+domain, picking a routing category, drafting a subject line, and rewriting the
+message in a tone that matches that category) and the customer reviews the
+prepared record before confirming.</p>
+<p>The whole agent fits in one class — four actions, two decisions; the runtime
+chains the phases by matching each method's parameters by type:</p>
 <pre><code class="language-java">@Agent
 public class IntakeAgent {
 
@@ -602,10 +664,11 @@ public class IntakeAgent {
     @OnException void onLlmFailure(LLMException e, IntakeRequest r) { /* ... */ }
 }
 </code></pre>
-<p>Both examples call the same <code>LargeLanguageModel.query(...)</code> facade, but
-where Example 1 took the plain <code>String</code> overload, <code>enrichIdentity</code>
-passes <code>Identity.class</code> as a target type so the model's JSON reply is bound
-straight to the <code>Identity</code> record via JSON Binding:</p>
+<p>Both examples call the same <code>LargeLanguageModel.query(...)</code>
+facade, but where Example 1 took the plain <code>String</code> overload,
+<code>enrichIdentity</code> passes <code>Identity.class</code> as a target type
+so the model's JSON reply is bound straight to the <code>Identity</code> record
+via JSON Binding:</p>
 <pre><code class="language-java">@Action
 Identity enrichIdentity(IntakeRequest r) {
     return model.query(
@@ -617,47 +680,50 @@ Identity enrichIdentity(IntakeRequest r) {
 </code></pre>
 <h3>What it teaches</h3>
 <ul>
-<li><strong>Real workflows are multi-stage pipelines composed from typed data.</strong>
-Each <code>@Action</code> produces a typed record (<code>Identity</code>,
-<code>Classification</code>, <code>Title</code>, <code>PolishedMessage</code>). Later
-phases declare the records they need and the runtime threads them through by type.
-The <code>@Outcome</code> depends on all four and packs them into the final
-<code>IntakeRecord</code>.</li>
+<li><strong>Real workflows are multi-stage pipelines composed from typed
+data.</strong> Each <code>@Action</code> produces a typed record
+(<code>Identity</code>, <code>Classification</code>, <code>Title</code>,
+<code>PolishedMessage</code>). Later phases declare the records they need and
+the runtime threads them through by type. The <code>@Outcome</code> depends on
+all four and packs them into the final <code>IntakeRecord</code>.</li>
 <li><strong>The LLM facade returns typed records, not just strings.</strong>
-<code>enrichIdentity</code> calls <code>model.query(prompt, Identity.class, …)</code> and
-the model's JSON reply is bound to an <code>Identity</code> record via JSON Binding — no
-manual parsing. Prompts also take multiple <code>{}</code> arguments of mixed types
-(strings, enums, a <code>List</code>).</li>
-<li><strong>Validation and <code>@Decision</code> form two independent layers of defense
-on input.</strong> Bean Validation on <code>IntakeRequest</code> (<code>@NotBlank</code>,
-<code>@Size</code>, <code>@Email</code>) rejects malformed submissions automatically,
-before the agent even starts. <code>looksLikeRealInquiry</code> catches obvious
-placeholder submissions that annotations can't easily express. Together they stop junk
-from ever reaching the LLM.</li>
+<code>enrichIdentity</code> calls <code>model.query(prompt, Identity.class,
+…)</code> and the model's JSON reply is bound to an <code>Identity</code> record
+via JSON Binding — no manual parsing. Prompts also take multiple <code>{}</code>
+arguments of mixed types (strings, enums, a <code>List</code>).</li>
+<li><strong>Validation and <code>@Decision</code> form two independent layers of
+defense on input.</strong> Bean Validation on <code>IntakeRequest</code>
+(<code>@NotBlank</code>, <code>@Size</code>, <code>@Email</code>) rejects
+malformed submissions automatically, before the agent even starts.
+<code>looksLikeRealInquiry</code> catches obvious placeholder submissions that
+annotations can't easily express. Together they stop junk from ever reaching the
+LLM.</li>
 <li><strong>Decisions aren't limited to the top of the workflow.</strong>
 <code>looksLikeRealInquiry</code> sits before any LLM call, saving work.
-<code>hasEnoughContent</code> sits mid-pipeline, so it can look at both the raw request
-and what <code>enrichIdentity</code> pulled out before deciding whether to continue.</li>
-<li><strong><code>@OnException</code> gives the whole agent declarative recovery.</strong>
-A single method, matched by exception type, catches <code>LLMException</code> from any
-phase.</li>
+<code>hasEnoughContent</code> sits mid-pipeline, so it can look at both the raw
+request and what <code>enrichIdentity</code> pulled out before deciding whether
+to continue.</li>
+<li><strong><code>@OnException</code> gives the whole agent declarative
+recovery.</strong> A single method, matched by exception type, catches
+<code>LLMException</code> from any phase.</li>
 </ul>
 <hr>
 <h2>Example 3 — Lesson Builder</h2>
 <p>📦 Source: <a
 href="https://github.com/jakartaee/agentic-ai/tree/main/examples/lesson-builder"
 target="_blank" rel="noopener">examples/lesson-builder</a></p>
-<p><strong>Two agents with two different jobs, chained by a CDI event, with the teacher
-editing and publishing in between.</strong> The teacher names a topic, pastes the material and picks a
-subject. <code>LessonAgent</code> in turn drafts an introduction, a quiz and a conclusion.
-The teacher then edits anything and finally publishes. The REST layer stores the lesson and fires
-<code>LessonPublished</code>, which triggers <code>CatalogAgent</code> — a cataloging job the
-author would never do by hand. It works out what the lesson teaches, checks that the
-content matches the subject and title, checks that the catalog does not already carry
-it, tags the lesson against the curriculum standards it meets, estimates its class
-time, and writes a short abstract. It then files the lesson in the catalog under those
-tags. If a check fails, it sends the teacher back to fix a mismatch or merge a
-duplicate.</p>
+<p><strong>Two agents with two different jobs, chained by a CDI event, with the
+teacher editing and publishing in between.</strong> The teacher names a topic,
+pastes the material and picks a subject. <code>LessonAgent</code> in turn drafts
+an introduction, a quiz and a conclusion. The teacher then edits anything and
+finally publishes. The REST layer stores the lesson and fires
+<code>LessonPublished</code>, which triggers <code>CatalogAgent</code> — a
+cataloging job the author would never do by hand. It works out what the lesson
+teaches, checks that the content matches the subject and title, checks that the
+catalog does not already carry it, tags the lesson against the curriculum
+standards it meets, estimates its class time, and writes a short abstract. It
+then files the lesson in the catalog under those tags. If a check fails, it
+sends the teacher back to fix a mismatch or merge a duplicate.</p>
 <p>The authoring agent:</p>
 <pre><code class="language-java">@Agent
 public class LessonAgent {
@@ -719,19 +785,21 @@ public class CatalogAgent {
 </code></pre>
 <h3>What it teaches</h3>
 <ul>
-<li><strong>A back-end task triggered by an event.</strong> <code>CatalogAgent</code> runs
-because a lesson was published — it observes <code>LessonPublished</code> as its
-<code>@Trigger</code>. Nothing orchestrates the two agents; the teacher's edit-and-publish
-is the step between their workflows, and each has its own LLM conversation.</li>
+<li><strong>A back-end task triggered by an event.</strong>
+<code>CatalogAgent</code> runs because a lesson was published — it observes
+<code>LessonPublished</code> as its <code>@Trigger</code>. Nothing orchestrates
+the two agents; the teacher's edit-and-publish is the step between their
+workflows, and each has its own LLM conversation.</li>
 <li><strong>Explicit order.</strong> Both agents number their phases with
 <code>order = N</code>, and once one phase declares an order, all must.
 <code>LessonAgent</code> runs intro → quiz → conclusion.
-<code>CatalogAgent</code> extends the pattern to its decisions, so the two checks
-sit at 2 and 3 between the actions.</li>
-<li><strong>Conversational memory.</strong> <code>writeConclusion</code> sends no material and
-has no <code>{}</code>; its prompt refers to "the intro and quiz you just produced",
-which the per-workflow conversation still holds. <code>describe</code> uses the same
-trick to write its abstract from the earlier phases' context.</li>
+<code>CatalogAgent</code> extends the pattern to its decisions, so the two
+checks sit at 2 and 3 between the actions.</li>
+<li><strong>Conversational memory.</strong> <code>writeConclusion</code> sends
+no material and has no <code>{}</code>; its prompt refers to "the intro and quiz
+you just produced", which the per-workflow conversation still holds.
+<code>describe</code> uses the same trick to write its abstract from the earlier
+phases' context.</li>
 </ul>
 <p>Finally, let's wrap up.</p>
 </section>
@@ -741,40 +809,41 @@ trick to write its abstract from the earlier phases' context.</li>
 <p>The pieces you have seen fit together like this:</p>
 <ol>
 <li><strong>The problem.</strong> Every Java agent framework defines its own
-proprietary model. Jakarta Agentic AI is the first attempt at a specification — a
-<em>Jakarta Persistence for agents</em>.</li>
-<li><strong>The specification.</strong> A complete agent fits in one class. Methods
-are annotated as phases — <code>@Trigger</code>, <code>@Decision</code>,
+proprietary model. Jakarta Agentic AI is the first attempt at a specification —
+a <em>Jakarta Persistence for agents</em>.</li>
+<li><strong>The specification.</strong> A complete agent fits in one class.
+Methods are annotated as phases — <code>@Trigger</code>, <code>@Decision</code>,
 <code>@Action</code>, <code>@Outcome</code>, <code>@OnException</code> — and the
 runtime chains them by matching each method's parameters by type.
-<code>LargeLanguageModel</code> is a thin facade with <code>{}</code> placeholders.
-Typed replies bind through JSON Binding. <code>@WorkflowScoped</code> is the default
-agent scope.</li>
-<li><strong>The runtime.</strong> Payara is the implementation used throughout this
-tutorial. Deploying a WAR starts the workflow. Which LLM backend serves it — local
-or hosted — is a configuration choice.</li>
-<li><strong>Three examples at increasing scale.</strong> The <strong>ask agent</strong>
-fits in one class and shows all four phases plus a decision that stops the workflow
-on a repeat question. The <strong>customer inquiry intake</strong> runs a six-phase
-pipeline inside one agent with declarative validation and typed records flowing
-between phases. The <strong>lesson builder</strong> chains two agents with a CDI
-event, with the teacher editing and publishing in between.</li>
+<code>LargeLanguageModel</code> is a thin facade with <code>{}</code>
+placeholders. Typed replies bind through JSON Binding.
+<code>@WorkflowScoped</code> is the default agent scope.</li>
+<li><strong>The runtime.</strong> Payara is the implementation used throughout
+this tutorial. Deploying a WAR starts the workflow. Which LLM backend serves it
+— local or hosted — is a configuration choice.</li>
+<li><strong>Three examples at increasing scale.</strong> The <strong>ask
+agent</strong> fits in one class and shows all four phases plus a decision that
+stops the workflow on a repeat question. The <strong>customer inquiry
+intake</strong> runs a six-phase pipeline inside one agent with declarative
+validation and typed records flowing between phases. The <strong>lesson
+builder</strong> chains two agents with a CDI event, with the teacher editing
+and publishing in between.</li>
 </ol>
 <h2>Key takeaways</h2>
 <ol>
-<li><strong>Agents are container-managed workflows.</strong> The phase model turns
-&quot;calling an LLM&quot; into a sequence of ordinary CDI methods, and the usual
-Jakarta EE pieces — Validation, REST, JSON Binding, Transactions, Persistence,
-Security — all apply to them without special wiring.</li>
-<li><strong>Not an LLM API.</strong> Jakarta Agentic AI is an agent specification
-with a thin LLM facade. Implementations plug in existing APIs like LangChain4j or
-Spring AI behind it.</li>
+<li><strong>Agents are container-managed workflows.</strong> The phase model
+turns &quot;calling an LLM&quot; into a sequence of ordinary CDI methods, and
+the usual Jakarta EE pieces — Validation, REST, JSON Binding, Transactions,
+Persistence, Security — all apply to them without special wiring.</li>
+<li><strong>Not an LLM API.</strong> Jakarta Agentic AI is an agent
+specification with a thin LLM facade. Implementations plug in existing APIs like
+LangChain4j or Spring AI behind it.</li>
 <li><strong>Vendor neutrality.</strong> Agent code programs against the standard
 API, so it runs on any compatible implementation and talks to any
 configured LLM backend without change.</li>
-<li><strong>A real specification with a working implementation.</strong> Read the
-specification for the normative rules. Each example's README has its exact commands
-and URLs so you can run it against Payara.</li>
+<li><strong>A real specification with a working implementation.</strong> Read
+the specification for the normative rules. Each example's README has its exact
+commands and URLs so you can run it against Payara.</li>
 </ol>
 <p>Jakarta Agentic AI 1.0 is deliberately minimal. The 1.1 roadmap adds a
 programmatic workflow API, async CDI event support, standardized LLM
@@ -789,7 +858,13 @@ rel="noopener">project on GitHub</a>.</p>
 </div></div>
 
 <script>
-const CHAPTERS = [{"n":1,"t":"Overview and Motivation"},{"n":2,"t":"The Specification in Brief"},{"n":3,"t":"Running on Payara"},{"n":4,"t":"The Examples"},{"n":5,"t":"Wrap-up"}];
+const CHAPTERS = [
+  {"n":1,"t":"Overview and Motivation"},
+  {"n":2,"t":"The Specification in Brief"},
+  {"n":3,"t":"Running on Payara"},
+  {"n":4,"t":"The Examples"},
+  {"n":5,"t":"Wrap-up"}
+];
 const store = {
   get(k, d){ try { return JSON.parse(localStorage.getItem('jaai.'+k)) ?? d; } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('jaai.'+k, JSON.stringify(v)); } catch(e){} }
@@ -813,7 +888,8 @@ function hlProps(src){
     if(/^\s*#/.test(line)) return '<span class="tok-cmt">'+esc(line)+'</span>';
     const i = line.indexOf('=');
     if(i < 0) return esc(line);
-    return '<span class="tok-key">'+esc(line.slice(0,i))+'</span>=<span class="tok-val">'+esc(line.slice(i+1))+'</span>';
+    return '<span class="tok-key">'+esc(line.slice(0,i))+'</span>=<span class="tok-val">'+
+      esc(line.slice(i+1))+'</span>';
   }).join('\n');
 }
 document.querySelectorAll('pre code').forEach(code => {
@@ -821,7 +897,8 @@ document.querySelectorAll('pre code').forEach(code => {
   const raw = code.textContent;
   if(lang === 'java') code.innerHTML = hlJava(raw);
   else if(lang === 'properties') code.innerHTML = hlProps(raw);
-  else if(lang === 'bash') code.innerHTML = raw.split('\n').map(l => /^\s*#/.test(l) ? '<span class="tok-cmt">'+esc(l)+'</span>' : esc(l)).join('\n');
+  else if(lang === 'bash') code.innerHTML = raw.split('\n')
+    .map(l => /^\s*#/.test(l) ? '<span class="tok-cmt">'+esc(l)+'</span>' : esc(l)).join('\n');
 });
 
 /* ── sidebar + routing ── */
@@ -849,8 +926,12 @@ document.querySelectorAll('.chapter').forEach(section => {
   const n = parseInt(section.dataset.num);
   const nav = document.createElement('div');
   nav.className = 'chnav';
-  const prev = n > 1 ? '<a href="#'+(n-1)+'"><span class="dir">← Previous</span><span class="ttl">'+CHAPTERS[n-2].t+'</span></a>' : '<a class="hidden"></a>';
-  const next = n < CHAPTERS.length ? '<a class="next" href="#'+(n+1)+'"><span class="dir">Next →</span><span class="ttl">'+CHAPTERS[n].t+'</span></a>' : '<a class="hidden"></a>';
+  const prev = n > 1
+    ? '<a href="#'+(n-1)+'"><span class="dir">← Previous</span><span class="ttl">'+CHAPTERS[n-2].t+'</span></a>'
+    : '<a class="hidden"></a>';
+  const next = n < CHAPTERS.length
+    ? '<a class="next" href="#'+(n+1)+'"><span class="dir">Next →</span><span class="ttl">'+CHAPTERS[n].t+'</span></a>'
+    : '<a class="hidden"></a>';
   nav.innerHTML = prev + next;
   section.appendChild(nav);
 });

@@ -1,10 +1,10 @@
 name: Deploy site
 
-# index.html is assembled at deploy time by build-site.py, which wraps content.html
-# in the jakarta.ee chrome. Building here rather than by hand means an edit to
-# content.html always reaches the published homepage; when the file was generated
-# locally and committed, an edit that skipped the regeneration step silently never
-# shipped.
+# index.html is assembled at deploy time by build-site.py, which wraps
+# content.html in the jakarta.ee chrome. Building here rather than by hand means
+# an edit to content.html always reaches the published homepage; when the file
+# was generated locally and committed, an edit that skipped the regeneration
+# step silently never shipped.
 on:
   push:
     branches: [gh-pages]
@@ -31,11 +31,11 @@ jobs:
       # download is never itself published.
       #
       # Fail rather than falling back to a stale copy. A failed deploy is not an
-      # outage -- deploy-pages only replaces the live site on success, so the last
-      # good deployment keeps serving and this costs a re-run. Falling back would
-      # instead publish silently stale chrome behind a green tick, and would hide
-      # the one event worth acting on: a slice failure means jakarta.ee restructured
-      # and the patterns below no longer match.
+      # outage -- deploy-pages only replaces the live site on success, so the
+      # last good deployment keeps serving and this costs a re-run. Falling back
+      # would instead publish silently stale chrome behind a green tick, and
+      # would hide the one event worth acting on: a slice failure means
+      # jakarta.ee restructured and the patterns below no longer match.
       - name: Assemble index.html from the jakarta.ee shell
         run: |
           set -euo pipefail
@@ -43,12 +43,17 @@ jobs:
 
           if ! curl -fsSL --max-time 30 --retry 3 --retry-delay 5 \
                  https://jakarta.ee/specifications/agentic-ai/1.0/ -o "$shell"; then
-            echo "::error title=Could not fetch the jakarta.ee shell::jakarta.ee did not respond after 3 attempts. The published site is unchanged; re-run this workflow once jakarta.ee is reachable."
+            message="jakarta.ee did not respond after 3 attempts."
+            message+=" The published site is unchanged; re-run this workflow once jakarta.ee is reachable."
+            echo "::error title=Could not fetch the jakarta.ee shell::${message}"
             exit 1
           fi
 
           if ! python3 build-site.py "$shell" index.html content.html; then
-            echo "::error title=Could not slice the jakarta.ee shell::build-site.py could not locate the header or footer in the fetched page, so jakarta.ee has restructured its markup. The published site is unchanged. Update the slice patterns in build-site.py."
+            message="build-site.py could not locate the header or footer in the fetched page,"
+            message+=" so jakarta.ee has restructured its markup. The published site is unchanged."
+            message+=" Update the slice patterns in build-site.py."
+            echo "::error title=Could not slice the jakarta.ee shell::${message}"
             exit 1
           fi
 

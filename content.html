@@ -1,41 +1,45 @@
 <div class="milestone-banner">
-  <span class="label label-primary">1.0.0-M1</span>
-  Milestone 1 is available on Maven Central. It is a non-final, draft-status release published for
-  early community feedback, and has not undergone the release review required to ratify a final
-  specification.
+  <span class="label label-primary">1.0.0-M1</span> Milestone 1 is available on
+  Maven Central. It is a non-final, draft-status release published for early
+  community feedback, and has not undergone the release review required to
+  ratify a final specification.
 </div>
 
 <div class="grid xs:grid-cols-2 gap-2 text-primary margin-top-30">
   <div class="card featured glow">
-    <div class="icon text-secondary"><i class="fa fa-sitemap fa-2x" aria-hidden="true"></i></div>
+    <div class="icon text-secondary"><i class="fa fa-sitemap fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Structure instead of spaghetti</h3>
-      <p>A predictable shape for agent code &mdash; trigger, decision, action, outcome &mdash; that
-         still makes sense to whoever reads it next.</p>
+      <p>A predictable shape for agent code &mdash; trigger, decision, action,
+         outcome &mdash; that still makes sense to whoever reads it next.</p>
     </div>
   </div>
   <div class="card featured glow">
-    <div class="icon text-secondary"><i class="fa fa-random fa-2x" aria-hidden="true"></i></div>
+    <div class="icon text-secondary"><i class="fa fa-random fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Adapts at runtime</h3>
-      <p>Keep the building blocks of your domain logic simple and recompose them dynamically,
-         possibly in response to LLM interactions.</p>
+      <p>Keep the building blocks of your domain logic simple and recompose them
+         dynamically, possibly in response to LLM interactions.</p>
     </div>
   </div>
   <div class="card featured glow">
-    <div class="icon text-secondary"><i class="fa fa-plug fa-2x" aria-hidden="true"></i></div>
+    <div class="icon text-secondary"><i class="fa fa-plug fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Pluggable LLM access</h3>
-      <p>A minimal facade over the LLM libraries you already use, with automatic type conversion
-         and a way through to the underlying API.</p>
+      <p>A minimal facade over the LLM libraries you already use, with automatic
+         type conversion and a way through to the underlying API.</p>
     </div>
   </div>
   <div class="card featured glow">
-    <div class="icon text-secondary"><i class="fa fa-cubes fa-2x" aria-hidden="true"></i></div>
+    <div class="icon text-secondary"><i class="fa fa-cubes fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Familiar Jakarta EE</h3>
-      <p>An agent is a CDI bean. Injection, validation, persistence, and the rest of the platform
-         work exactly as you expect.</p>
+      <p>An agent is a CDI bean. Injection, validation, persistence, and the
+         rest of the platform work exactly as you expect.</p>
     </div>
   </div>
 </div>
@@ -43,45 +47,49 @@
 <h2 id="about">About</h2>
 
 <p>
-  Artificial Intelligence agents are one of the most prominent developments in enterprise and cloud
-  native computing in decades. They detect events, gather data, generate self-correcting plans,
-  execute actions, process results, and evolve subsequent decisions.
+  Artificial Intelligence agents are one of the most prominent developments in
+  enterprise and cloud native computing in decades. They detect events, gather
+  data, generate self-correcting plans, execute actions, process results, and
+  evolve subsequent decisions.
 </p>
 
 <p>
-  Jakarta Agentic AI aims to do for developing AI agents what Jakarta Servlet did for HTTP
-  processing, Jakarta REST did for RESTful web services, or perhaps most appropriately, Jakarta
-  Batch did for batch processing.
+  Jakarta Agentic AI aims to do for developing AI agents what Jakarta Servlet
+  did for HTTP processing, Jakarta REST did for RESTful web services, or perhaps
+  most appropriately, Jakarta Batch did for batch processing.
 </p>
 
 <h3>Why would I want this?</h3>
 
 <p>
-  It is certainly possible to write script-like agent code that invokes LLMs directly. The problem is
-  that for any reasonably complex agent, you will probably end up with code that is hard to maintain,
-  especially for someone who did not write it. This API gives your agents a long-term, predictable
+  It is certainly possible to write script-like agent code that invokes LLMs
+  directly. The problem is that for any reasonably complex agent, you will
+  probably end up with code that is hard to maintain, especially for someone who
+  did not write it. This API gives your agents a long-term, predictable
   structure that fits the general patterns of agentic systems.
 </p>
 
 <p>
-  The API shines when agents must adapt their behavior at runtime. Keep the building blocks of your
-  domain logic simple, and change how they are composed dynamically, possibly in response to LLM
-  interactions. Think of those blocks as the elements of a flow chart that can update itself.
+  The API shines when agents must adapt their behavior at runtime. Keep the
+  building blocks of your domain logic simple, and change how they are composed
+  dynamically, possibly in response to LLM interactions. Think of those blocks
+  as the elements of a flow chart that can update itself.
 </p>
 
 <h3>Is this an LLM API like Spring AI or LangChain4j?</h3>
 
 <p>
-  No. It is an API that helps you write better AI agents using Jakarta EE. In your agent code you very
-  likely will be using LLMs, so we provide a very simple facade. Implementations will likely use Spring
-  AI or LangChain4j under the hood, and the facade also lets you reach those directly when you need to.
+  No. It is an API that helps you write better AI agents using Jakarta EE. In
+  your agent code you very likely will be using LLMs, so we provide a very
+  simple facade. Implementations will likely use Spring AI or LangChain4j under
+  the hood, and the facade also lets you reach those directly when you need to.
 </p>
 
 <h2 id="workflow">The agent workflow</h2>
 
 <p>
-  An agent is a CDI bean. Its workflow is a sequence of annotated methods, and domain objects flow
-  between them through the workflow context.
+  An agent is a CDI bean. Its workflow is a sequence of annotated methods, and
+  domain objects flow between them through the workflow context.
 </p>
 
 <ol class="agent-flow">
@@ -91,35 +99,44 @@
   <li><code>@Outcome</code><span>Mark the end of the workflow</span></li>
 </ol>
 
-<p class="text-muted"><code>@OnException</code> handles failures arising in any phase.</p>
+<p class="text-muted"><code>@OnException</code> handles failures arising in any
+  phase.</p>
 
 <table class="table table-striped api-table">
   <thead>
     <tr><th>Type</th><th>Purpose</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>@Agent</code></td><td>Declares an agent class. Scope defaults to the workflow.</td></tr>
-    <tr><td><code>@Trigger</code></td><td>Workflow entry point, invoked by CDI events.</td></tr>
-    <tr><td><code>@Decision</code></td><td>Decides whether and how the workflow proceeds.</td></tr>
+    <tr><td><code>@Agent</code></td><td>Declares an agent class. Scope defaults
+      to the workflow.</td></tr>
+    <tr><td><code>@Trigger</code></td><td>Workflow entry point, invoked by CDI
+      events.</td></tr>
+    <tr><td><code>@Decision</code></td><td>Decides whether and how the workflow
+      proceeds.</td></tr>
     <tr><td><code>@Action</code></td><td>A step within the workflow.</td></tr>
-    <tr><td><code>@Outcome</code></td><td>Terminal step; marks the end of the workflow.</td></tr>
-    <tr><td><code>@OnException</code></td><td>Exception handler within the workflow.</td></tr>
-    <tr><td><code>@WorkflowScoped</code></td><td>CDI normal scope, one context per workflow execution.</td></tr>
-    <tr><td><code>LargeLanguageModel</code></td><td>Injectable LLM facade with automatic type conversion.</td></tr>
-    <tr><td><code>Result</code></td><td>Built-in record returning a boolean plus detail from a decision.</td></tr>
+    <tr><td><code>@Outcome</code></td><td>Terminal step; marks the end of the
+      workflow.</td></tr>
+    <tr><td><code>@OnException</code></td><td>Exception handler within the
+      workflow.</td></tr>
+    <tr><td><code>@WorkflowScoped</code></td><td>CDI normal scope, one context
+      per workflow execution.</td></tr>
+    <tr><td><code>LargeLanguageModel</code></td><td>Injectable LLM facade with
+      automatic type conversion.</td></tr>
+    <tr><td><code>Result</code></td><td>Built-in record returning a boolean plus
+      detail from a decision.</td></tr>
   </tbody>
 </table>
 
 <h2 id="example">An agent, annotated</h2>
 
 <p>
-  A fraud detection agent. It does not block a transaction &mdash; it marks it suspect and sends
-  notifications.
+  A fraud detection agent. It does not block a transaction &mdash; it marks it
+  suspect and sends notifications.
 </p>
 
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-java" data-lang="java">/*
- * Simple agent for bank fraud detection.
- * Doesn't actually block a transaction but marks it suspect and sends notifications.
+ * Simple agent for bank fraud detection. Doesn't actually block a transaction
+ * but marks it suspect and sends notifications.
  */
 // Infers agent type and name by default.
 // Default scope is agent workflow, but agents can have application scope.
@@ -127,7 +144,8 @@
 @Agent
 public class FraudDetectionAgent {
 
-    // Injects default LLM in the implementation, but can be configured to inject specific ones.
+    // Injects default LLM in the implementation, but can be configured to
+    // inject specific ones.
     @Inject
     private LargeLanguageModel model;
 
@@ -135,34 +153,37 @@ public class FraudDetectionAgent {
     @Inject
     private EntityManager entityManager;
 
-    // Initiates the agent workflow. For this initial release, the workflow can only be triggered by
-    // CDI events.
-    // In the future, there could be many other types of triggers such as Jakarta Messaging,
-    // REST POST, or direct invocation from a programmatic life cycle API.
+    // Initiates the agent workflow. For this initial release, the workflow can
+    // only be triggered by CDI events. In the future, there could be many other
+    // types of triggers such as Jakarta Messaging, REST POST, or direct
+    // invocation from a programmatic life cycle API.
     @Trigger
-    // Return type can be void or a domain object stored in the workflow and accessible in
-    // the context.
-    // Parameters are automatically added to the workflow context.
+    // Return type can be void or a domain object stored in the workflow and
+    // accessible in the context. Parameters are automatically added to the
+    // workflow context.
     private void handleTransaction(@Valid BankTransaction transaction) {
-        // Simple check to see if this is a type of transaction that makes sense to check for
-        // fraud detection.
-        // Could add a bit more data, likely looked up from a database, and return an enhanced
-        // version of the transaction or return another domain object entirely.
+        // Simple check to see if this is a type of transaction that makes sense
+        // to check for fraud detection. Could add a bit more data, likely
+        // looked up from a database, and return an enhanced version of the
+        // transaction or return another domain object entirely.
     }
 
     // Can return boolean, a built-in Result record type, or any domain object.
-    // In this initial release, workflows will automatically end with a negative result.
-    // In subsequent releases, more robust decision flows should be possible, either with
-    // annotations/EL and/or the programmatic workflow API.
+    // In this initial release, workflows will automatically end with a negative
+    // result. In subsequent releases, more robust decision flows should be
+    // possible, either with annotations/EL and/or the programmatic workflow
+    // API.
     @Decision
     private Result checkFraud(BankTransaction transaction) {
         /*
-         * One of the value propositions of the LLM facade is automatic type conversion in Java,
-         * both for parameters and return types.
+         * One of the value propositions of the LLM facade is automatic type
+         * conversion in Java, both for parameters and return types.
          *
-         * If nothing is specified, it's all strings.
-         * Probably only JSON and string are supported initially for conversion.
-         * Queries can be parameterized similar to Jakarta Persistence.
+         * Without a result type, the reply is a String. Parameters go through
+         * Jakarta JSON Binding. Simple values such as strings and numbers reach
+         * the model as plain text, and domain objects as JSON. Prompts take {}
+         * placeholders, similar to logging APIs, and a prompt without one, like
+         * this one, sends its parameter as structured context.
          */
         String output = model.query(
                 "Is this a fraudulent transaction? If so, how serious is it?", transaction);
@@ -171,30 +192,34 @@ public class FraudDetectionAgent {
         Fraud details = null;
 
         if (fraud) {
-            // Does some simple custom text parsing, possibly involving database queries.
+            // Does some simple custom text parsing, possibly involving database
+            // queries.
             details = getFraudDetails(output);
         }
 
         return new Result(fraud, details);
     }
 
-    // Only one action here, but there could be multiple actions and/or decisions in sequence.
-    // In the initial version, it's just one linear flow.
-    // In subsequent releases, the workflow API can define complex flows, including
-    // pre-conditions for actions defined via annotation/EL.
+    // Only one action here, but there could be multiple actions and/or
+    // decisions in sequence. In the initial version, it's just one linear flow.
+    // In subsequent releases, the workflow API can define complex flows,
+    // including pre-conditions for actions defined via annotation/EL.
     @Action
-    // Notice that we are automatically injecting domain objects from the workflow context.
+    // Notice that we are automatically injecting domain objects from the
+    // workflow context.
     private void handleFraud(Fraud fraud, BankTransaction transaction) {
         /*
-         * IMPORTANT FUNDAMENTAL CONCEPT:
-         * This is an example of hard-coded logic, which would still be possible if desired.
+         * IMPORTANT FUNDAMENTAL CONCEPT: This is an example of hard-coded
+         * logic, which would still be possible if desired.
          *
-         * The power of a programmatic/structured workflow, instead, is that this could change
-         * entirely at runtime, driven by further LLM queries.
-         * Even for simple, static workflows, the API helps developers think through how agents
-         * operate fundamentally - introducing a common vocabulary/patterns.
+         * The power of a programmatic/structured workflow, instead, is that
+         * this could change entirely at runtime, driven by further LLM queries.
+         * Even for simple, static workflows, the API helps developers think
+         * through how agents operate fundamentally - introducing a common
+         * vocabulary/patterns.
          *
-         * Dynamically altered workflows could possibly be serialized into persistent storage.
+         * Dynamically altered workflows could possibly be serialized into
+         * persistent storage.
          */
         if (fraud.isSerious()) {
             alertBankSecurity(fraud);
@@ -204,12 +229,11 @@ public class FraudDetectionAgent {
         alertCustomer(fraud, transaction, customer);
     }
 
-    // In this initial release, outcomes are essentially the same as actions, but specifically
-    // mark the end of the workflow.
-    // In subsequent releases, outcomes can do more powerful things such as pass a domain
-    // object to a subsequent workflow or agent.
-    // This is probably also where it best makes sense to dynamically alter a workflow using
-    // a programmatic API.
+    // In this initial release, outcomes are essentially the same as actions,
+    // but specifically mark the end of the workflow. In subsequent releases,
+    // outcomes can do more powerful things such as pass a domain object to a
+    // subsequent workflow or agent. This is probably also where it best makes
+    // sense to dynamically alter a workflow using a programmatic API.
     @Outcome
     private void markTransaction(BankTransaction transaction) {
         // Mark a transaction suspect, probably in the database.
@@ -227,43 +251,54 @@ public class FraudDetectionAgent {
 
 <div class="grid xs:grid-cols-2 gap-2 text-primary">
   <a class="card glow" href="tutorial/">
-    <div class="icon text-secondary"><i class="fa fa-graduation-cap fa-2x" aria-hidden="true"></i></div>
+    <div class="icon text-secondary"><i class="fa fa-graduation-cap fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Interactive tutorial</h3>
-      <p>A short hands-on walkthrough of the programming model, the LLM facade, and example
-         applications.</p>
+      <p>A short hands-on walkthrough of the programming model, the LLM facade,
+         and example applications.</p>
     </div>
   </a>
-  <a class="card glow" href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html">
-    <div class="icon text-secondary"><i class="fa fa-file-text-o fa-2x" aria-hidden="true"></i></div>
+  <a class="card glow"
+    href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html">
+    <div class="icon text-secondary"><i class="fa fa-file-text-o fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Specification document</h3>
       <p>The 1.0.0-M1 specification, rendered as HTML.</p>
     </div>
   </a>
-  <a class="card glow" href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.pdf">
-    <div class="icon text-secondary"><i class="fa fa-file-pdf-o fa-2x" aria-hidden="true"></i></div>
+  <a class="card glow"
+    href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.pdf">
+    <div class="icon text-secondary"><i class="fa fa-file-pdf-o fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Specification (PDF)</h3>
-      <p>The 1.0.0-M1 specification, typeset for printing and offline reading.</p>
+      <p>The 1.0.0-M1 specification, typeset for printing and offline
+        reading.</p>
     </div>
   </a>
-  <a class="card glow" href="https://jakarta.ee/specifications/agentic-ai/1.0/apidocs/">
-    <div class="icon text-secondary"><i class="fa fa-code fa-2x" aria-hidden="true"></i></div>
+  <a class="card glow"
+    href="https://jakarta.ee/specifications/agentic-ai/1.0/apidocs/">
+    <div class="icon text-secondary"><i class="fa fa-code fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Javadoc</h3>
       <p>API documentation for the <code>jakarta.ai.agent</code> package.</p>
     </div>
   </a>
-  <a class="card glow" href="https://central.sonatype.com/artifact/jakarta.agentic-ai/jakarta.agentic-ai-tck/1.0.0-M1/jar">
-    <div class="icon text-secondary"><i class="fa fa-check-square-o fa-2x" aria-hidden="true"></i></div>
+  <a class="card glow"
+    href="https://central.sonatype.com/artifact/jakarta.agentic-ai/jakarta.agentic-ai-tck/1.0.0-M1/jar">
+    <div class="icon text-secondary"><i class="fa fa-check-square-o fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Compatibility Kit</h3>
       <p>The TCK, for implementors verifying compatibility.</p>
     </div>
   </a>
   <a class="card glow" href="https://jakarta.ee/specifications/agentic-ai/1.0/">
-    <div class="icon text-secondary"><i class="fa fa-bookmark-o fa-2x" aria-hidden="true"></i></div>
+    <div class="icon text-secondary"><i class="fa fa-bookmark-o fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Specification page</h3>
       <p>The official Jakarta EE page, including ballot records.</p>
@@ -281,29 +316,36 @@ public class FraudDetectionAgent {
 <h2 id="community">Get involved</h2>
 
 <p>
-  The project aims for the broadest industry consensus possible, engaging subject matter experts and
-  API consumers from within the Java and Jakarta EE ecosystem as well as outside it. Version 1.0 is
-  intentionally minimal, and we aim to iterate quickly based on evolving industry knowledge and user
-  feedback.
+  The project aims for the broadest industry consensus possible, engaging
+  subject matter experts and API consumers from within the Java and Jakarta EE
+  ecosystem as well as outside it. Version 1.0 is intentionally minimal, and we
+  aim to iterate quickly based on evolving industry knowledge and user feedback.
 </p>
 
 <div class="grid xs:grid-cols-2 gap-2 text-primary">
-  <a class="card glow" href="https://accounts.eclipse.org/mailing-list/agentic-ai-dev">
-    <div class="icon text-secondary"><i class="fa fa-envelope-o fa-2x" aria-hidden="true"></i></div>
+  <a class="card glow"
+    href="https://accounts.eclipse.org/mailing-list/agentic-ai-dev">
+    <div class="icon text-secondary"><i class="fa fa-envelope-o fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Mailing list</h3>
-      <p><code>agentic-ai-dev@eclipse.org</code> is where the project's discussion happens.</p>
+      <p><code>agentic-ai-dev@eclipse.org</code> is where the project's
+        discussion happens.</p>
     </div>
   </a>
   <a class="card glow" href="https://github.com/jakartaee/agentic-ai">
-    <div class="icon text-secondary"><i class="fa fa-github fa-2x" aria-hidden="true"></i></div>
+    <div class="icon text-secondary"><i class="fa fa-github fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Source and issues</h3>
-      <p>The API, specification, TCK, and examples all live in one repository.</p>
+      <p>The API, specification, TCK, and examples all live in one
+        repository.</p>
     </div>
   </a>
-  <a class="card glow" href="https://projects.eclipse.org/projects/ee4j.agentic-ai">
-    <div class="icon text-secondary"><i class="fa fa-users fa-2x" aria-hidden="true"></i></div>
+  <a class="card glow"
+    href="https://projects.eclipse.org/projects/ee4j.agentic-ai">
+    <div class="icon text-secondary"><i class="fa fa-users fa-2x"
+      aria-hidden="true"></i></div>
     <div>
       <h3>Project page</h3>
       <p>Governance, committers, and Eclipse Foundation project metadata.</p>
@@ -314,8 +356,9 @@ public class FraudDetectionAgent {
 <h3>Standalone specification</h3>
 
 <p>
-  The project does not initially seek inclusion into the Jakarta EE Platform or any profile. Rather, it
-  provides a usable standalone API under the Jakarta EE umbrella that vendors may choose to adopt. In
-  the future it may make sense to define a Jakarta EE profile for AI in general, to which this project
-  could be added.
+  The project does not initially seek inclusion into the Jakarta EE Platform or
+  any profile. Rather, it provides a usable standalone API under the Jakarta EE
+  umbrella that vendors may choose to adopt. In the future it may make sense to
+  define a Jakarta EE profile for AI in general, to which this project could be
+  added.
 </p>

@@ -45,8 +45,8 @@ def find(pattern, after=0):
     return next(i for i, line in enumerate(lines) if i >= after and re.search(pattern, line))
 
 
-# Chrome header: the skip link through the end of the navigation, i.e. everything
-# before the page's own <header class="header-wrapper">.
+# Chrome header: the skip link through the end of the navigation, i.e.
+# everything before the page's own <header class="header-wrapper">.
 skip = find(r'class="sr-only" href="#content"')
 hdr = find(r'<header class="header-wrapper')
 chrome_header = "\n".join(lines[skip:hdr])
@@ -86,7 +86,8 @@ page = f"""<!DOCTYPE html>
 <link href="https://jakarta.ee/images/jakarta/favicon.ico" rel="icon" type="image/x-icon"/>
 <link rel="stylesheet" href="https://jakarta.ee/css/styles.v2.css">
 <link rel="stylesheet" href="assets/css/style.css">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" type="text/css"/>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet" type="text/css"/>
 <link href="https://fonts.googleapis.com/css2?family=Exo:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
