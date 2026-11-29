@@ -22,8 +22,9 @@ It adds to every test archive two CDI beans the tests inject, both in `ee.jakart
 `ExecutionTraceRecorder` records the order in which workflow phases run and the values they receive.
 `LifecycleRecorder` records which agent instances are constructed and destroyed.
 It also adds `Causes`, a helper the tests use to find an expected exception anywhere in a cause chain, since an implementation may wrap an agent's exception in its own.
-Finally, it adds the test class itself, because the agents and events a test deploys are classes nested in it and cannot be loaded without it.
-Arquillian already does this for most tests, but not for a deployment that is expected to fail.
+The agents and events a test deploys are classes nested in the test class, and they cannot be loaded without it.
+Arquillian adds the test class to every testable archive.
+A deployment that is expected to fail is not testable: Arquillian neither adds the test class to it nor runs the extension on it, so each `DeploymentError*Tests` deployment adds its own test class.
 
 The TCK deploys no `LargeLanguageModel`.
 The bean the tests receive is the implementation's own facade, and the TCK verifies it: placeholder substitution, JSON Binding conversion, exception mapping and conversational state are all asserted against the implementation.

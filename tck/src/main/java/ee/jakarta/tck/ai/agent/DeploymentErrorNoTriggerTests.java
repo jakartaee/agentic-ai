@@ -37,7 +37,7 @@ public class DeploymentErrorNoTriggerTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "deployerror-notrigger.war")
-                .addClasses(NoTriggerAgent.class)
+                .addClasses(DeploymentErrorNoTriggerTests.class, NoTriggerAgent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 

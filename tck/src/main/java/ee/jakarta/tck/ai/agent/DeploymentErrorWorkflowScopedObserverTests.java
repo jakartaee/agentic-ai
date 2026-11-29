@@ -39,6 +39,7 @@ public class DeploymentErrorWorkflowScopedObserverTests {
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "deployerror-workflowscopedobserver.war")
                 .addClasses(
+                        DeploymentErrorWorkflowScopedObserverTests.class,
                         WorkflowScopedGeneralObserverAgent.class,
                         DeploymentErrorEvent.class,
                         GeneralObserverEvent.class)

@@ -39,7 +39,8 @@ public class DeploymentErrorMixedOrderingTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "deployerror-mixedordering.war")
-                .addClasses(MixedOrderingAgent.class, DeploymentErrorEvent.class)
+                .addClasses(
+                        DeploymentErrorMixedOrderingTests.class, MixedOrderingAgent.class, DeploymentErrorEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 

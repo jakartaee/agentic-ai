@@ -39,7 +39,8 @@ public class DeploymentErrorAgentScopeTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "deployerror-agentscope.war")
-                .addClasses(DependentScopedAgent.class, DeploymentErrorEvent.class)
+                .addClasses(
+                        DeploymentErrorAgentScopeTests.class, DependentScopedAgent.class, DeploymentErrorEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 

@@ -38,7 +38,11 @@ public class DeploymentErrorTwoTriggerTests {
     @ShouldThrowException(DeploymentException.class)
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "deployerror-twotrigger.war")
-                .addClasses(TwoTriggerAgent.class, DeploymentErrorEvent.class, SecondTriggerEvent.class)
+                .addClasses(
+                        DeploymentErrorTwoTriggerTests.class,
+                        TwoTriggerAgent.class,
+                        DeploymentErrorEvent.class,
+                        SecondTriggerEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
