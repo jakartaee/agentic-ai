@@ -18,6 +18,7 @@ import ee.jakarta.tck.ai.agent.framework.LifecycleRecorder;
 import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
 import jakarta.ai.agent.Decision;
+import jakarta.ai.agent.OnException;
 import jakarta.ai.agent.Outcome;
 import jakarta.ai.agent.Trigger;
 import jakarta.ai.agent.WorkflowScoped;
@@ -41,7 +42,6 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
@@ -61,12 +61,12 @@ public class AgentScopesTests {
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "agentscopes.war")
                 .addClasses(
-                        LifecycleSpyAgent.class,
-                        LifecycleSpyEvent.class,
-                        DecisionStopSpyAgent.class,
-                        DecisionStopEvent.class,
-                        SingletonCdiAgent.class,
-                        SingletonCdiEvent.class)
+                        WorkflowScopedAgent.class,
+                        WorkflowScopedAgent.Ending.class,
+                        WorkflowScopedAgent.RecoverableFailure.class,
+                        WorkflowScopedEvent.class,
+                        ApplicationScopedAgent.class,
+                        ApplicationScopedEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
@@ -77,17 +77,39 @@ public class AgentScopesTests {
     LifecycleRecorder lifecycle;
 
     @Inject
-    Event<LifecycleSpyEvent> lifecycleSpyEvents;
+    Event<WorkflowScopedEvent> workflowScopedEvents;
 
-    public record LifecycleSpyEvent(String payload) {}
+    public record WorkflowScopedEvent(String payload) {}
 
-    @Agent(name = "lifecycleSpy")
+    @Agent
     @WorkflowScoped
-    public static class LifecycleSpyAgent {
+    public static class WorkflowScopedAgent {
 
-        // Static so the failure-path test can set it without injecting this @WorkflowScoped
-        // bean, which has no active context in the test method.
-        private static volatile boolean failInAction = false;
+        /** How the workflow ends. */
+        public enum Ending {
+            /** Every phase runs. */
+            COMPLETES,
+            /** The {@code @Decision} returns {@code false}, so the action and outcome never run. */
+            DECISION_STOPS,
+            /** The {@code @Action} throws an exception no handler takes. */
+            FAILS,
+            /** The {@code @Action} throws, and the {@code @OnException} handler returns normally. */
+            RECOVERS
+        }
+
+        /** Thrown for {@link Ending#RECOVERS}, the one exception type the handler takes. */
+        public static class RecoverableFailure extends RuntimeException {
+
+            private static final long serialVersionUID = 1L;
+
+            public RecoverableFailure(String message) {
+                super(message);
+            }
+        }
+
+        // Static so the tests can set it without injecting this @WorkflowScoped bean, which has
+        // no active context in the test method.
+        private static volatile Ending ending = Ending.COMPLETES;
 
         @Inject
         ExecutionTraceRecorder trace;
@@ -97,35 +119,53 @@ public class AgentScopesTests {
 
         private String instanceId;
 
-        public static void setFailInAction(boolean value) {
-            failInAction = value;
+        public static void setEnding(Ending value) {
+            ending = value;
         }
 
         @PostConstruct
         void init() {
-            instanceId = lifecycle.postConstruct(LifecycleSpyAgent.class);
+            instanceId = lifecycle.postConstruct(WorkflowScopedAgent.class);
         }
 
         @PreDestroy
         void destroy() {
-            lifecycle.preDestroy(LifecycleSpyAgent.class, instanceId);
+            lifecycle.preDestroy(WorkflowScopedAgent.class, instanceId);
         }
 
         @Trigger
-        public void onEvent(@Observes LifecycleSpyEvent event) {
+        public void onEvent(@Observes WorkflowScopedEvent event) {
             trace.record(Phase.TRIGGER, "onEvent", event, instanceId);
         }
 
-        @Action
-        public void process(LifecycleSpyEvent event) {
+        @Decision(order = 1)
+        public boolean decide(WorkflowScopedEvent event) {
+            trace.record(Phase.DECISION, "decide", event, instanceId);
+            return ending != Ending.DECISION_STOPS;
+        }
+
+        @Action(order = 2)
+        public void process(WorkflowScopedEvent event) {
             trace.record(Phase.ACTION, "process", event, instanceId);
-            if (failInAction) {
-                throw new IllegalStateException("Simulated @Action failure for @PreDestroy-on-failure test");
+            switch (ending) {
+                case FAILS -> throw new IllegalStateException("Simulated unhandled @Action failure");
+                case RECOVERS -> throw new RecoverableFailure("Simulated recoverable @Action failure");
+                default -> {}
             }
         }
 
+        @OnException
+        public void handle(RecoverableFailure ex) {
+            trace.record(
+                    Phase.ON_EXCEPTION,
+                    "handle",
+                    ex,
+                    instanceId,
+                    lifecycle.destroyed(WorkflowScopedAgent.class).size());
+        }
+
         @Outcome
-        public void finish(LifecycleSpyEvent event) {
+        public void finish(WorkflowScopedEvent event) {
             trace.record(Phase.OUTCOME, "finish", event, instanceId);
         }
     }
@@ -139,20 +179,28 @@ public class AgentScopesTests {
      */
     @Test
     public void workflowScopedAgentHasOneInstancePerWorkflow() {
-        lifecycle.reset(LifecycleSpyAgent.class);
+        lifecycle.reset(WorkflowScopedAgent.class);
         trace.reset();
-        lifecycleSpyEvents.fire(new LifecycleSpyEvent("workflow-1"));
-        lifecycleSpyEvents.fire(new LifecycleSpyEvent("workflow-2"));
+        workflowScopedEvents.fire(new WorkflowScopedEvent("workflow-1"));
+        workflowScopedEvents.fire(new WorkflowScopedEvent("workflow-2"));
 
         assertEquals(
-                List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME, Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME),
+                List.of(
+                        Phase.TRIGGER,
+                        Phase.DECISION,
+                        Phase.ACTION,
+                        Phase.OUTCOME,
+                        Phase.TRIGGER,
+                        Phase.DECISION,
+                        Phase.ACTION,
+                        Phase.OUTCOME),
                 trace.phases());
-        List<String> ids = lifecycle.constructed(LifecycleSpyAgent.class);
+        List<String> ids = lifecycle.constructed(WorkflowScopedAgent.class);
         assertEquals(2, ids.size());
         assertNotEquals(ids.get(1), ids.get(0));
-        List<String> phaseInstanceIds =
-                trace.entries().stream().map(entry -> (String) entry.args()[1]).toList();
-        assertEquals(List.of(ids.get(0), ids.get(0), ids.get(0), ids.get(1), ids.get(1), ids.get(1)), phaseInstanceIds);
+        List<String> expected =
+                List.of(ids.get(0), ids.get(0), ids.get(0), ids.get(0), ids.get(1), ids.get(1), ids.get(1), ids.get(1));
+        assertEquals(expected, trace.argsAt(1));
     }
 
     /**
@@ -164,88 +212,13 @@ public class AgentScopesTests {
      */
     @Test
     public void workflowScopedAgentIsDestroyedWhenWorkflowCompletes() {
-        lifecycle.reset(LifecycleSpyAgent.class);
+        lifecycle.reset(WorkflowScopedAgent.class);
         trace.reset();
-        lifecycleSpyEvents.fire(new LifecycleSpyEvent("workflow-1"));
+        workflowScopedEvents.fire(new WorkflowScopedEvent("workflow-1"));
 
-        assertEquals(Phase.OUTCOME, trace.phases().get(trace.phases().size() - 1));
-        assertEquals(1, lifecycle.destroyed(LifecycleSpyAgent.class).size());
-        assertEquals(lifecycle.constructed(LifecycleSpyAgent.class), lifecycle.destroyed(LifecycleSpyAgent.class));
-    }
-
-    /**
-     * A {@code @WorkflowScoped} agent's instance is destroyed, exactly once, after its workflow
-     * fails. The {@code @Action} throws and the workflow never reaches its {@code @Outcome}, but
-     * the instance is still destroyed.
-     *
-     * <p>Specification section {@code workflowscoped}.
-     */
-    @Test
-    public void workflowScopedAgentIsDestroyedWhenWorkflowFails() {
-        lifecycle.reset(LifecycleSpyAgent.class);
-        trace.reset();
-        LifecycleSpyAgent.setFailInAction(true);
-        try {
-            lifecycleSpyEvents.fire(new LifecycleSpyEvent("workflow-1"));
-        } catch (Exception expected) {
-            // the failure propagates to the container
-        } finally {
-            LifecycleSpyAgent.setFailInAction(false);
-        }
-
-        assertFalse(trace.phases().contains(Phase.OUTCOME));
-        assertEquals(1, lifecycle.destroyed(LifecycleSpyAgent.class).size());
-        assertEquals(lifecycle.constructed(LifecycleSpyAgent.class), lifecycle.destroyed(LifecycleSpyAgent.class));
-    }
-
-    @Inject
-    Event<DecisionStopEvent> decisionStopEvents;
-
-    public record DecisionStopEvent(String payload) {}
-
-    /** Its {@code @Decision} returns {@code false}, so the workflow ends before the action. */
-    @Agent
-    @WorkflowScoped
-    public static class DecisionStopSpyAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Inject
-        LifecycleRecorder lifecycle;
-
-        private String instanceId;
-
-        @PostConstruct
-        void init() {
-            instanceId = lifecycle.postConstruct(DecisionStopSpyAgent.class);
-        }
-
-        @PreDestroy
-        void destroy() {
-            lifecycle.preDestroy(DecisionStopSpyAgent.class, instanceId);
-        }
-
-        @Trigger
-        public void onEvent(@Observes DecisionStopEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event, instanceId);
-        }
-
-        @Decision(order = 1)
-        public boolean decide(DecisionStopEvent event) {
-            trace.record(Phase.DECISION, "decide", event, instanceId);
-            return false;
-        }
-
-        @Action(order = 2)
-        public void process(DecisionStopEvent event) {
-            trace.record(Phase.ACTION, "process", event, instanceId);
-        }
-
-        @Outcome
-        public void finish(DecisionStopEvent event) {
-            trace.record(Phase.OUTCOME, "finish", event, instanceId);
-        }
+        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.OUTCOME), trace.phases());
+        assertEquals(1, lifecycle.destroyed(WorkflowScopedAgent.class).size());
+        assertEquals(lifecycle.constructed(WorkflowScopedAgent.class), lifecycle.destroyed(WorkflowScopedAgent.class));
     }
 
     /**
@@ -257,24 +230,81 @@ public class AgentScopesTests {
      */
     @Test
     public void workflowScopedAgentIsDestroyedWhenDecisionStopsWorkflow() {
-        lifecycle.reset(DecisionStopSpyAgent.class);
+        lifecycle.reset(WorkflowScopedAgent.class);
         trace.reset();
-        decisionStopEvents.fire(new DecisionStopEvent("workflow-1"));
+        WorkflowScopedAgent.setEnding(WorkflowScopedAgent.Ending.DECISION_STOPS);
+        try {
+            workflowScopedEvents.fire(new WorkflowScopedEvent("workflow-1"));
+        } finally {
+            WorkflowScopedAgent.setEnding(WorkflowScopedAgent.Ending.COMPLETES);
+        }
 
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION), trace.phases());
-        assertEquals(1, lifecycle.destroyed(DecisionStopSpyAgent.class).size());
+        assertEquals(1, lifecycle.destroyed(WorkflowScopedAgent.class).size());
+        assertEquals(lifecycle.constructed(WorkflowScopedAgent.class), lifecycle.destroyed(WorkflowScopedAgent.class));
+    }
+
+    /**
+     * A {@code @WorkflowScoped} agent's instance is destroyed, exactly once, after its workflow
+     * fails. The {@code @Action} throws and the workflow never reaches its {@code @Outcome}, but
+     * the instance is still destroyed.
+     *
+     * <p>Specification section {@code workflowscoped}.
+     */
+    @Test
+    public void workflowScopedAgentIsDestroyedWhenWorkflowFails() {
+        lifecycle.reset(WorkflowScopedAgent.class);
+        trace.reset();
+        WorkflowScopedAgent.setEnding(WorkflowScopedAgent.Ending.FAILS);
+        try {
+            workflowScopedEvents.fire(new WorkflowScopedEvent("workflow-1"));
+        } catch (Exception expected) {
+            // the failure propagates to the container
+        } finally {
+            WorkflowScopedAgent.setEnding(WorkflowScopedAgent.Ending.COMPLETES);
+        }
+
+        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION), trace.phases());
+        assertEquals(1, lifecycle.destroyed(WorkflowScopedAgent.class).size());
+        assertEquals(lifecycle.constructed(WorkflowScopedAgent.class), lifecycle.destroyed(WorkflowScopedAgent.class));
+    }
+
+    /**
+     * A {@code @WorkflowScoped} agent's instance stays active when a phase throws. The one
+     * instance, not yet destroyed, serves the {@code @OnException} handler and, once the handler
+     * recovers, the {@code @Outcome}, and it is destroyed exactly once when the workflow completes.
+     *
+     * <p>Specification section {@code workflowscoped}.
+     */
+    @Test
+    public void workflowScopedAgentServesHandlerAndOutcomeAfterException() {
+        lifecycle.reset(WorkflowScopedAgent.class);
+        trace.reset();
+        WorkflowScopedAgent.setEnding(WorkflowScopedAgent.Ending.RECOVERS);
+        try {
+            workflowScopedEvents.fire(new WorkflowScopedEvent("workflow-1"));
+        } finally {
+            WorkflowScopedAgent.setEnding(WorkflowScopedAgent.Ending.COMPLETES);
+        }
+
         assertEquals(
-                lifecycle.constructed(DecisionStopSpyAgent.class), lifecycle.destroyed(DecisionStopSpyAgent.class));
+                List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.ON_EXCEPTION, Phase.OUTCOME),
+                trace.phases());
+        List<String> ids = lifecycle.constructed(WorkflowScopedAgent.class);
+        assertEquals(1, ids.size());
+        assertEquals(Collections.nCopies(5, ids.get(0)), trace.argsAt(1));
+        assertEquals(0, trace.entry(Phase.ON_EXCEPTION).args()[2], "Instances destroyed before the handler ran");
+        assertEquals(ids, lifecycle.destroyed(WorkflowScopedAgent.class));
     }
 
     @Inject
-    Event<SingletonCdiEvent> singletonEvents;
+    Event<ApplicationScopedEvent> applicationScopedEvents;
 
-    public record SingletonCdiEvent(String payload) {}
+    public record ApplicationScopedEvent(String payload) {}
 
     @Agent
     @ApplicationScoped
-    public static class SingletonCdiAgent {
+    public static class ApplicationScopedAgent {
 
         @Inject
         ExecutionTraceRecorder trace;
@@ -286,21 +316,21 @@ public class AgentScopesTests {
 
         @PostConstruct
         void init() {
-            instanceId = lifecycle.postConstruct(SingletonCdiAgent.class);
+            instanceId = lifecycle.postConstruct(ApplicationScopedAgent.class);
         }
 
         @Trigger
-        public void onEvent(@Observes SingletonCdiEvent event) {
+        public void onEvent(@Observes ApplicationScopedEvent event) {
             trace.record(Phase.TRIGGER, "onEvent", event, instanceId);
         }
 
         @Action
-        public void process(SingletonCdiEvent event) {
+        public void process(ApplicationScopedEvent event) {
             trace.record(Phase.ACTION, "process", event, instanceId);
         }
 
         @Outcome
-        public void finish(SingletonCdiEvent event) {
+        public void finish(ApplicationScopedEvent event) {
             trace.record(Phase.OUTCOME, "finish", event, instanceId);
         }
     }
@@ -315,16 +345,14 @@ public class AgentScopesTests {
     @Test
     public void applicationScopedAgentHasOneInstanceForAllWorkflows() {
         trace.reset();
-        singletonEvents.fire(new SingletonCdiEvent("first"));
-        singletonEvents.fire(new SingletonCdiEvent("second"));
+        applicationScopedEvents.fire(new ApplicationScopedEvent("first"));
+        applicationScopedEvents.fire(new ApplicationScopedEvent("second"));
 
         assertEquals(
                 List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME, Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME),
                 trace.phases());
-        List<String> ids = lifecycle.constructed(SingletonCdiAgent.class);
+        List<String> ids = lifecycle.constructed(ApplicationScopedAgent.class);
         assertEquals(1, ids.size());
-        List<String> phaseInstanceIds =
-                trace.entries().stream().map(entry -> (String) entry.args()[1]).toList();
-        assertEquals(Collections.nCopies(6, ids.get(0)), phaseInstanceIds);
+        assertEquals(Collections.nCopies(6, ids.get(0)), trace.argsAt(1));
     }
 }
