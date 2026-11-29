@@ -257,8 +257,9 @@ public class ValidationTests {
 
     /**
      * A constraint on the {@code @Trigger} event parameter is validated before
-     * the trigger body runs; the ConstraintViolationException is routed to
-     * {@code @OnException} and no later phase runs.
+     * the trigger body runs, and the ConstraintViolationException is routed to
+     * {@code @OnException}. Because the handler returns normally, the workflow
+     * continues with the action, as after any other recovered failure.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -267,8 +268,7 @@ public class ValidationTests {
         trace.reset();
         triggerEvents.fire(new TriggerValidationEvent(null));
 
-        assertFalse(trace.phases().contains(Phase.TRIGGER));
-        assertFalse(trace.phases().contains(Phase.ACTION));
+        assertEquals(List.of(Phase.ON_EXCEPTION, Phase.ACTION), trace.phases());
         assertInstanceOf(
                 ConstraintViolationException.class,
                 trace.entry(Phase.ON_EXCEPTION).args()[0]);
@@ -311,8 +311,9 @@ public class ValidationTests {
 
     /**
      * A constraint on a {@code @Decision} parameter is validated before the
-     * decision body runs; the ConstraintViolationException is routed to
-     * {@code @OnException} and the chain stops.
+     * decision body runs, and the ConstraintViolationException is routed to
+     * {@code @OnException}. Because the handler returns normally, the workflow
+     * continues with the action, as after any other recovered failure.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -321,8 +322,7 @@ public class ValidationTests {
         trace.reset();
         decisionEvents.fire(new DecisionValidationEvent(null));
 
-        assertFalse(trace.phases().contains(Phase.DECISION));
-        assertFalse(trace.phases().contains(Phase.ACTION));
+        assertEquals(List.of(Phase.TRIGGER, Phase.ON_EXCEPTION, Phase.ACTION), trace.phases());
         assertInstanceOf(
                 ConstraintViolationException.class,
                 trace.entry(Phase.ON_EXCEPTION).args()[0]);
