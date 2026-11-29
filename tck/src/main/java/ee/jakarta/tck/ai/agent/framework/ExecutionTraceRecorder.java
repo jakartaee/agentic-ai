@@ -19,7 +19,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Records every phase invocation of a workflow, so a test can check which
- * phases ran, in what order, and with which arguments.
+ * phases ran, in what order, and with which arguments. It also records agent
+ * methods that are not phases, such as a general observer, when a test needs
+ * to see them run.
  */
 @ApplicationScoped
 public class ExecutionTraceRecorder {
@@ -34,8 +36,9 @@ public class ExecutionTraceRecorder {
     }
 
     /**
-     * One recorded invocation: the phase, the method that ran, and the
-     * arguments it received.
+     * One recorded invocation, holding the phase, the method that ran and the
+     * arguments it received. The phase is {@code null} for a method that is
+     * not a phase.
      */
     public record TraceEntry(Phase phase, String methodName, Object[] args) {}
 
@@ -47,6 +50,15 @@ public class ExecutionTraceRecorder {
      */
     public void record(Phase phase, String methodName, Object... args) {
         entries.add(new TraceEntry(phase, methodName, args));
+    }
+
+    /**
+     * Records that the named method, which is not a phase, ran with the given
+     * arguments. Its entry appears in {@link #methodNames()} but not in
+     * {@link #phases()}.
+     */
+    public void record(String methodName, Object... args) {
+        entries.add(new TraceEntry(null, methodName, args));
     }
 
     /**
@@ -82,9 +94,12 @@ public class ExecutionTraceRecorder {
                         new AssertionError("No " + methodName + " entry was recorded. The trace is " + methodNames()));
     }
 
-    /** The phase of every recorded entry, in the order they were recorded. */
+    /** The phases that ran, in the order they were recorded. */
     public List<Phase> phases() {
-        return entries.stream().map(TraceEntry::phase).toList();
+        return entries.stream()
+                .map(TraceEntry::phase)
+                .filter(phase -> phase != null)
+                .toList();
     }
 
     /**

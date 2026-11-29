@@ -18,7 +18,6 @@ import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
 import jakarta.ai.agent.Outcome;
 import jakarta.ai.agent.Trigger;
-import jakarta.ai.agent.WorkflowScoped;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.enterprise.event.Observes;
@@ -39,12 +38,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * TCK coverage for scope-dependent event observation. An
- * {@code @ApplicationScoped} agent may observe events through both a
- * {@code @Trigger} method and a general {@code @Observes} observer, whereas a
- * {@code @WorkflowScoped} agent observes only through its {@code @Trigger}
- * method. A trigger observes its event whether or not it declares
- * {@code @Observes}.
+ * Event observation (specification section <em>Event Observation Rules</em>).
+ * An {@code @ApplicationScoped} agent may observe events through a general
+ * {@code @Observes} method besides its {@code @Trigger}, and a trigger observes
+ * its event whether or not it declares {@code @Observes}, in either scope.
+ * {@code EventObservationWorkflowScopedObserverTests} verifies that a
+ * {@code @WorkflowScoped} agent may not have a general observer.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
  * because {@code @BeforeEach} does not run reliably between methods of an
@@ -58,13 +57,13 @@ public class EventObservationTests {
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "eventobservation.war")
                 .addClasses(
-                        AppScopedObserverAgent.class,
-                        AppScopedTriggerEvent.class,
+                        GeneralObserverAgent.class,
+                        GeneralObserverTriggerEvent.class,
                         GeneralObservationEvent.class,
-                        WorkflowScopedObserverAgent.class,
-                        WorkflowScopedTriggerEvent.class,
-                        ImplicitObservesAgent.class,
-                        ImplicitObservesEvent.class)
+                        AppScopedImplicitObservesAgent.class,
+                        AppScopedImplicitObservesEvent.class,
+                        WorkflowScopedImplicitObservesAgent.class,
+                        WorkflowScopedImplicitObservesEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
@@ -72,69 +71,31 @@ public class EventObservationTests {
     ExecutionTraceRecorder trace;
 
     @Inject
-    Event<WorkflowScopedTriggerEvent> workflowScopedEvents;
+    Event<GeneralObservationEvent> generalObservationEvents;
 
-    public record WorkflowScopedTriggerEvent(String payload) {}
-
-    /**
-     * Observes events only through its {@code @Trigger}, the one way a
-     * workflow-scoped agent may.
-     */
-    @Agent
-    @WorkflowScoped
-    public static class WorkflowScopedObserverAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onTriggerEvent(@Observes WorkflowScopedTriggerEvent event) {
-            trace.record(Phase.TRIGGER, "onTriggerEvent", event);
-        }
-    }
-
-    /**
-     * A {@code @WorkflowScoped} agent observes an event through its
-     * {@code @Trigger} method.
-     *
-     * <p>Specification section {@code cdi-events}.
-     */
-    @Test
-    public void workflowScopedAgentObservesViaTrigger() {
-        trace.reset();
-        workflowScopedEvents.fire(new WorkflowScopedTriggerEvent("input"));
-
-        assertEquals(List.of(Phase.TRIGGER), trace.phases());
-        assertEquals(List.of("onTriggerEvent"), trace.methodNames());
-    }
-
-    @Inject
-    Event<GeneralObservationEvent> generalEvents;
-
-    public record AppScopedTriggerEvent(String payload) {}
+    public record GeneralObserverTriggerEvent(String payload) {}
 
     public record GeneralObservationEvent(String payload) {}
 
     /**
-     * Observes events through both a {@code @Trigger} and a general observer
-     * method.
+     * Observes events through a general observer method besides its
+     * {@code @Trigger}. The trigger is there only because every agent needs
+     * one, and its event is never fired.
      */
     @Agent
     @ApplicationScoped
-    public static class AppScopedObserverAgent {
+    public static class GeneralObserverAgent {
 
         @Inject
         ExecutionTraceRecorder trace;
 
         @Trigger
-        public void onTriggerEvent(@Observes AppScopedTriggerEvent event) {
+        public void onTriggerEvent(@Observes GeneralObserverTriggerEvent event) {
             trace.record(Phase.TRIGGER, "onTriggerEvent", event);
         }
 
-        // Not a phase, so it is recorded under TRIGGER and told apart by its
-        // method name.
         public void onGeneralEvent(@Observes GeneralObservationEvent event) {
-            trace.record(Phase.TRIGGER, "onGeneralEvent", event);
+            trace.record("onGeneralEvent", event);
         }
     }
 
@@ -147,59 +108,113 @@ public class EventObservationTests {
     @Test
     public void applicationScopedAgentObservesViaGeneralObserver() {
         trace.reset();
-        generalEvents.fire(new GeneralObservationEvent("input"));
+        generalObservationEvents.fire(new GeneralObservationEvent("test"));
 
         assertEquals(List.of("onGeneralEvent"), trace.methodNames());
     }
 
     @Inject
-    Event<ImplicitObservesEvent> implicitObservesEvents;
+    Event<AppScopedImplicitObservesEvent> appScopedImplicitObservesEvents;
 
-    public record ImplicitObservesEvent(String payload) {}
+    public record AppScopedImplicitObservesEvent(String payload) {}
 
     /**
-     * Declares its trigger without {@code @Observes}, the optional form the
-     * specification's own examples use.
+     * Declares its trigger without {@code @Observes}, as most of the
+     * specification's examples do.
      */
     @Agent
     @ApplicationScoped
-    public static class ImplicitObservesAgent {
+    public static class AppScopedImplicitObservesAgent {
 
         @Inject
         ExecutionTraceRecorder trace;
 
         @Trigger
-        public void onEvent(ImplicitObservesEvent event) {
+        public void onEvent(AppScopedImplicitObservesEvent event) {
             trace.record(Phase.TRIGGER, "onEvent", event);
         }
 
         @Action
-        public void act(ImplicitObservesEvent event) {
+        public void act(AppScopedImplicitObservesEvent event) {
             trace.record(Phase.ACTION, "act", event);
         }
 
         @Outcome
-        public void finish(ImplicitObservesEvent event) {
+        public void finish(AppScopedImplicitObservesEvent event) {
             trace.record(Phase.OUTCOME, "finish", event);
         }
     }
 
     /**
-     * A {@code @Trigger} whose event parameter carries no {@code @Observes} is
-     * still invoked by the triggering event and runs the full workflow.
+     * A {@code @Trigger} of an {@code @ApplicationScoped} agent whose event
+     * parameter carries no {@code @Observes} is still invoked by the triggering
+     * event and runs the full workflow.
      *
      * <p>Specification section {@code cdi-events}.
      */
     @Test
-    public void triggerWithoutObservesRunsWorkflow() {
+    public void applicationScopedTriggerWithoutObservesRunsWorkflow() {
         trace.reset();
-        implicitObservesEvents.fire(new ImplicitObservesEvent("test"));
+        appScopedImplicitObservesEvents.fire(new AppScopedImplicitObservesEvent("test"));
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME), trace.phases());
         assertEquals(
                 "test",
                 assertInstanceOf(
-                                ImplicitObservesEvent.class,
+                                AppScopedImplicitObservesEvent.class,
+                                trace.entry(Phase.TRIGGER).args()[0])
+                        .payload());
+    }
+
+    @Inject
+    Event<WorkflowScopedImplicitObservesEvent> workflowScopedImplicitObservesEvents;
+
+    public record WorkflowScopedImplicitObservesEvent(String payload) {}
+
+    /**
+     * Declares no scope, so it is {@code @WorkflowScoped}, and declares its
+     * trigger without {@code @Observes}, as most of the specification's
+     * examples do.
+     */
+    @Agent
+    public static class WorkflowScopedImplicitObservesAgent {
+
+        @Inject
+        ExecutionTraceRecorder trace;
+
+        @Trigger
+        public void onEvent(WorkflowScopedImplicitObservesEvent event) {
+            trace.record(Phase.TRIGGER, "onEvent", event);
+        }
+
+        @Action
+        public void act(WorkflowScopedImplicitObservesEvent event) {
+            trace.record(Phase.ACTION, "act", event);
+        }
+
+        @Outcome
+        public void finish(WorkflowScopedImplicitObservesEvent event) {
+            trace.record(Phase.OUTCOME, "finish", event);
+        }
+    }
+
+    /**
+     * A {@code @Trigger} of a {@code @WorkflowScoped} agent whose event
+     * parameter carries no {@code @Observes} is still invoked by the triggering
+     * event and runs the full workflow.
+     *
+     * <p>Specification section {@code cdi-events}.
+     */
+    @Test
+    public void workflowScopedTriggerWithoutObservesRunsWorkflow() {
+        trace.reset();
+        workflowScopedImplicitObservesEvents.fire(new WorkflowScopedImplicitObservesEvent("test"));
+
+        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME), trace.phases());
+        assertEquals(
+                "test",
+                assertInstanceOf(
+                                WorkflowScopedImplicitObservesEvent.class,
                                 trace.entry(Phase.TRIGGER).args()[0])
                         .payload());
     }
