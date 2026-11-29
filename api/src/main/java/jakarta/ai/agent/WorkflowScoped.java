@@ -29,8 +29,9 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
  * Defines a workflow-scoped CDI context.
  * <p>
  * A workflow scope is active during the execution of an agent's workflow,
- * spanning trigger, decision, action, and outcome phases. An agent in this
- * scope is created when the workflow starts and destroyed when it completes.
+ * spanning trigger, decision, action, and outcome phases, and any exception
+ * handler. An agent in this scope is created when the workflow starts and
+ * destroyed when it completes.
  * <p>
  * This scope is particularly useful for sharing state across different phases
  * of a workflow execution without requiring explicit parameter passing.
