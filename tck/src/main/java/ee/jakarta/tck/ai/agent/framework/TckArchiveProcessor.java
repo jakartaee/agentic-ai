@@ -22,8 +22,9 @@ import org.jboss.shrinkwrap.api.spec.WebArchive;
  * {@link WebArchive} before it is deployed to the container.
  *
  * <p>Arquillian applies archive processors only to testable deployments, so this processor never
- * sees a {@code @ShouldThrowException} deployment. Such a deployment adds its own test class, which
- * its nested fixtures cannot be loaded without; Arquillian adds it to every testable archive.
+ * sees a {@code @ShouldThrowException} deployment. Such a deployment adds its own test class instead,
+ * because its nested fixtures cannot be loaded without it. Arquillian adds the test class to every
+ * testable archive.
  */
 public class TckArchiveProcessor implements ApplicationArchiveProcessor {
 

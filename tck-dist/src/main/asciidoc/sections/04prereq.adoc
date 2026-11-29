@@ -12,7 +12,7 @@
 The TCK is built on three frameworks. Knowing how they interact helps when setting up the runner.
 
 . **{TCKTestPlatform}** (5.11 or later) — the entry point for every test.
-. **Arquillian** (1.10 or later, with the Arquillian Jakarta integration) — deploys each test's archive to the Test Server and runs the test inside it. You must configure an https://arquillian.org/guides/developing_a_container_adapter/[Arquillian adapter] for your runtime. The adapter must report a failed deployment with a `jakarta.enterprise.inject.spi.DeploymentException` in the exception chain, because the deployment-error tests assert on that type with `@ShouldThrowException`; adapters that pass the CDI TCK already do.
+. **Arquillian** (1.10 or later, with the Arquillian Jakarta integration) — deploys each test's archive to the Test Server and runs the test inside it. You must configure an https://arquillian.org/guides/developing_a_container_adapter/[Arquillian adapter] for your runtime. The adapter must report a failed deployment with a `jakarta.enterprise.inject.spi.DeploymentException` in the exception chain, because the deployment-error tests assert on that type with `@ShouldThrowException`. An adapter that reports it some other way needs a transformer in the runner, as <<Configuring Arquillian>> describes.
 . **Jakarta TCK signature test engine** (version {SigPluginVersion} exactly, coordinates `{SigPluginGAV}`) — verifies that the `{APIPackage}` API the Test Server provides matches the signature file recorded for this release. It is a transitive dependency of the TCK jar, and the signature test carries it into its own deployment; no action is needed. An exact version is required because signature test tools differ in small ways.
 
 === What the TCK supplies inside each deployment
@@ -24,7 +24,8 @@ It adds to every test archive two CDI beans the tests inject, both in `ee.jakart
 It also adds `Causes`, a helper the tests use to find an expected exception anywhere in a cause chain, since an implementation may wrap an agent's exception in its own.
 The agents and events a test deploys are classes nested in the test class, and they cannot be loaded without it.
 Arquillian adds the test class to every testable archive.
-A deployment that is expected to fail is not testable: Arquillian neither adds the test class to it nor runs the extension on it, so each `DeploymentError*Tests` deployment adds its own test class.
+A deployment that is expected to fail is not testable.
+Arquillian neither adds the test class to it nor runs the extension on it, so each `DeploymentError*Tests` deployment adds its own test class.
 
 The TCK deploys no `LargeLanguageModel`.
 The bean the tests receive is the implementation's own facade, and the TCK verifies it: placeholder substitution, JSON Binding conversion, exception mapping and conversational state are all asserted against the implementation.
