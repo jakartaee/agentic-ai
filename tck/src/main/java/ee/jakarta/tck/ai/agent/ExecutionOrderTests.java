@@ -64,6 +64,8 @@ public class ExecutionOrderTests {
                         PriorityEvent.class,
                         PriorityOverOrderAgent.class,
                         PriorityOverOrderEvent.class,
+                        PriorityAndOrderAgent.class,
+                        PriorityAndOrderEvent.class,
                         AnchoredAgent.class,
                         AnchoredEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
@@ -279,5 +281,62 @@ public class ExecutionOrderTests {
         priorityOverOrderEvents.fire(new PriorityOverOrderEvent("x"));
 
         assertEquals(List.of("onEvent", "runsFirst", "runsThird"), trace.methodNames());
+    }
+
+    @Inject
+    Event<PriorityAndOrderEvent> priorityAndOrderEvents;
+
+    public record PriorityAndOrderEvent(String payload) {}
+
+    /**
+     * Its actions declare {@code @Priority} and its decision declares only
+     * {@code order}, which the consistency rule allows. The decision's
+     * {@code order} falls between the two {@code @Priority} values, so the
+     * trace shows whether the two kinds of key are compared with each other.
+     */
+    @Agent
+    @ApplicationScoped
+    public static class PriorityAndOrderAgent {
+
+        @Inject
+        ExecutionTraceRecorder trace;
+
+        @Trigger
+        public void onEvent(@Observes PriorityAndOrderEvent event) {
+            trace.record(Phase.TRIGGER, "onEvent", event);
+        }
+
+        @Action
+        @Priority(3)
+        public void third() {
+            trace.record(Phase.ACTION, "third");
+        }
+
+        @Decision(order = 2)
+        public boolean second() {
+            trace.record(Phase.DECISION, "second");
+            return true;
+        }
+
+        @Action
+        @Priority(1)
+        public void first() {
+            trace.record(Phase.ACTION, "first");
+        }
+    }
+
+    /**
+     * When some methods declare {@code @Priority} and others only
+     * {@code order}, each method's sort key is its {@code @Priority} value or,
+     * without one, its {@code order}, and all the keys are compared together.
+     *
+     * <p>Specification section {@code execution-order}.
+     */
+    @Test
+    public void priorityAndOrderKeysAreComparedTogether() {
+        trace.reset();
+        priorityAndOrderEvents.fire(new PriorityAndOrderEvent("x"));
+
+        assertEquals(List.of("onEvent", "first", "second", "third"), trace.methodNames());
     }
 }
