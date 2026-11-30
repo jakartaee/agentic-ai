@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
  * because {@code @BeforeEach} does not run reliably between methods of an
- * Arquillian test class inside the container.</p>
+ * Arquillian test class inside the container.
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

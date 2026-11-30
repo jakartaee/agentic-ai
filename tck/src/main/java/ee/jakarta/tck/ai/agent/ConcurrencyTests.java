@@ -53,7 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * leaks state. What the tests check is deterministic. Regardless of
  * interleaving, every workflow must observe only its own marker, and the model
  * must echo each workflow's own turn and report a conversation holding only
- * that turn.</p>
+ * that turn.
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

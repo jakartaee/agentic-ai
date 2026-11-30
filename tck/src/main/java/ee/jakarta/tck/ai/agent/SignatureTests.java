@@ -55,13 +55,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * implementation provides to applications: the API jar the runtime ships, or
  * the implementation jar if it bundles the API. The deployment carries the
  * signature file and the engine itself, both taken from the test client's
- * class path.</p>
+ * class path.
  *
  * <p>The check is strict in both directions. A removed, changed <em>or
  * added</em> public member fails it. JDK types are resolved at the Java SE
  * {@value #JAVA_SE_RELEASE} level, the baseline the signature file was
  * recorded against, so the result does not depend on which newer JDK runs
- * the implementation.</p>
+ * the implementation.
  */
 @ExtendWith(ArquillianExtension.class)
 public class SignatureTests {

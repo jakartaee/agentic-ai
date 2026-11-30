@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
  * They confirm that the coordinator's rendezvous holds every workflow until all
  * have arrived and that what each workflow records comes back under its name,
  * so the concurrency tests are trustworthy when an implementation runs
- * them.</p>
+ * them.
  */
 public class ConcurrencyCoordinatorTests {
 
