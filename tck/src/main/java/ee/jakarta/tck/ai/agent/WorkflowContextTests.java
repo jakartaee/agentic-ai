@@ -65,13 +65,13 @@ public class WorkflowContextTests {
     }
 
     @Inject
-    Event<OuterEvent> outerEvents;
-
-    @Inject
     ExecutionTraceRecorder trace;
 
     @Inject
     LifecycleRecorder lifecycle;
+
+    @Inject
+    Event<OuterEvent> outerEvents;
 
     public record OuterEvent(String payload) {}
 

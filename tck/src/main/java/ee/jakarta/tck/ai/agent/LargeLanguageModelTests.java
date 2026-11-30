@@ -81,13 +81,10 @@ public class LargeLanguageModelTests {
     }
 
     @Inject
-    Event<LlmProbeEvent> probes;
-
-    @Inject
     ExecutionTraceRecorder trace;
 
     @Inject
-    LargeLanguageModel llm;
+    Event<LlmProbeEvent> probes;
 
     /** A structured value that round-trips through Jakarta JSON Binding. */
     public record PersonFixture(String name, int age) {}
@@ -565,6 +562,9 @@ public class LargeLanguageModelTests {
 
         assertInstanceOf(LLMException.class, trace.entry(Phase.ON_EXCEPTION).args()[0]);
     }
+
+    @Inject
+    LargeLanguageModel llm;
 
     /**
      * The facade can be used outside a workflow context. A call made directly

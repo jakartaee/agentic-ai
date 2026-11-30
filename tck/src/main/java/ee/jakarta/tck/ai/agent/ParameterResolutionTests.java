@@ -187,9 +187,7 @@ public class ParameterResolutionTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.OUTCOME), trace.phases());
         for (Object event : trace.argsAt(0)) {
-            assertEquals(
-                    "event-payload",
-                    assertInstanceOf(ResolutionOrderEvent.class, event).payload());
+            assertEquals(new ResolutionOrderEvent("event-payload"), event);
         }
     }
 

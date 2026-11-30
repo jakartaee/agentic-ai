@@ -61,8 +61,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class InterceptorsTests {
 
-    // AgentInterceptorImpl carries no @Priority. Enabling it both ways would
-    // enable it twice.
+    // Enables AgentInterceptorImpl, which therefore carries no @Priority.
+    // Enabling it both ways would enable it twice.
     private static final String BEANS_XML = """
             <?xml version="1.0" encoding="UTF-8"?>
             <beans xmlns="https://jakarta.ee/xml/ns/jakartaee"
@@ -88,10 +88,10 @@ public class InterceptorsTests {
     }
 
     @Inject
-    Event<InterceptedEvent> interceptedEvents;
+    ExecutionTraceRecorder trace;
 
     @Inject
-    ExecutionTraceRecorder trace;
+    Event<InterceptedEvent> interceptedEvents;
 
     @InterceptorBinding
     @Target({ElementType.TYPE, ElementType.METHOD})
@@ -99,8 +99,6 @@ public class InterceptorsTests {
     @Inherited
     public @interface AgentInterceptorBinding {}
 
-    // No @Priority. The interceptor is enabled through the <interceptors>
-    // element of BEANS_XML.
     @AgentInterceptorBinding
     @Interceptor
     public static class AgentInterceptorImpl {
@@ -110,11 +108,11 @@ public class InterceptorsTests {
 
         @AroundInvoke
         public Object intercept(InvocationContext ctx) throws Exception {
-            trace.record(Phase.ACTION, "interceptorBefore", ctx.getMethod().getName());
+            trace.record("interceptorBefore", ctx.getMethod().getName());
             try {
                 return ctx.proceed();
             } finally {
-                trace.record(Phase.ACTION, "interceptorAfter", ctx.getMethod().getName());
+                trace.record("interceptorAfter", ctx.getMethod().getName());
             }
         }
     }
@@ -176,7 +174,6 @@ public class InterceptorsTests {
         trace.reset();
         interceptedEvents.fire(new InterceptedEvent("test"));
 
-        List<String> names = trace.methodNames();
         assertEquals(
                 List.of(
                         "interceptorBefore",
@@ -194,6 +191,6 @@ public class InterceptorsTests {
                         "interceptorBefore",
                         "finish",
                         "interceptorAfter"),
-                names);
+                trace.methodNames());
     }
 }

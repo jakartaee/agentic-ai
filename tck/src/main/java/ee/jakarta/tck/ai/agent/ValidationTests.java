@@ -47,15 +47,13 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Verifies Jakarta Validation integration in the agent workflow
- * (see the spec, {@code [[jakarta-validation-constraints]]}).
+ * Jakarta Validation of phase parameters (specification section <em>Jakarta
+ * Validation Constraints</em>). The implementation validates a phase's
+ * parameters before it invokes the phase.
  *
- * <p>Validation is performed by the implementation before parameter
- * injection and phase invocation.
- *
- * <p>Note on reset: in Arquillian test classes {@code @BeforeEach} does not run
- * reliably between methods inside the container, so each test resets the trace
- * inline.
+ * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
+ * because {@code @BeforeEach} does not run reliably between methods of an
+ * Arquillian test class inside the container.
  */
 @ExtendWith(ArquillianExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

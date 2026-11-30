@@ -41,7 +41,8 @@ import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Verifies that concurrent workflow executions remain isolated from one
+ * Concurrent workflows (specification section <em>Threading and
+ * Concurrency</em>). Concurrent workflow executions remain isolated from one
  * another, both through a {@code @WorkflowScoped} agent, which gives each
  * workflow its own instance, and through an {@code @ApplicationScoped} agent,
  * whose one instance serves every workflow while each workflow keeps its own

@@ -285,8 +285,7 @@ public class OnExceptionTests {
 
         TraceEntry handler = trace.entry(Phase.ON_EXCEPTION);
         assertInstanceOf(AgentDomainException.class, handler.args()[0]);
-        assertEquals(
-                "x", assertInstanceOf(FailureEvent.class, handler.args()[1]).payload());
+        assertEquals(new FailureEvent("x"), handler.args()[1]);
     }
 
     @Inject
