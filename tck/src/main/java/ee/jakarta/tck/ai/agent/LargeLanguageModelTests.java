@@ -565,14 +565,14 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Each workflow's conversation holds only its own turns. After two
-     * sequential workflows, the history the model reports to the second
-     * contains only the second's turn.
+     * A workflow's conversation ends with the workflow. A second workflow,
+     * started after the first has ended on the same thread and through the
+     * same agent instance, has a conversation holding only its own turn.
      *
      * <p>Specification section {@code llm-conversational-state}.
      */
     @Test
-    public void conversationalStateIsolatedBetweenWorkflows() {
+    public void conversationEndsWithItsWorkflow() {
         trace.reset();
         conversations.fire(new ConversationEvent("workflow-1"));
         conversations.fire(new ConversationEvent("workflow-2"));
