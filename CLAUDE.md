@@ -225,10 +225,7 @@ stereotype: `defaultScopeIsWorkflowScoped`,
   it. A method that is not a phase, such as a general observer, records with
   `record(methodName, args...)`. Its entry has no phase, appears in
   `methodNames()` and is left out of `phases()` (added 2026-11-29; before, the
-  general observer in `EventObservationTests` recorded under `TRIGGER`). A
-  method that must not run as a phase still records under the phase it would
-  have, as `InheritedMethodsTests.OverridingAgent.act` does, so `phases()`
-  catches it.
+  general observer in `EventObservationTests` recorded under `TRIGGER`).
 - `LifecycleRecorder` — `@ApplicationScoped` CDI bean, a generic utility rather
   than a fixture (moved out of `AgentScopesTests` on 2026-11-23). A bean calls
   `postConstruct(Its.class)` from `@PostConstruct` and keeps the returned id,

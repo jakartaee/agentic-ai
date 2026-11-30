@@ -111,7 +111,7 @@ public class InheritedMethodsTests {
         trace.reset();
         inheritEvents.fire(new InheritEvent("input"));
 
-        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
+        assertEquals(List.of("onEvent", "act"), trace.methodNames());
     }
 
     @Inject
@@ -137,7 +137,7 @@ public class InheritedMethodsTests {
         // records, so the trace shows it if it does.
         @Override
         public void act() {
-            trace.record(Phase.ACTION, "overridingAct");
+            trace.record("overridingAct");
         }
     }
 
@@ -152,7 +152,7 @@ public class InheritedMethodsTests {
         trace.reset();
         overrideEvents.fire(new OverrideEvent("input"));
 
-        assertEquals(List.of(Phase.TRIGGER), trace.phases());
+        assertEquals(List.of("onEvent"), trace.methodNames());
     }
 
     @Inject
