@@ -51,20 +51,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The {@link LargeLanguageModel} facade contract, verified against the
  * implementation's facade, whose model echoes prompts and answers the
  * {@link TckPrompts} as the TCK Reference Guide requires.
- *
- * <p>The facade is used from inside an agent, as applications use it. A test
- * writes the call it wants made, such as {@code llm -> llm.query(null)}, and
- * passes it to {@code callInsideAgent}, which fires an {@link LlmCallEvent}
- * carrying it. {@link LlmCallAgent} makes the call in its trigger and records
- * what it returned or threw, which {@code callInsideAgent} returns to the
- * test. Writing the call out names the exact overload and arguments, including
- * a deliberately null one. Only {@code facadeIsUsableOutsideWorkflowContext}
- * calls the facade directly.
- *
- * <p>The tests verify that the implementation converts with Jakarta JSON
- * Binding, choosing values whose JSON Binding text differs from their
- * {@code toString()}, and compare JSON by parsing it back rather than by its
- * text, whose property order and formatting are JSON Binding's concern.
  */
 @ExtendWith(ArquillianExtension.class)
 public class LargeLanguageModelTests {
@@ -77,8 +63,8 @@ public class LargeLanguageModelTests {
                         LlmCallEvent.class,
                         ConversationAgent.class,
                         ConversationEvent.class,
-                        PersonFixture.class,
-                        PriorityFixture.class,
+                        Person.class,
+                        Priority.class,
                         NonSerializableParam.class,
                         NonSerializableParam.Serializer.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
@@ -91,13 +77,13 @@ public class LargeLanguageModelTests {
     Event<LlmCallEvent> calls;
 
     /** A structured value that round-trips through Jakarta JSON Binding. */
-    public record PersonFixture(String name, int age) {}
+    public record Person(String name, int age) {}
 
     /**
      * An enum whose {@code toString()} differs from its name, which JSON
      * Binding uses.
      */
-    public enum PriorityFixture {
+    public enum Priority {
         HIGH;
 
         @Override
@@ -169,7 +155,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void nullPromptOnTypedOverloadThrowsIllegalArgumentException() {
-        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.query(null, PersonFixture.class)));
+        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.query(null, Person.class)));
     }
 
     /**
@@ -191,8 +177,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void nullPromptOnTypedVarargsOverloadThrowsIllegalArgumentException() {
-        assertInstanceOf(
-                IllegalArgumentException.class, callInsideAgent(llm -> llm.query(null, PersonFixture.class, "x")));
+        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.query(null, Person.class, "x")));
     }
 
     /**
@@ -238,7 +223,7 @@ public class LargeLanguageModelTests {
     public void arityMismatchOnTypedVarargsOverloadThrows() {
         assertInstanceOf(
                 IllegalArgumentException.class,
-                callInsideAgent(llm -> llm.query("one {} here", PersonFixture.class, "a", "b")));
+                callInsideAgent(llm -> llm.query("one {} here", Person.class, "a", "b")));
     }
 
     /**
@@ -287,7 +272,7 @@ public class LargeLanguageModelTests {
     public void parameterSerializationFailureOnTypedOverloadThrowsIllegalArgumentException() {
         assertInstanceOf(
                 IllegalArgumentException.class,
-                callInsideAgent(llm -> llm.query("process {}", PersonFixture.class, new NonSerializableParam())));
+                callInsideAgent(llm -> llm.query("process {}", Person.class, new NonSerializableParam())));
     }
 
     /**
@@ -313,7 +298,7 @@ public class LargeLanguageModelTests {
     public void structuredContextSerializationFailureOnTypedOverloadThrowsIllegalArgumentException() {
         assertInstanceOf(
                 IllegalArgumentException.class,
-                callInsideAgent(llm -> llm.query("process", PersonFixture.class, new NonSerializableParam())));
+                callInsideAgent(llm -> llm.query("process", Person.class, new NonSerializableParam())));
     }
 
     /**
@@ -358,7 +343,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void jsonStringParameterSubstitutedAsPlainText() {
-        assertEquals("Priority: HIGH", callInsideAgent(llm -> llm.query("Priority: {}", PriorityFixture.HIGH)));
+        assertEquals("Priority: HIGH", callInsideAgent(llm -> llm.query("Priority: {}", Priority.HIGH)));
     }
 
     /**
@@ -396,11 +381,11 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void noPlaceholderSendsSingleParamAsStructuredContext() {
-        PersonFixture person = new PersonFixture("Alice", 30);
+        Person person = new Person("Alice", 30);
         String rendered = assertInstanceOf(String.class, callInsideAgent(llm -> llm.query("Analyze this", person)));
 
         assertTrue(rendered.startsWith("Analyze this\n"), rendered);
-        assertEquals(person, fromJson(rendered.substring("Analyze this\n".length()), PersonFixture.class));
+        assertEquals(person, fromJson(rendered.substring("Analyze this\n".length()), Person.class));
     }
 
     /**
@@ -421,10 +406,10 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void complexObjectSerializedViaJsonBinding() {
-        PersonFixture person = new PersonFixture("Alice", 30);
+        Person person = new Person("Alice", 30);
         String rendered = assertInstanceOf(String.class, callInsideAgent(llm -> llm.query("{}", person)));
 
-        assertEquals(person, fromJson(rendered, PersonFixture.class));
+        assertEquals(person, fromJson(rendered, Person.class));
     }
 
     /**
@@ -449,8 +434,8 @@ public class LargeLanguageModelTests {
     @Test
     public void typedResponseDeserializedViaJsonBinding() {
         assertEquals(
-                new PersonFixture("Bob", 25),
-                callInsideAgent(llm -> llm.query("{\"name\":\"Bob\",\"age\":25}", PersonFixture.class)));
+                new Person("Bob", 25),
+                callInsideAgent(llm -> llm.query("{\"name\":\"Bob\",\"age\":25}", Person.class)));
     }
 
     /**
@@ -463,8 +448,8 @@ public class LargeLanguageModelTests {
     @Test
     public void typedVarargsResponseDeserializedViaJsonBinding() {
         assertEquals(
-                new PersonFixture("Bob", 25),
-                callInsideAgent(llm -> llm.query("{\"name\":\"{}\",\"age\":{}}", PersonFixture.class, "Bob", 25)));
+                new Person("Bob", 25),
+                callInsideAgent(llm -> llm.query("{\"name\":\"{}\",\"age\":{}}", Person.class, "Bob", 25)));
     }
 
     /**
@@ -485,7 +470,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void serviceErrorOnTypedOverloadPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, callInsideAgent(llm -> llm.query(TckPrompts.FAIL, PersonFixture.class)));
+        assertInstanceOf(LLMException.class, callInsideAgent(llm -> llm.query(TckPrompts.FAIL, Person.class)));
     }
 
     /**
@@ -508,8 +493,7 @@ public class LargeLanguageModelTests {
     @Test
     public void serviceErrorOnTypedVarargsOverloadPropagatesAsLlmException() {
         assertInstanceOf(
-                LLMException.class,
-                callInsideAgent(llm -> llm.query("{} fails", PersonFixture.class, TckPrompts.FAIL)));
+                LLMException.class, callInsideAgent(llm -> llm.query("{} fails", Person.class, TckPrompts.FAIL)));
     }
 
     /**
@@ -520,7 +504,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void typeConversionFailurePropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, callInsideAgent(llm -> llm.query("not json", PersonFixture.class)));
+        assertInstanceOf(LLMException.class, callInsideAgent(llm -> llm.query("not json", Person.class)));
     }
 
     /**
@@ -531,8 +515,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void typeConversionFailureOnTypedVarargsOverloadPropagatesAsLlmException() {
-        assertInstanceOf(
-                LLMException.class, callInsideAgent(llm -> llm.query("not json {}", PersonFixture.class, "x")));
+        assertInstanceOf(LLMException.class, callInsideAgent(llm -> llm.query("not json {}", Person.class, "x")));
     }
 
     @Inject
