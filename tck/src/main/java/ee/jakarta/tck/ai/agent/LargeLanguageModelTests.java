@@ -93,15 +93,15 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Carries one call to make on the facade from inside a workflow.
+     * Carries one call to make on the facade from inside an agent.
      *
      * @param call the call, given the agent's facade
      */
     public record LlmCallEvent(Function<LargeLanguageModel, Object> call) {}
 
     /**
-     * Makes the call an {@link LlmCallEvent} carries on its facade, inside the
-     * workflow the event starts, and records what the call returned or threw.
+     * Makes the call an {@link LlmCallEvent} carries on its facade and records
+     * what the call returned or threw.
      */
     @Agent
     @ApplicationScoped
@@ -522,13 +522,13 @@ public class LargeLanguageModelTests {
     LargeLanguageModel facade;
 
     /**
-     * The facade can be used outside a workflow context. A call made directly
-     * from the test, with no workflow running, returns the rendered prompt.
+     * The facade can be used outside an agent. A call made directly from the
+     * test returns the rendered prompt.
      *
      * <p>Specification section {@code llm-as-cdi-bean}.
      */
     @Test
-    public void facadeIsUsableOutsideWorkflowContext() {
+    public void facadeIsUsableOutsideAgent() {
         assertEquals("Hello Alice", facade.query("Hello {}", "Alice"));
     }
 

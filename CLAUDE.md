@@ -212,9 +212,10 @@ stereotype: `defaultScopeIsWorkflowScoped`,
   `LlmProbeAgent` until 2026-11-29). The event carries a `Function` rather than
   call data because the tests target exact overloads, including deliberately
   null arguments, which data could not tell apart. The one exception is
-  `facadeIsUsableOutsideWorkflowContext`, which calls it from the test method to
-  verify that the facade works outside a workflow, where the spec leaves
-  conversational state undefined (added 2026-11-22). Never use
+  `facadeIsUsableOutsideAgent` (`facadeIsUsableOutsideWorkflowContext` until
+  2026-11-29), which calls it from the test method to verify that the facade
+  works outside an agent, where the spec leaves conversational state undefined
+  (added 2026-11-22). Never use
   `TckPrompts.HISTORY` outside a workflow. Do not reintroduce a TCK-owned
   `LargeLanguageModel` anywhere — it would test the TCK instead of the
   implementation.
