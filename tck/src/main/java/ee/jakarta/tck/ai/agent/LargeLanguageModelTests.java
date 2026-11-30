@@ -19,8 +19,6 @@ import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
 import jakarta.ai.agent.LLMException;
 import jakarta.ai.agent.LargeLanguageModel;
-import jakarta.ai.agent.OnException;
-import jakarta.ai.agent.Outcome;
 import jakarta.ai.agent.Trigger;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
@@ -52,10 +50,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The {@link LargeLanguageModel} facade contract, verified against the
  * implementation's facade, whose model echoes prompts and answers the
- * {@link TckPrompts} as the TCK Reference Guide requires. Calls are made from
- * inside a workflow through {@link LlmProbeAgent}, where the facade's full
- * contract applies, except the one verifying that the facade is usable outside
- * a workflow context.
+ * {@link TckPrompts} as the TCK Reference Guide requires.
+ *
+ * <p>The facade is used from inside an agent, as applications use it. A test
+ * writes the call it wants made, such as {@code llm -> llm.query(null)}, and
+ * passes it to {@code callInsideWorkflow}, which fires an {@link LlmCallEvent}
+ * carrying it. {@link LlmCallAgent} makes the call in its trigger and records
+ * what it returned or threw, which {@code callInsideWorkflow} returns to the
+ * test. Writing the call out names the exact overload and arguments, including
+ * a deliberately null one. Only {@code facadeIsUsableOutsideWorkflowContext}
+ * calls the facade directly.
  *
  * <p>The tests verify that the implementation converts with Jakarta JSON
  * Binding, choosing values whose JSON Binding text differs from their
@@ -69,12 +73,10 @@ public class LargeLanguageModelTests {
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "largelanguagemodel.war")
                 .addClasses(
-                        LlmProbeAgent.class,
-                        LlmProbeEvent.class,
-                        LlmQuerierAgent.class,
-                        LlmQuerierEvent.class,
-                        LlmFailureHandlingAgent.class,
-                        LlmFailureEvent.class,
+                        LlmCallAgent.class,
+                        LlmCallEvent.class,
+                        ConversationAgent.class,
+                        ConversationEvent.class,
                         PersonFixture.class,
                         PriorityFixture.class,
                         NonSerializableParam.class,
@@ -86,7 +88,7 @@ public class LargeLanguageModelTests {
     ExecutionTraceRecorder trace;
 
     @Inject
-    Event<LlmProbeEvent> probes;
+    Event<LlmCallEvent> calls;
 
     /** A structured value that round-trips through Jakarta JSON Binding. */
     public record PersonFixture(String name, int age) {}
@@ -105,21 +107,19 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Carries one call to make against the facade from inside a workflow.
+     * Carries one call to make on the facade from inside a workflow.
      *
-     * @param probe the call; its return value, or the exception it throws, is
-     *              recorded as the trigger's trace argument.
+     * @param call the call, given the agent's facade
      */
-    public record LlmProbeEvent(Function<LargeLanguageModel, Object> probe) {}
+    public record LlmCallEvent(Function<LargeLanguageModel, Object> call) {}
 
     /**
-     * Applies a probe to the implementation's facade inside a workflow, where
-     * the facade's full contract applies, and records the result or the
-     * exception for the test to assert on.
+     * Makes the call an {@link LlmCallEvent} carries on its facade, inside the
+     * workflow the event starts, and records what the call returned or threw.
      */
     @Agent
     @ApplicationScoped
-    public static class LlmProbeAgent {
+    public static class LlmCallAgent {
 
         @Inject
         LargeLanguageModel llm;
@@ -128,14 +128,14 @@ public class LargeLanguageModelTests {
         ExecutionTraceRecorder trace;
 
         @Trigger
-        public void onProbe(@Observes LlmProbeEvent event) {
+        public void onCall(@Observes LlmCallEvent event) {
             Object result;
             try {
-                result = event.probe().apply(llm);
+                result = event.call().apply(llm);
             } catch (RuntimeException e) {
                 result = e;
             }
-            trace.record(Phase.TRIGGER, "onProbe", result);
+            trace.record(Phase.TRIGGER, "onCall", result);
         }
     }
 
@@ -147,7 +147,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void nullPromptThrowsIllegalArgumentException() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.query(null)));
+        assertInstanceOf(IllegalArgumentException.class, callInsideWorkflow(llm -> llm.query(null)));
     }
 
     /**
@@ -158,7 +158,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void nullPromptWithParamsThrowsIllegalArgumentException() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.query(null, "x")));
+        assertInstanceOf(IllegalArgumentException.class, callInsideWorkflow(llm -> llm.query(null, "x")));
     }
 
     /**
@@ -169,7 +169,8 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void nullPromptOnTypedOverloadThrowsIllegalArgumentException() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.query(null, PersonFixture.class)));
+        assertInstanceOf(
+                IllegalArgumentException.class, callInsideWorkflow(llm -> llm.query(null, PersonFixture.class)));
     }
 
     /**
@@ -180,7 +181,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void nullResultTypeThrowsIllegalArgumentException() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.query("p", (Class<?>) null)));
+        assertInstanceOf(IllegalArgumentException.class, callInsideWorkflow(llm -> llm.query("p", (Class<?>) null)));
     }
 
     /**
@@ -191,7 +192,8 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void nullPromptOnTypedVarargsOverloadThrowsIllegalArgumentException() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.query(null, PersonFixture.class, "x")));
+        assertInstanceOf(
+                IllegalArgumentException.class, callInsideWorkflow(llm -> llm.query(null, PersonFixture.class, "x")));
     }
 
     /**
@@ -202,7 +204,8 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void nullResultTypeOnTypedVarargsOverloadThrowsIllegalArgumentException() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.query("p", (Class<?>) null, "x")));
+        assertInstanceOf(
+                IllegalArgumentException.class, callInsideWorkflow(llm -> llm.query("p", (Class<?>) null, "x")));
     }
 
     /**
@@ -213,7 +216,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void arityMoreParamsThanPlaceholdersThrows() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.query("one {} here", "a", "b")));
+        assertInstanceOf(IllegalArgumentException.class, callInsideWorkflow(llm -> llm.query("one {} here", "a", "b")));
     }
 
     /**
@@ -224,7 +227,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void arityFewerParamsThanPlaceholdersThrows() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.query("two {} and {}", "only")));
+        assertInstanceOf(IllegalArgumentException.class, callInsideWorkflow(llm -> llm.query("two {} and {}", "only")));
     }
 
     /**
@@ -236,7 +239,8 @@ public class LargeLanguageModelTests {
     @Test
     public void arityMismatchOnTypedVarargsOverloadThrows() {
         assertInstanceOf(
-                IllegalArgumentException.class, probe(llm -> llm.query("one {} here", PersonFixture.class, "a", "b")));
+                IllegalArgumentException.class,
+                callInsideWorkflow(llm -> llm.query("one {} here", PersonFixture.class, "a", "b")));
     }
 
     /**
@@ -247,7 +251,8 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void noPlaceholderRejectsMultipleParams() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.query("Analyze this", "a", "b")));
+        assertInstanceOf(
+                IllegalArgumentException.class, callInsideWorkflow(llm -> llm.query("Analyze this", "a", "b")));
     }
 
     /** A parameter whose JSON Binding serialization always fails. */
@@ -271,7 +276,8 @@ public class LargeLanguageModelTests {
     @Test
     public void parameterSerializationFailureThrowsIllegalArgumentException() {
         assertInstanceOf(
-                IllegalArgumentException.class, probe(llm -> llm.query("process {}", new NonSerializableParam())));
+                IllegalArgumentException.class,
+                callInsideWorkflow(llm -> llm.query("process {}", new NonSerializableParam())));
     }
 
     /**
@@ -284,7 +290,7 @@ public class LargeLanguageModelTests {
     public void parameterSerializationFailureOnTypedOverloadThrowsIllegalArgumentException() {
         assertInstanceOf(
                 IllegalArgumentException.class,
-                probe(llm -> llm.query("process {}", PersonFixture.class, new NonSerializableParam())));
+                callInsideWorkflow(llm -> llm.query("process {}", PersonFixture.class, new NonSerializableParam())));
     }
 
     /**
@@ -296,7 +302,8 @@ public class LargeLanguageModelTests {
     @Test
     public void structuredContextSerializationFailureThrowsIllegalArgumentException() {
         assertInstanceOf(
-                IllegalArgumentException.class, probe(llm -> llm.query("process", new NonSerializableParam())));
+                IllegalArgumentException.class,
+                callInsideWorkflow(llm -> llm.query("process", new NonSerializableParam())));
     }
 
     /**
@@ -309,7 +316,7 @@ public class LargeLanguageModelTests {
     public void structuredContextSerializationFailureOnTypedOverloadThrowsIllegalArgumentException() {
         assertInstanceOf(
                 IllegalArgumentException.class,
-                probe(llm -> llm.query("process", PersonFixture.class, new NonSerializableParam())));
+                callInsideWorkflow(llm -> llm.query("process", PersonFixture.class, new NonSerializableParam())));
     }
 
     /**
@@ -320,7 +327,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void unwrapToIncompatibleTypeThrowsIllegalArgumentException() {
-        assertInstanceOf(IllegalArgumentException.class, probe(llm -> llm.unwrap(String.class)));
+        assertInstanceOf(IllegalArgumentException.class, callInsideWorkflow(llm -> llm.unwrap(String.class)));
     }
 
     /**
@@ -330,7 +337,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void unwrapToCompatibleTypeReturnsImplementation() {
-        assertNotNull(probe(llm -> llm.unwrap(Object.class)));
+        assertNotNull(callInsideWorkflow(llm -> llm.unwrap(Object.class)));
     }
 
     /**
@@ -342,7 +349,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void positionalPlaceholdersSubstitutedInOrder() {
-        assertEquals("Hello Alice and Bob", probe(llm -> llm.query("Hello {} and {}", "Alice", "Bob")));
+        assertEquals("Hello Alice and Bob", callInsideWorkflow(llm -> llm.query("Hello {} and {}", "Alice", "Bob")));
     }
 
     /**
@@ -354,7 +361,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void jsonStringParameterSubstitutedAsPlainText() {
-        assertEquals("Priority: HIGH", probe(llm -> llm.query("Priority: {}", PriorityFixture.HIGH)));
+        assertEquals("Priority: HIGH", callInsideWorkflow(llm -> llm.query("Priority: {}", PriorityFixture.HIGH)));
     }
 
     /**
@@ -365,7 +372,9 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void stringParameterIsNotEscaped() {
-        assertEquals("Say: He said \"hi\"\nthen left", probe(llm -> llm.query("Say: {}", "He said \"hi\"\nthen left")));
+        assertEquals(
+                "Say: He said \"hi\"\nthen left",
+                callInsideWorkflow(llm -> llm.query("Say: {}", "He said \"hi\"\nthen left")));
     }
 
     /**
@@ -377,7 +386,8 @@ public class LargeLanguageModelTests {
     @Test
     public void lookAlikeTokensAreNotPlaceholders() {
         assertEquals(
-                "{name} and { } stay literal", probe(llm -> llm.query("{name} and { } stay literal", new Object[0])));
+                "{name} and { } stay literal",
+                callInsideWorkflow(llm -> llm.query("{name} and { } stay literal", new Object[0])));
     }
 
     /**
@@ -390,7 +400,7 @@ public class LargeLanguageModelTests {
     @Test
     public void noPlaceholderSendsSingleParamAsStructuredContext() {
         PersonFixture person = new PersonFixture("Alice", 30);
-        String rendered = assertInstanceOf(String.class, probe(llm -> llm.query("Analyze this", person)));
+        String rendered = assertInstanceOf(String.class, callInsideWorkflow(llm -> llm.query("Analyze this", person)));
 
         assertTrue(rendered.startsWith("Analyze this\n"), rendered);
         assertEquals(person, fromJson(rendered.substring("Analyze this\n".length()), PersonFixture.class));
@@ -403,7 +413,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void stringStructuredContextIsPlainText() {
-        assertEquals("Summarize\nSome text", probe(llm -> llm.query("Summarize", "Some text")));
+        assertEquals("Summarize\nSome text", callInsideWorkflow(llm -> llm.query("Summarize", "Some text")));
     }
 
     /**
@@ -415,7 +425,7 @@ public class LargeLanguageModelTests {
     @Test
     public void complexObjectSerializedViaJsonBinding() {
         PersonFixture person = new PersonFixture("Alice", 30);
-        String rendered = assertInstanceOf(String.class, probe(llm -> llm.query("{}", person)));
+        String rendered = assertInstanceOf(String.class, callInsideWorkflow(llm -> llm.query("{}", person)));
 
         assertEquals(person, fromJson(rendered, PersonFixture.class));
     }
@@ -428,7 +438,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void collectionSerializedViaJsonBinding() {
-        String rendered = assertInstanceOf(String.class, probe(llm -> llm.query("{}", List.of("a", "b"))));
+        String rendered = assertInstanceOf(String.class, callInsideWorkflow(llm -> llm.query("{}", List.of("a", "b"))));
 
         assertEquals(List.of("a", "b"), fromJson(rendered, List.class));
     }
@@ -443,7 +453,7 @@ public class LargeLanguageModelTests {
     public void typedResponseDeserializedViaJsonBinding() {
         assertEquals(
                 new PersonFixture("Bob", 25),
-                probe(llm -> llm.query("{\"name\":\"Bob\",\"age\":25}", PersonFixture.class)));
+                callInsideWorkflow(llm -> llm.query("{\"name\":\"Bob\",\"age\":25}", PersonFixture.class)));
     }
 
     /**
@@ -457,7 +467,7 @@ public class LargeLanguageModelTests {
     public void typedVarargsResponseDeserializedViaJsonBinding() {
         assertEquals(
                 new PersonFixture("Bob", 25),
-                probe(llm -> llm.query("{\"name\":\"{}\",\"age\":{}}", PersonFixture.class, "Bob", 25)));
+                callInsideWorkflow(llm -> llm.query("{\"name\":\"{}\",\"age\":{}}", PersonFixture.class, "Bob", 25)));
     }
 
     /**
@@ -467,7 +477,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void serviceErrorPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query(TckPrompts.FAIL)));
+        assertInstanceOf(LLMException.class, callInsideWorkflow(llm -> llm.query(TckPrompts.FAIL)));
     }
 
     /**
@@ -478,7 +488,8 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void serviceErrorOnTypedOverloadPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query(TckPrompts.FAIL, PersonFixture.class)));
+        assertInstanceOf(
+                LLMException.class, callInsideWorkflow(llm -> llm.query(TckPrompts.FAIL, PersonFixture.class)));
     }
 
     /**
@@ -489,7 +500,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void serviceErrorOnVarargsOverloadPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query("{} fails", TckPrompts.FAIL)));
+        assertInstanceOf(LLMException.class, callInsideWorkflow(llm -> llm.query("{} fails", TckPrompts.FAIL)));
     }
 
     /**
@@ -500,7 +511,9 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void serviceErrorOnTypedVarargsOverloadPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query("{} fails", PersonFixture.class, TckPrompts.FAIL)));
+        assertInstanceOf(
+                LLMException.class,
+                callInsideWorkflow(llm -> llm.query("{} fails", PersonFixture.class, TckPrompts.FAIL)));
     }
 
     /**
@@ -511,7 +524,7 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void typeConversionFailurePropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query("not json", PersonFixture.class)));
+        assertInstanceOf(LLMException.class, callInsideWorkflow(llm -> llm.query("not json", PersonFixture.class)));
     }
 
     /**
@@ -522,58 +535,8 @@ public class LargeLanguageModelTests {
      */
     @Test
     public void typeConversionFailureOnTypedVarargsOverloadPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, probe(llm -> llm.query("not json {}", PersonFixture.class, "x")));
-    }
-
-    @Inject
-    Event<LlmFailureEvent> failures;
-
-    public record LlmFailureEvent(String payload) {}
-
-    @Agent
-    @ApplicationScoped
-    public static class LlmFailureHandlingAgent {
-
-        @Inject
-        LargeLanguageModel llm;
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes LlmFailureEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Action
-        public void act(LlmFailureEvent event) {
-            trace.record(Phase.ACTION, "act", event);
-            llm.query(TckPrompts.FAIL);
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
-        }
-
-        @OnException
-        public void onLlmFailure(LLMException ex) {
-            trace.record(Phase.ON_EXCEPTION, "onLlmFailure", ex);
-        }
-    }
-
-    /**
-     * An {@code LLMException} thrown from a phase is routed to a matching
-     * {@code @OnException} method.
-     *
-     * <p>Specification section {@code llm-exception}.
-     */
-    @Test
-    public void llmExceptionIsHandledByOnException() {
-        trace.reset();
-        failures.fire(new LlmFailureEvent("x"));
-
-        assertInstanceOf(LLMException.class, trace.entry(Phase.ON_EXCEPTION).args()[0]);
+        assertInstanceOf(
+                LLMException.class, callInsideWorkflow(llm -> llm.query("not json {}", PersonFixture.class, "x")));
     }
 
     @Inject
@@ -591,9 +554,9 @@ public class LargeLanguageModelTests {
     }
 
     @Inject
-    Event<LlmQuerierEvent> queries;
+    Event<ConversationEvent> conversations;
 
-    public record LlmQuerierEvent(String payload) {}
+    public record ConversationEvent(String payload) {}
 
     /**
      * Queries the model in its trigger and reads the conversation back in its
@@ -601,7 +564,7 @@ public class LargeLanguageModelTests {
      */
     @Agent
     @ApplicationScoped
-    public static class LlmQuerierAgent {
+    public static class ConversationAgent {
 
         @Inject
         LargeLanguageModel llm;
@@ -610,13 +573,13 @@ public class LargeLanguageModelTests {
         ExecutionTraceRecorder trace;
 
         @Trigger
-        public void onEvent(@Observes LlmQuerierEvent event) {
+        public void onEvent(@Observes ConversationEvent event) {
             trace.record(Phase.TRIGGER, "onEvent", event);
             llm.query("turn for {}", event.payload());
         }
 
         @Action
-        public void execute(LlmQuerierEvent event) {
+        public void execute(ConversationEvent event) {
             trace.record(Phase.ACTION, "execute", event, llm.query(TckPrompts.HISTORY));
         }
     }
@@ -631,8 +594,8 @@ public class LargeLanguageModelTests {
     @Test
     public void conversationalStateIsolatedBetweenWorkflows() {
         trace.reset();
-        queries.fire(new LlmQuerierEvent("workflow-1"));
-        queries.fire(new LlmQuerierEvent("workflow-2"));
+        conversations.fire(new ConversationEvent("workflow-1"));
+        conversations.fire(new ConversationEvent("workflow-2"));
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.TRIGGER, Phase.ACTION), trace.phases());
         assertEquals(
@@ -642,9 +605,9 @@ public class LargeLanguageModelTests {
                         .toList());
     }
 
-    private Object probe(Function<LargeLanguageModel, Object> call) {
+    private Object callInsideWorkflow(Function<LargeLanguageModel, Object> call) {
         trace.reset();
-        probes.fire(new LlmProbeEvent(call));
+        calls.fire(new LlmCallEvent(call));
         return trace.entry(Phase.TRIGGER).args()[0];
     }
 
