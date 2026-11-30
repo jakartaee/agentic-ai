@@ -100,7 +100,7 @@ the root package `ee.jakarta.tck.ai.agent` — `InterceptorsTests` (named
 `WorkflowTerminationTests`, `WorkflowContextTests` (a workflow started by an
 event fired from inside another keeps its own context, added 2026-11-29),
 `OnExceptionTests`, `ValidationTests`, `InheritedMethodsTests`,
-`LargeLanguageModelTests`, the nine one-archive deployment-error classes, and
+`LargeLanguageModelTests`, the eleven one-archive deployment-error classes, and
 `SignatureTests` (with the generated `.sig` beside it). Fixtures (agents,
 events, recorders) are `public static` nested classes and records inside the
 test class that uses them (since 2026-11-23, for readability; before that they
@@ -145,7 +145,9 @@ the case its agent shows, so it sorts beside that section:
 `ExecutionOrderMixedOrderingTests`, `ExecutionOrderMixedPriorityTests`,
 `OnePhasePerMethodTests`, `TriggerCardinalityZeroTests`,
 `TriggerCardinalityTwoTests`, `TriggerInvocationTwoEventsTests` and
-`OutcomeCardinalityTwoTests` (all `DeploymentError…Tests` until 2026-11-29). The
+`OutcomeCardinalityTwoTests` (all `DeploymentError…Tests` until 2026-11-29),
+plus `TriggerCardinalityInheritedTests` and `OutcomeCardinalityInheritedTests`
+(added 2026-11-29, an inherited phase method plus a declared one). The
 `@ShouldThrowException` on the deployment and the `…IsRejected` method name mark
 them. They stay separate classes rather than joining their section class: a
 broken agent nested in a section class would be deployed in that class's valid

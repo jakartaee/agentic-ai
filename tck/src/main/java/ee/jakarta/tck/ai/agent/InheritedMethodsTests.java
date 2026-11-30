@@ -16,6 +16,7 @@ import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder.Phase;
 import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
+import jakarta.ai.agent.Outcome;
 import jakarta.ai.agent.Trigger;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
@@ -37,8 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * TCK coverage for phase-method inheritance. A phase method declared on a
- * superclass is inherited and participates in the workflow, while an
- * unannotated override does not participate.
+ * superclass is inherited and participates in the workflow, an unannotated
+ * override does not participate, and an annotated override replaces the
+ * inherited phase rather than adding a second one.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
  * because {@code @BeforeEach} does not run reliably between methods of an
@@ -56,7 +58,10 @@ public class InheritedMethodsTests {
                         InheritingAgent.class,
                         InheritEvent.class,
                         OverridingAgent.class,
-                        OverrideEvent.class)
+                        OverrideEvent.class,
+                        BaseTriggerOutcomeAgent.class,
+                        ReannotatingAgent.class,
+                        ReannotateEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
@@ -148,5 +153,67 @@ public class InheritedMethodsTests {
         overrideEvents.fire(new OverrideEvent("input"));
 
         assertEquals(List.of(Phase.TRIGGER), trace.phases());
+    }
+
+    @Inject
+    Event<ReannotateEvent> reannotateEvents;
+
+    public record ReannotateEvent(String payload) {}
+
+    /**
+     * Superclass, not itself an {@code @Agent}, that declares a
+     * {@code @Trigger} and an {@code @Outcome}.
+     */
+    public static class BaseTriggerOutcomeAgent {
+
+        @Inject
+        protected ExecutionTraceRecorder trace;
+
+        @Trigger
+        public void onEvent(@Observes ReannotateEvent event) {
+            trace.record(Phase.TRIGGER, "baseOnEvent", event);
+        }
+
+        @Outcome
+        public void finish() {
+            trace.record(Phase.OUTCOME, "baseFinish");
+        }
+    }
+
+    /**
+     * Overrides the inherited trigger and outcome and re-applies their
+     * annotations, so it still has one of each.
+     */
+    @Agent
+    @ApplicationScoped
+    public static class ReannotatingAgent extends BaseTriggerOutcomeAgent {
+
+        @Override
+        @Trigger
+        public void onEvent(@Observes ReannotateEvent event) {
+            trace.record(Phase.TRIGGER, "onEvent", event);
+        }
+
+        @Override
+        @Outcome
+        public void finish() {
+            trace.record(Phase.OUTCOME, "finish");
+        }
+    }
+
+    /**
+     * An annotated override of an inherited {@code @Trigger} or
+     * {@code @Outcome} replaces it rather than adding a second one, so the
+     * agent deploys and each override runs once.
+     *
+     * <p>Specification sections {@code inherited-methods},
+     * {@code trigger-cardinality} and {@code outcome-cardinality}.
+     */
+    @Test
+    public void reannotatedOverridesReplaceInheritedPhases() {
+        trace.reset();
+        reannotateEvents.fire(new ReannotateEvent("input"));
+
+        assertEquals(List.of("onEvent", "finish"), trace.methodNames());
     }
 }
