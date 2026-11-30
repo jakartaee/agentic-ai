@@ -360,16 +360,17 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Look-alike tokens ({@code {name}}, {@code { }}) are literal prompt text,
-     * not placeholders.
+     * Only the exact token {@code {}} is a placeholder. Other brace usage, such
+     * as {@code {name}} or {@code { }}, remains literal prompt text while the
+     * {@code {}} beside it is substituted.
      *
      * <p>Specification section {@code prompt-construction}.
      */
     @Test
-    public void lookAlikeTokensAreNotPlaceholders() {
+    public void otherBracesAreLiteralPromptText() {
         assertEquals(
-                "{name} and { } stay literal",
-                callInsideAgent(llm -> llm.query("{name} and { } stay literal", new Object[0])));
+                "{name} and { } stay, x is substituted",
+                callInsideAgent(llm -> llm.query("{name} and { } stay, {} is substituted", "x")));
     }
 
     /**
