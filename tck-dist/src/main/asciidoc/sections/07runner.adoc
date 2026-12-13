@@ -72,3 +72,11 @@ expected.
 For such an adapter, register an Arquillian `DeploymentExceptionTransformer` in
 the same `LoadableExtension` that maps the failure back to
 `DeploymentException`, as runners for the CDI TCK do.
+
+=== Setting up the model
+
+The tests use the `LargeLanguageModel` your implementation provides on the Test
+Server, so the model behind it must answer as <<model-behind-the-facade>>
+specifies before the TCK runs.
+This is configuration of the Test Server rather than of the runner project, and
+how to do it depends on your implementation.

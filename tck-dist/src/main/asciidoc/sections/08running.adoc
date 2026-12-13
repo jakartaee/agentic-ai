@@ -1,6 +1,7 @@
 == Running the TCK
 
-With the runner configured, the TCK runs as part of the Maven test lifecycle:
+With the runner configured and the model set up as <<Setting up the model>>
+describes, the TCK runs as part of the Maven test lifecycle:
 
 [source,sh]
 ----

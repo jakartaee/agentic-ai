@@ -3,7 +3,9 @@
     Starter runner for the Jakarta Agentic AI TCK. Copy this project, then
     complete the two TODO items: the Arquillian container adapter for your
     runtime (below) and its connection settings
-    (src/test/resources/arquillian.xml).
+    (src/test/resources/arquillian.xml). The runtime itself must also have the
+    model behind its LargeLanguageModel set up as the TCK Reference Guide's
+    section "The model behind LargeLanguageModel" specifies.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
