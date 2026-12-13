@@ -2,7 +2,7 @@ name: Deploy site
 
 # index.html is assembled at deploy time by build-site.py, which wraps
 # content.html in the jakarta.ee chrome. Building here rather than by hand means
-# an edit to content.html always reaches the published homepage; when the file
+# an edit to content.html always reaches the published homepage. When the file
 # was generated locally and committed, an edit that skipped the regeneration
 # step silently never shipped.
 on:
@@ -59,10 +59,10 @@ jobs:
 
       - uses: actions/configure-pages@v6
 
-      # build-site.py and content.html are build-time inputs; index.html embeds
-      # content.html and nothing at runtime consumes either. Drop them so the
-      # served artifact is index.html, assets/ and tutorial/ only. .git, .github
-      # and dotfiles are excluded by the upload action.
+      # build-site.py and content.html are build-time inputs. Once index.html
+      # embeds content.html, nothing at runtime consumes either. Drop them so
+      # the served artifact is index.html, assets/ and tutorial/ only. .git,
+      # .github and dotfiles are excluded by the upload action.
       - name: Drop build-time sources from the artifact
         run: rm -f build-site.py content.html
       - uses: actions/upload-pages-artifact@v5

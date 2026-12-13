@@ -236,7 +236,7 @@ dynamically at runtime.</li>
 <li>A <strong>Decision can end the workflow</strong> (by returning
 <code>false</code>, <code>null</code> or <code>Result(false, ...)</code>) — the
 remaining phases and the Outcome do <strong>not</strong> run.</li>
-<li><strong>Outcome</strong> marks the successful end of the workflow; after it,
+<li><strong>Outcome</strong> marks the successful end of the workflow. After it,
 the runtime destroys the workflow context.</li>
 <li><strong>Data flows between phases by type</strong>: whatever a phase returns
 becomes available as a parameter of later phases (type-based injection, no
@@ -352,14 +352,14 @@ model</a>.</p>
 <p>The lifecycle is <code>Trigger → Decision* → Action* → Outcome</code>, with
 <code>OnException</code> cutting across every phase:</p>
 <ul>
-<li><code>@Trigger</code> — the single entry point; a CDI event observer that
+<li><code>@Trigger</code> — the single entry point, a CDI event observer that
   starts the workflow.</li>
-<li><code>@Decision</code> — optional gate(s); returning
+<li><code>@Decision</code> — optional gate(s). Returning
   <code>false</code>/<code>null</code>/<code>Result(false, …)</code> ends the
   workflow early.</li>
 <li><code>@Action</code> — optional step(s) that do the work (usually an LLM
   call).</li>
-<li><code>@Outcome</code> — the successful end; afterwards the runtime destroys
+<li><code>@Outcome</code> — the successful end. Afterwards the runtime destroys
   the workflow context.</li>
 <li><code>@OnException</code> — recovery: return normally to continue, rethrow
   to stop.</li>
@@ -385,7 +385,7 @@ target="_blank" rel="noopener">Read the specification → scopes</a>.</p>
 <h2>The LargeLanguageModel facade</h2>
 <p><code>LargeLanguageModel</code> is the simple interface an agent injects to
 talk to an LLM. <code>query(...)</code> takes a prompt with <code>{}</code>
-placeholders and returns text; an overload maps the response to a typed object
+placeholders and returns text. An overload maps the response to a typed object
 via JSON-B. If the facade does not expose something you need,
 <code>unwrap(...)</code> reaches the underlying implementation. <a
 href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#llm-integration"
@@ -437,7 +437,7 @@ properties, or from environment variables. All keys have the
 </tr>
 <tr>
 <td><code>model</code></td>
-<td>Ollama default <code>gemma</code>; Anthropic/Vertex default
+<td>Ollama default <code>gemma</code>, Anthropic/Vertex default
   <code>claude-sonnet-4-6</code></td>
 </tr>
 <tr>
@@ -458,8 +458,8 @@ properties, or from environment variables. All keys have the
 </tr>
 <tr>
 <td><code>vertex.region</code></td>
-<td>or the <code>CLOUD_ML_REGION</code> env var; default
-  <code>global</code></td>
+<td>or the <code>CLOUD_ML_REGION</code> env var (default
+  <code>global</code>)</td>
 </tr>
 <tr>
 <td><code>max-tokens</code></td>
@@ -482,7 +482,7 @@ exactly which key/env var to set — fail fast with a diagnosis.</li>
 
 <h2>The backends</h2>
 <ul>
-<li><strong>Ollama</strong> — local models over HTTP; the <strong>no-API-key,
+<li><strong>Ollama</strong> — local models over HTTP, the <strong>no-API-key,
 zero-cost</strong> option for offline demos (the ask-agent example uses
 <code>gemma3:4b</code>). Set <code>provider=ollama</code> and, if needed,
 <code>ollama.base-url</code>.</li>
@@ -491,14 +491,14 @@ key via <code>anthropic.api-key</code> or the <code>ANTHROPIC_API_KEY</code> env
 var (export it in the same shell that starts the domain — the server inherits
 its environment). When a <code>system</code> prompt is configured, Payara sends
 it with prompt caching so the stable prefix is reused across the workflow's
-phases, cutting cost and latency; note that Claude only caches prefixes above a
+phases, cutting cost and latency. Note that Claude only caches prefixes above a
 minimum size, so short system prompts simply do not cache (silently — it is not
 an error).</li>
 <li><strong>Vertex</strong> — Claude served by Google Vertex AI: same model
 family, GCP authentication and billing (<code>vertex.project-id</code> +
 <code>vertex.region</code> instead of an API key).</li>
 <li><strong>none</strong> (default) — an inert backend that returns a fixed
-response; it lets you deploy and exercise the workflow before wiring a real
+response. It lets you deploy and exercise the workflow before wiring a real
 provider.</li>
 </ul>
 <p>If you ever need something the Agentic AI facade does not expose,
@@ -508,12 +508,12 @@ provider.</li>
 
 <section class="chapter" id="ch-4" data-num="4">
 <h1>The Examples</h1>
-<p>Three examples, three levels: the <strong>ask agent</strong> teaches the
-programming model; the <strong>customer inquiry intake</strong> example runs a
+<p>Three examples, three levels. The <strong>ask agent</strong> teaches the
+programming model. The <strong>customer inquiry intake</strong> example runs a
 short multi-phase pipeline inside one agent — four actions and two decisions
 wired together by parameter type, with declarative validation on the trigger,
-typed LLM output and an <code>@OnException</code> fallback for an LLM outage;
-and the <strong>Lesson Builder</strong> raises the bar to <strong>two agents
+typed LLM output and an <code>@OnException</code> fallback for an LLM outage.
+The <strong>Lesson Builder</strong> raises the bar to <strong>two agents
 chained by a CDI event</strong>, with the human editing and approving in
 between.</p>
 
@@ -522,7 +522,7 @@ href="https://github.com/jakartaee/agentic-ai/tree/main/examples"
 target="_blank" rel="noopener"><code>examples/</code></a> directory of the
 Jakarta Agentic AI repository — the single place where all examples are
 maintained. This chapter explains what each one teaches and the design ideas
-behind it; for the full source, configuration and run instructions, follow the
+behind it. For the full source, configuration and run instructions, follow the
 <strong>Source</strong> link on each example.</p>
 
 <blockquote>
@@ -606,7 +606,7 @@ never starts on an empty question — the declarative version of the manual
 null/blank check sketched in the earlier chapters.</li>
 <li><strong>Nothing is passed between phases by hand</strong> — the runtime
 invokes each phase and fills its parameters by type. <code>Question</code>
-matches the triggering event; <code>Answer</code> matches what
+matches the triggering event, and <code>Answer</code> matches what
 <code>@Action</code> returned, which is how <code>@Outcome</code> receives
 it.</li>
 <li><strong>A <code>@Decision</code> says whether the workflow
@@ -625,13 +625,13 @@ href="https://github.com/jakartaee/agentic-ai/tree/main/examples/customer-inquir
 target="_blank" rel="noopener">examples/customer-inquiry-intake</a></p>
 <p><strong>A realistic multi-phase pipeline behind a customer contact
 form.</strong> The customer types what they have — even just the message — and
-clicks <strong>Prepare inquiry</strong>; the agent runs a short pipeline
+clicks <strong>Prepare inquiry</strong>. The agent runs a short pipeline
 end-to-end (pulling the sender's name and email out of the message when they
 aren't already filled in, inferring the sender's company from the business-email
 domain, picking a routing category, drafting a subject line, and rewriting the
 message in a tone that matches that category) and the customer reviews the
 prepared record before confirming.</p>
-<p>The whole agent fits in one class — four actions, two decisions; the runtime
+<p>The whole agent fits in one class — four actions, two decisions. The runtime
 chains the phases by matching each method's parameters by type:</p>
 <pre><code class="language-java">@Agent
 public class IntakeAgent {
@@ -641,7 +641,7 @@ public class IntakeAgent {
     // drop junk submissions before any LLM call
     @Decision boolean looksLikeRealInquiry(IntakeRequest r) { /* ... */ }
 
-    // fill in missing name/email; infer company from the email domain
+    // fill in missing name/email, then infer company from the email domain
     @Action Identity enrichIdentity(IntakeRequest r) { /* ... */ }
 
     // pick which team should handle it
@@ -788,7 +788,7 @@ public class CatalogAgent {
 <li><strong>A back-end task triggered by an event.</strong>
 <code>CatalogAgent</code> runs because a lesson was published — it observes
 <code>LessonPublished</code> as its <code>@Trigger</code>. Nothing orchestrates
-the two agents; the teacher's edit-and-publish is the step between their
+the two agents. The teacher's edit-and-publish is the step between their
 workflows, and each has its own LLM conversation.</li>
 <li><strong>Explicit order.</strong> Both agents number their phases with
 <code>order = N</code>, and once one phase declares an order, all must.
@@ -796,7 +796,7 @@ workflows, and each has its own LLM conversation.</li>
 <code>CatalogAgent</code> extends the pattern to its decisions, so the two
 checks sit at 2 and 3 between the actions.</li>
 <li><strong>Conversational memory.</strong> <code>writeConclusion</code> sends
-no material and has no <code>{}</code>; its prompt refers to "the intro and quiz
+no material and has no <code>{}</code>. Its prompt refers to "the intro and quiz
 you just produced", which the per-workflow conversation still holds.
 <code>describe</code> uses the same trick to write its abstract from the earlier
 phases' context.</li>
