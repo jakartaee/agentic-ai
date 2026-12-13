@@ -10,7 +10,6 @@
 :APIPackage: jakarta.ai.agent
 
 :APISpecSite: https://jakarta.ee/specifications/agentic-ai/
-:APIEclipseSite: https://projects.eclipse.org/projects/ee4j.agentic-ai
 :APIGitSite: https://github.com/jakartaee/agentic-ai
 
 :TCKTestPlatform: JUnit 5
@@ -46,5 +45,3 @@ include::sections/09challenge.adoc[]
 include::sections/10certification.adoc[]
 
 include::sections/11rules.adoc[]
-
-include::sections/12links.adoc[]
