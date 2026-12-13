@@ -34,7 +34,7 @@ jobs:
       # outage -- deploy-pages only replaces the live site on success, so the
       # last good deployment keeps serving and this costs a re-run. Falling back
       # would instead publish silently stale chrome behind a green tick, and
-      # would hide the one event worth acting on: a slice failure means
+      # would hide the one event worth acting on, a slice failure, which means
       # jakarta.ee restructured and the patterns below no longer match.
       - name: Assemble index.html from the jakarta.ee shell
         run: |
@@ -44,7 +44,7 @@ jobs:
           if ! curl -fsSL --max-time 30 --retry 3 --retry-delay 5 \
                  https://jakarta.ee/specifications/agentic-ai/1.0/ -o "$shell"; then
             message="jakarta.ee did not respond after 3 attempts."
-            message+=" The published site is unchanged; re-run this workflow once jakarta.ee is reachable."
+            message+=" The published site is unchanged. Re-run this workflow once jakarta.ee is reachable."
             echo "::error title=Could not fetch the jakarta.ee shell::${message}"
             exit 1
           fi

@@ -123,7 +123,7 @@ page = f"""<!DOCTYPE html>
   </div>
 </header>
 
-<main>
+<main id="content">
   <div class="container">
 {CONTENT.read_text(encoding='utf-8')}
   </div>
