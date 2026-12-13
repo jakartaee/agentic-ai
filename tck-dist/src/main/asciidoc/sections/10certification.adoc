@@ -19,13 +19,6 @@ Certification requests are tracked as issues labeled `certification` in the
 {ExistingCertifications}[specification repository].
 File one with the
 {RequestCertification}[Compatibility Certification Request issue template].
-It asks for the organization, the product and its version, the specification and
-TCK versions, the SHA-256 checksum of the TCK distribution zip, a public link to
-the results summary, the Java runtime and environment used, acceptance of the
-{licenseURL}[{license}] and an attestation that all TCK requirements, including
-the rules in <<Rules for {APILongName} Products>>, have been met.
-
-The template's _Additional specification certification requirements_ field
-asks for anything this guide requires beyond those items.
-For {APILongName}, state there that the model behind `LargeLanguageModel`
-answered as <<model-behind-the-facade>> specifies.
+In its _Additional specification certification requirements_ field, state that
+the model behind `LargeLanguageModel` answered as <<model-behind-the-facade>>
+specifies.

@@ -2,9 +2,7 @@
 
 == Creating a TCK Runner
 
-A small Maven project controls the TCK's lifecycle. It declares the TCK and your
-Arquillian adapter as dependencies and lets Surefire discover the tests inside
-the TCK jar.
+A small Maven project controls the TCK's lifecycle.
 The `starter/` directory of the distribution is such a project.
 Copy it and complete the two `TODO` items.
 

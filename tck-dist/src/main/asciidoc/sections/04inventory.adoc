@@ -15,7 +15,6 @@ Only a final release can be used to certify.
 Once the Jakarta EE Specification Committee approves a final release, it
 publishes a signed copy under `download.eclipse.org/jakartaee/agentic-ai/`,
 which the specification page links.
-The source is in the {APIGitSite}[specification repository].
 
 === The TCK Environment
 
@@ -39,18 +38,17 @@ agentic-ai-tck-{TCKVersion}/
 ----
 
 * `artifacts/` holds the TCK jar and its sources, the parent pom the jar's own
-  pom refers to, a reference copy of the API signature file, and a script that
-  installs the jar and pom into a local Maven repository.
+  pom refers to, a reference copy of the API signature file (the signature test
+  uses the copy inside the jar), and a script that installs the jar and pom into
+  a local Maven repository.
 * `docs/` holds this guide.
 * `starter/` is a minimal Maven project that runs the TCK once an Arquillian
   adapter is configured.
 * `LICENSE` is the {license}.
 
-=== A Quick Tour of the TCK Artifacts
+=== The TCK jar
 
-==== What is included
-
-The TCK jar contains the following packages:
+The TCK jar contains two packages:
 
 `ee.jakarta.tck.ai.agent`:: The tests, one class per specification section:
 interceptors, agent scopes and lifecycle callbacks, event observation,
@@ -67,17 +65,3 @@ workflows, and a helper that searches an exception's cause chain.
 
 Every test's documentation states what it verifies and names, by its anchor,
 the specification section whose assertions it verifies.
-
-==== API signature file
-
-`artifacts/jakarta.ai.agent.sig_{APIVersion}` records the public signature of
-the `{APIPackage}` package for this release.
-It is included for reference.
-The copy the signature test uses is inside the TCK jar.
-
-==== What is not included
-
-The TCK uses but does not provide a Jakarta EE runtime, an Arquillian adapter or
-an implementation of {APILongName}.
-Setting up a runner project that supplies these is described in
-<<Creating a TCK Runner>>.
