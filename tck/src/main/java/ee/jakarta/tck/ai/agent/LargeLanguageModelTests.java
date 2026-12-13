@@ -50,8 +50,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Large language model integration (specification section <em>Large Language
  * Model Integration</em>). The tests call the implementation's own
- * {@link LargeLanguageModel} facade. For certification, the model behind it
- * must meet the requirements in the TCK Reference Guide.
+ * {@link LargeLanguageModel} facade. During the run, the model behind it must
+ * answer as the TCK Reference Guide's section "The model behind
+ * LargeLanguageModel" specifies, under "TCK Test Requirements", recognizing
+ * the tokens in {@link TckPrompts}.
  */
 @ExtendWith(ArquillianExtension.class)
 public class LargeLanguageModelTests {
