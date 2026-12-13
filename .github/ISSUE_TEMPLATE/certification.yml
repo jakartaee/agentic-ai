@@ -37,7 +37,9 @@ body:
       required: true
     attributes:
       label: Technology Compatibility Kit (TCK)
-      description: TCK version and download URL
+      description: |
+        TCK version and download URL.
+        Example: `1.0.0, https://download.eclipse.org/jakartaee/agentic-ai/1.0/agentic-ai-tck-1.0.0.zip`
   - type: input
     id: tckSHA
     validations:
@@ -46,7 +48,7 @@ body:
       label: TCK SHA-256 fingerprint
       description: |
         Checksum of the TCK distribution zip (not of the TCK jar on Maven Central).
-        Example: `shasum -a 256 agentic-ai-tck-1.0.0-dist.zip`
+        Example: `shasum -a 256 agentic-ai-tck-1.0.0.zip`
   - type: textarea
     id: tckResults
     validations:

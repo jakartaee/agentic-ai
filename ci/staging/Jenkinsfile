@@ -117,7 +117,7 @@ pipeline {
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'api/target/reports/**/*,spec/target/generated-docs/**/*,tck-dist/target/*-dist.zip',
+                    archiveArtifacts artifacts: 'api/target/reports/**/*,spec/target/generated-docs/**/*,tck-dist/target/agentic-ai-tck-*.zip',
                             fingerprint: true,
                             allowEmptyArchive: true
                 }
@@ -190,7 +190,7 @@ pipeline {
                         # copies both to download.eclipse.org. Attaching them
                         # here already makes a staged version available to
                         # implementations before it is released.
-                        TCK_ZIP="agentic-ai-tck-${RELEASE_VERSION}-dist.zip"
+                        TCK_ZIP="agentic-ai-tck-${RELEASE_VERSION}.zip"
                         cp "tck-dist/target/${TCK_ZIP}" "release-assets/${TCK_ZIP}"
                         (cd release-assets && sha256sum "${TCK_ZIP}" > "${TCK_ZIP}.sha256")
 

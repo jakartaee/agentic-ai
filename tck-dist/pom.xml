@@ -143,7 +143,12 @@
                             <descriptors>
                                 <descriptor>src/main/assembly/assembly.xml</descriptor>
                             </descriptors>
+                            <!-- Named {spec}-tck-x.y.z.zip, as the Spec
+                                 Committee's release review prefers. The zip
+                                 is never deployed, so it is not attached. -->
                             <finalName>agentic-ai-tck-${project.version}</finalName>
+                            <appendAssemblyId>false</appendAssemblyId>
+                            <attach>false</attach>
                         </configuration>
                     </execution>
                 </executions>

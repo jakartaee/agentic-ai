@@ -94,7 +94,7 @@ pipeline {
                             # Take the zip the staging job attached to the
                             # release, the bytes implementations certified
                             # against, rather than rebuilding it.
-                            TCK_ZIP="agentic-ai-tck-${RELEASE_VERSION}-dist.zip"
+                            TCK_ZIP="agentic-ai-tck-${RELEASE_VERSION}.zip"
                             rm -rf tck-download && mkdir tck-download
                             for name in "$TCK_ZIP" "$TCK_ZIP.sha256"; do
                                 url="$(python3 -c '

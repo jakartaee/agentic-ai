@@ -69,14 +69,15 @@ pipeline {
                         // The EFTL TCK distribution the build just made, so
                         // implementations can try the zip they will certify
                         // with before it is released. Each run replaces the
-                        // last. The files are copied under temporary names and
-                        // then renamed, so a download in progress never sees a
-                        // partly written zip.
+                        // last, and removes any other file there, such as a zip
+                        // under an earlier name. The files are copied under
+                        // temporary names and then renamed, so a download in
+                        // progress never sees a partly written zip.
                         withEnv(["TCK_VERSION=${currentVersion}"]) {
                             sshagent(['projects-storage.eclipse.org-bot-ssh']) {
                                 sh '''
                                     set -eu
-                                    TCK_ZIP="agentic-ai-tck-${TCK_VERSION}-dist.zip"
+                                    TCK_ZIP="agentic-ai-tck-${TCK_VERSION}.zip"
                                     HOST="genie.agentic-ai@projects-storage.eclipse.org"
                                     TARGET="/home/data/httpd/download.eclipse.org/agentic-ai/${TCK_VERSION}"
 
@@ -87,7 +88,9 @@ pipeline {
                                         "$HOST:${TARGET}/${TCK_ZIP}.sha256.part"
                                     ssh -o BatchMode=yes "$HOST" "cd '${TARGET}' && \\
                                         mv -f '${TCK_ZIP}.part' '${TCK_ZIP}' && \\
-                                        mv -f '${TCK_ZIP}.sha256.part' '${TCK_ZIP}.sha256'"
+                                        mv -f '${TCK_ZIP}.sha256.part' '${TCK_ZIP}.sha256' && \\
+                                        find . -maxdepth 1 -type f ! -name '${TCK_ZIP}' \\
+                                            ! -name '${TCK_ZIP}.sha256' -delete"
                                     echo "Published" \\
                                         "https://download.eclipse.org/agentic-ai/${TCK_VERSION}/${TCK_ZIP}"
                                 '''

@@ -21,8 +21,8 @@ together with the modules it depends on, from the repository root:
 mvn --projects tck-dist --also-make clean package
 ```
 
-The distribution is written to `target/agentic-ai-tck-<version>-dist.zip`, and
-the guide in HTML and PDF to `target/generated-docs/`.
+The distribution is written to `target/agentic-ai-tck-<version>.zip`, and the
+guide in HTML and PDF to `target/generated-docs/`.
 
 ## Sources
 
