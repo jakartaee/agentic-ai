@@ -30,8 +30,8 @@ or additional JVM options are needed.
 === Which API is tested
 
 Whatever supplies `{APIPackage}` to applications deployed on the Test Server is
-tested: the API jar your runtime ships, or your implementation jar if it bundles
-the API.
+tested, whether that is the API jar your runtime ships or your implementation
+jar bundling the API.
 With a managed or remote adapter this is independent of the
 `jakarta.agentic-ai:jakarta.agentic-ai-api` dependency the starter declares,
 which only compiles and loads the test classes on the Test Client.

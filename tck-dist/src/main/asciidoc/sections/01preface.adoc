@@ -20,11 +20,11 @@ License is provided for development convenience and carries no such standing.
 
 Test Client:: The JVM that runs {TCKTestPlatform}, builds each test archive with
 ShrinkWrap and hands it to Arquillian.
-Test Server:: The Jakarta EE runtime, with the {APIShortName} implementation
-installed, that Arquillian deploys the test archives to. Every test runs inside
-it, driven from the client.
-Implementation:: The product under test: a runtime that dispatches {APILongName}
-workflows and injects `LargeLanguageModel`.
+Test Server:: The Jakarta EE runtime, with the {APILongName} implementation
+installed, that Arquillian deploys the test archives to.
+Every test runs inside it, driven from the client.
+Implementation:: The product under test, a runtime that dispatches
+{APILongName} workflows and injects `LargeLanguageModel`.
 
 === Before You Read This Guide
 

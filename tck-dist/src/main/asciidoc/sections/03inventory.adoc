@@ -2,8 +2,7 @@
 
 === Obtaining the Software
 
-The {APILongName} TCK is distributed as a zip file that contains everything
-needed to run and certify an implementation.
+The {APILongName} TCK is distributed as a zip file.
 Every release, milestones included, is published on
 https://download.eclipse.org/agentic-ai/[download.eclipse.org] in a
 directory named for its version, with a SHA-256 checksum.
@@ -18,7 +17,8 @@ which the specification page links.
 
 === The TCK Environment
 
-Extract the zip. Its layout is:
+Extract the zip.
+Its layout is:
 
 [source,txt,subs="attributes"]
 ----

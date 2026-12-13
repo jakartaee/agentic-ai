@@ -24,6 +24,7 @@ Quick start:
 
 ```
 cd artifacts && ./artifact-install.sh && cd ../starter
-# edit pom.xml and src/test/resources/arquillian.xml for your runtime
+# edit pom.xml and src/test/resources/arquillian.xml for your runtime, and
+# set up the model as the guide's "Setting up the model" describes
 mvn clean verify
 ```

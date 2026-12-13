@@ -28,8 +28,7 @@ The Test Client needs the TCK, the API, {TCKTestPlatform}, the Arquillian
 include::{starterLoc}/pom.xml[tag=testClientDep]
 ----
 
-The adapter is specific to your runtime and is the one item the starter cannot
-supply.
+The adapter is specific to your runtime.
 A managed or remote adapter runs the Test Server as a separate process.
 An embedded adapter runs it in the Test Client JVM, in which case the
 implementation and everything it needs must be on the Test Client class path.
@@ -45,7 +44,7 @@ include::{starterLoc}/pom.xml[tag=configJunit5]
 ----
 
 Surefire's default include patterns match the TCK's test classes, which are
-named `*Tests` and `*Test`.
+named `*Tests`.
 No `groups` or `excludedGroups` configuration is needed or permitted.
 
 === Configuring Arquillian
