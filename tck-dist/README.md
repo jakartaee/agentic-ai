@@ -5,10 +5,12 @@ TCK jar and its sources, the API signature file, the TCK Reference Guide and a
 starter runner project under the Eclipse Foundation Technology Compatibility Kit
 License (EFTL).
 
-To certify, use a released distribution rather than building one. Final
-releases are published with their SHA-256 to
-`download.eclipse.org/ee4j/agentic-ai/<version>/`, and milestones to the
-[GitHub releases page](https://github.com/jakartaee/agentic-ai/releases).
+Use a published distribution rather than building one. Every release,
+milestones included, is published with its SHA-256 to
+`download.eclipse.org/ee4j/agentic-ai/<version>/`. The latest build of the
+next release is published the same way to a `<version>-SNAPSHOT` directory,
+replaced on every change to `main`, so implementations can try it before it is
+released. Only a final release can be used to certify.
 
 ## Building
 

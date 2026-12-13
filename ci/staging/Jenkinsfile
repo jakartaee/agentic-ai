@@ -186,10 +186,10 @@ pipeline {
                             "release-assets/jakarta.agentic-ai-api-${RELEASE_VERSION}-javadoc.jar"
 
                         # The EFTL TCK distribution and the SHA-256 the
-                        # certification request asks for. A final release is
-                        # also staged to download.eclipse.org; this makes
-                        # release candidates available to implementations
-                        # without a manual build.
+                        # certification request asks for. The release job
+                        # copies both to download.eclipse.org. Attaching them
+                        # here already makes a staged version available to
+                        # implementations before it is released.
                         TCK_ZIP="agentic-ai-tck-${RELEASE_VERSION}-dist.zip"
                         cp "tck-dist/target/${TCK_ZIP}" "release-assets/${TCK_ZIP}"
                         (cd release-assets && sha256sum "${TCK_ZIP}" > "${TCK_ZIP}.sha256")

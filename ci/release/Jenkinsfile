@@ -81,20 +81,15 @@ pipeline {
                             }
 
                             # The TCK Process requires final EFTL releases on
-                            # download.eclipse.org; milestones stay on the
-                            # GitHub release only.
+                            # download.eclipse.org. Milestones go there too, as
+                            # Persistence and Validation publish theirs, so
+                            # every TCK zip is in one place.
                             STATUS="$(gh_api "$API/releases/tags/${RELEASE_VERSION}")"
                             [ "$STATUS" = "200" ] ||
                                 fail "no GitHub release exists for tag ${RELEASE_VERSION}" "$STATUS"
                             cp "$BODY" release.json
-                            if [ "$(python3 -c \\
-                                'import json; print(str(json.load(open("release.json"))["prerelease"]).lower())')" \\
-                                = "true" ]
-                            then
-                                echo "Release ${RELEASE_VERSION} is a pre-release;" \\
-                                    "the TCK is published to download.eclipse.org for final releases only."
-                                exit 0
-                            fi
+                            PRERELEASE="$(python3 -c \\
+                                'import json; print(str(json.load(open("release.json"))["prerelease"]).lower())')"
 
                             # Take the zip the staging job attached to the
                             # release, the bytes implementations certified
@@ -112,16 +107,27 @@ print(assets.get(sys.argv[1], ""))' "$name")"
                             done
                             (cd tck-download && sha256sum -c "$TCK_ZIP.sha256")
 
-                            TARGET="/home/data/httpd/download.eclipse.org/ee4j/agentic-ai/${RELEASE_VERSION}"
+                            DOWNLOADS="/home/data/httpd/download.eclipse.org/ee4j/agentic-ai"
+                            TARGET="${DOWNLOADS}/${RELEASE_VERSION}"
+                            # A final release supersedes the snapshots of its
+                            # version, which the snapshot job publishes beside
+                            # it.
+                            SNAPSHOTS="${DOWNLOADS}/${RELEASE_VERSION}-SNAPSHOT"
                             if [ "$DRY_RUN" = "true" ]; then
                                 echo "DRY_RUN: would publish ${TCK_ZIP} and ${TCK_ZIP}.sha256 to" \\
                                     "genie.agentic-ai@projects-storage.eclipse.org:${TARGET}/"
+                                [ "$PRERELEASE" = "true" ] || echo "DRY_RUN: would remove ${SNAPSHOTS}/"
                                 exit 0
                             fi
                             ssh -o BatchMode=yes genie.agentic-ai@projects-storage.eclipse.org "mkdir -p '${TARGET}'"
                             scp -o BatchMode=yes "tck-download/${TCK_ZIP}" "tck-download/${TCK_ZIP}.sha256" \\
                                 "genie.agentic-ai@projects-storage.eclipse.org:${TARGET}/"
                             echo "Published https://download.eclipse.org/ee4j/agentic-ai/${RELEASE_VERSION}/${TCK_ZIP}"
+                            if [ "$PRERELEASE" = "false" ]; then
+                                ssh -o BatchMode=yes genie.agentic-ai@projects-storage.eclipse.org \\
+                                    "rm -rf '${SNAPSHOTS}'"
+                                echo "Removed the ${RELEASE_VERSION}-SNAPSHOT TCK from download.eclipse.org"
+                            fi
                         '''
                     }
                 }

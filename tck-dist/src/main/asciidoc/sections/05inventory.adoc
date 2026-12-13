@@ -4,9 +4,14 @@
 
 The {APILongName} TCK is distributed as a zip file that contains everything
 needed to run and certify an implementation.
-Final releases are published on
-https://download.eclipse.org/ee4j/agentic-ai/[download.eclipse.org] with a
-SHA-256 checksum; the certification request asks for that checksum.
+Every release, milestones included, is published on
+https://download.eclipse.org/ee4j/agentic-ai/[download.eclipse.org] in a
+directory named for its version, with a SHA-256 checksum; the certification
+request asks for that checksum.
+The latest build of the next release is published there too, in a directory
+whose name ends in `-SNAPSHOT`, and is replaced on every change.
+It lets an implementation try the distribution before it is released.
+Only a final release can be used to certify.
 The source is in the {APIGitSite}[specification repository].
 
 === The TCK Environment

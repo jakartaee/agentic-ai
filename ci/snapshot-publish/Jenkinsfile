@@ -26,7 +26,7 @@ pipeline {
         disableConcurrentBuilds(abortPrevious: false)
     }
     stages {
-        stage('Publish API Snapshots to Maven Central') {
+        stage('Publish Snapshots to Maven Central and download.eclipse.org') {
             when {
                 beforeAgent true
                 branch 'main'
@@ -63,6 +63,34 @@ pipeline {
                                 sh 'gpg-connect-agent reloadagent /bye'
 
                                 sh 'mvn clean deploy -Poss-release -Psnapshots -DskipTests=true'
+                            }
+                        }
+
+                        // The EFTL TCK distribution the build just made, so
+                        // implementations can try the zip they will certify
+                        // with before it is released. Each run replaces the
+                        // last. The files are copied under temporary names and
+                        // then renamed, so a download in progress never sees a
+                        // partly written zip.
+                        withEnv(["TCK_VERSION=${currentVersion}"]) {
+                            sshagent(['projects-storage.eclipse.org-bot-ssh']) {
+                                sh '''
+                                    set -eu
+                                    TCK_ZIP="agentic-ai-tck-${TCK_VERSION}-dist.zip"
+                                    HOST="genie.agentic-ai@projects-storage.eclipse.org"
+                                    TARGET="/home/data/httpd/download.eclipse.org/ee4j/agentic-ai/${TCK_VERSION}"
+
+                                    (cd tck-dist/target && sha256sum "${TCK_ZIP}" > "${TCK_ZIP}.sha256")
+                                    ssh -o BatchMode=yes "$HOST" "mkdir -p '${TARGET}'"
+                                    scp -o BatchMode=yes "tck-dist/target/${TCK_ZIP}" "$HOST:${TARGET}/${TCK_ZIP}.part"
+                                    scp -o BatchMode=yes "tck-dist/target/${TCK_ZIP}.sha256" \\
+                                        "$HOST:${TARGET}/${TCK_ZIP}.sha256.part"
+                                    ssh -o BatchMode=yes "$HOST" "cd '${TARGET}' && \\
+                                        mv -f '${TCK_ZIP}.part' '${TCK_ZIP}' && \\
+                                        mv -f '${TCK_ZIP}.sha256.part' '${TCK_ZIP}.sha256'"
+                                    echo "Published" \\
+                                        "https://download.eclipse.org/ee4j/agentic-ai/${TCK_VERSION}/${TCK_ZIP}"
+                                '''
                             }
                         }
                     } else {

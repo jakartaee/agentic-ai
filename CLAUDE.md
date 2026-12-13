@@ -303,10 +303,16 @@ project. The guide includes fragments of `starter/pom.xml` by `tag::` markers,
 so keep those markers when editing the starter. The starter fileSet is filtered
 so `${project.version}` becomes the released TCK version. The module is
 `pom`-packaged and never published to Maven Central (`maven.deploy.skip` and
-`skipPublishing` both set); final zips go to
+`skipPublishing` both set). Every release's zip, milestones included, goes to
 `download.eclipse.org/ee4j/agentic-ai/<version>/` with a SHA-256, copied there
 by the release Jenkins job (`ci/release/Jenkinsfile`) from the assets the
-staging job attached to the GitHub release; pre-releases stay on GitHub only.
+staging job attached to the GitHub release (final releases only until
+2026-12-13, as Persistence and Validation publish milestones). The snapshot
+job (`ci/snapshot-publish/Jenkinsfile`) also copies each snapshot zip to
+`<version>-SNAPSHOT/` there, replacing the last, and the release job deletes
+that directory when the final release of its version is published. Only the
+Platform TCK publishes snapshot zips too; Reza chose to on 2026-12-13 so
+implementations can try the distribution itself before a release.
 Challenges and certification requests use the
 `.github/ISSUE_TEMPLATE/tck-challenge.yml` and `certification.yml` templates
 (labels `challenge` and `certification`).
