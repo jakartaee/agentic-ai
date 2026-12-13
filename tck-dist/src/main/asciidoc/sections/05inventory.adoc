@@ -56,10 +56,8 @@ The TCK jar contains the following packages:
 interceptors, agent scopes and lifecycle callbacks, event observation,
 concurrency, parameter resolution, execution order, workflow termination,
 workflow context, `@OnException`, validation constraints, inherited methods, the
-`LargeLanguageModel` contract, one class per deployment error, and
-`SignatureTests`, which verifies the API's public structure — every type,
-member, target, retention and meta-annotation — against the recorded signature
-file.
+`LargeLanguageModel` contract, one class per deployment error, and the signature
+test, `SignatureTests`.
 The agents and events each class deploys are nested in that class.
 `ee.jakarta.tck.ai.agent.framework`:: The test infrastructure: the Arquillian
 extension that adds the TCK's helpers to every testable deployment, the
@@ -67,12 +65,8 @@ extension that adds the TCK's helpers to every testable deployment, the
 the trace and lifecycle recorders, the coordinator that runs concurrent
 workflows, and a helper that searches an exception's cause chain.
 
-Every test's documentation states what it verifies and names the specification
-section whose assertions it verifies, by the section's anchor.
-In the terms of the Jakarta EE TCK Process, an assertion is a testable statement
-of the specification.
-The tests verify assertions, and a challenge names the test by class and method
-and quotes the assertion it claims the test misreads.
+Every test's documentation states what it verifies and names, by its anchor,
+the specification section whose assertions it verifies.
 
 ==== API signature file
 

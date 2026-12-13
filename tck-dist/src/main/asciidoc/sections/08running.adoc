@@ -12,7 +12,8 @@ $ mvn clean verify
 Surefire prints one `Tests run:` line per test class and a summary at the end.
 A passing run ends with `Failures: 0, Errors: 0, Skipped: 0`.
 The per-class XML and text reports under `target/surefire-reports` are the
-record to publish as the results summary.
+record to publish as the results summary the certification request links to.
+It must show the total number of tests run and passed.
 
 To run a single class while setting up, for example the signature test:
 
@@ -22,4 +23,3 @@ $ mvn clean verify -Dtest=SignatureTests
 ----
 
 A partial run is a development convenience only.
-A compatibility claim requires the whole suite.

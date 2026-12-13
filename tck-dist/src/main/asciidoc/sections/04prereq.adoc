@@ -9,57 +9,24 @@
   implementation installed.
   Any profile that provides CDI, Jakarta JSON Binding and Jakarta Validation
   suffices, such as the Web Profile.
+  The model behind the implementation's `LargeLanguageModel` must answer as
+  <<model-behind-the-facade>> specifies.
 . **An Arquillian container adapter** for that runtime.
 
 === Testing Frameworks
 
-The TCK is built on three frameworks. Knowing how they interact helps when
-setting up the runner.
+The TCK is built on three frameworks.
+Knowing how they interact helps when setting up the runner.
 
 . **{TCKTestPlatform}** (5.11 or later) — the entry point for every test.
 . **Arquillian** (1.10 or later, with the Arquillian Jakarta integration) —
   deploys each test's archive to the Test Server and runs the test inside it.
   You must configure an
   https://arquillian.org/guides/developing_a_container_adapter/[Arquillian adapter]
-  for your runtime. The adapter must report a failed deployment with a
-  `jakarta.enterprise.inject.spi.DeploymentException` in the exception chain,
-  because the deployment-error tests assert on that type with
-  `@ShouldThrowException`. An adapter that reports it some other way needs a
-  transformer in the runner, as <<Configuring Arquillian>> describes.
+  for your runtime, as <<Configuring Arquillian>> describes.
 . **Jakarta TCK signature test engine** (version {SigPluginVersion} exactly,
   coordinates `{SigPluginGAV}`) — verifies that the `{APIPackage}` API the Test
-  Server provides matches the signature file recorded for this release. It is a
-  transitive dependency of the TCK jar, and the signature test carries it into
-  its own deployment, so no action is needed.
+  Server provides matches the signature file recorded for this release.
+  It is a transitive dependency of the TCK jar, so no action is needed.
   An exact version is required because signature test tools differ in small
   ways.
-
-=== What the TCK supplies inside each deployment
-
-The TCK jar registers an Arquillian `ApplicationArchiveProcessor` through
-`META-INF/services`.
-It adds to every test archive three CDI beans the tests inject, all in
-`ee.jakarta.tck.ai.agent.framework`.
-`ExecutionTraceRecorder` records the order in which workflow phases run and the
-values they receive.
-`LifecycleRecorder` records which agent instances are constructed and destroyed.
-`ConcurrencyCoordinator` starts several workflows from their own threads and
-holds them until all of them are in progress, so a test can check that
-concurrent workflows stay isolated.
-It also adds `Causes`, a helper the tests use to find an expected exception
-anywhere in a cause chain, since an implementation may wrap an agent's exception
-in its own.
-The agents and events a test deploys are classes nested in the test class, and
-they cannot be loaded without it.
-Arquillian adds the test class to every testable archive.
-A deployment that is expected to fail is not testable.
-Arquillian neither adds the test class to it nor runs the extension on it, so
-each deployment-error test class, which expects its deployment to fail with
-`@ShouldThrowException`, adds itself to that deployment.
-
-The TCK deploys no `LargeLanguageModel`.
-The bean the tests receive is the implementation's own facade, and the TCK
-verifies it: placeholder substitution, JSON Binding conversion, exception
-mapping and conversational state are all asserted against the implementation.
-For those tests to be deterministic, the model behind the facade must behave as
-<<model-behind-the-facade>> specifies during the TCK run.
