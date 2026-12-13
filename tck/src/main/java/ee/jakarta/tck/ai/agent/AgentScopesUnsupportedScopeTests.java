@@ -29,8 +29,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * An agent whose scope is neither {@code @WorkflowScoped} nor
- * {@code @ApplicationScoped} must be rejected at deployment time
- * (<em>Agent Scopes</em>).
+ * {@code @ApplicationScoped} must be rejected at deployment time (<em>Agent
+ * Scopes</em>).
  */
 @ExtendWith(ArquillianExtension.class)
 public class AgentScopesUnsupportedScopeTests {

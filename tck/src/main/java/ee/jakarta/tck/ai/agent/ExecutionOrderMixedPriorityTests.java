@@ -68,7 +68,7 @@ public class ExecutionOrderMixedPriorityTests {
 
     /**
      * Mixing a {@code @Priority}-ordered method with an unordered one is a
-     * deployment error, the same rule as for order.
+     * deployment error, the same rule as for {@code order}.
      *
      * <p>Specification section {@code consistency-requirement}.
      */

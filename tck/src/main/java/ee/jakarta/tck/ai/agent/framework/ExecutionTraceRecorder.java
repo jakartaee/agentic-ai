@@ -20,8 +20,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * Records every phase invocation of a workflow, so a test can check which
  * phases ran, in what order, and with which arguments. It also records agent
- * methods that are not phases, such as a general observer, when a test needs
- * to see them run.
+ * methods that are not phases, such as a general observer, when a test needs to
+ * see them run.
  */
 @ApplicationScoped
 public class ExecutionTraceRecorder {
@@ -37,8 +37,8 @@ public class ExecutionTraceRecorder {
 
     /**
      * One recorded invocation, holding the phase, the method that ran and the
-     * arguments it received. The phase is {@code null} for a method that is
-     * not a phase.
+     * arguments it received. The phase is {@code null} for a method that is not
+     * a phase.
      */
     public record TraceEntry(Phase phase, String methodName, Object[] args) {}
 

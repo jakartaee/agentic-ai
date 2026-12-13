@@ -39,10 +39,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * How a {@code @Decision} ends a workflow early (specification section
- * <em>Workflow Termination</em>): a negative {@code boolean}, a {@code Result}
- * whose {@code success} is false, or a {@code null} domain object stops every
- * later phase, wherever in the chain the decision sits. Termination through
+ * Workflow termination (specification section <em>Workflow Termination</em>). A
+ * {@code @Decision} that returns {@code false}, a {@code Result} whose
+ * {@code success} is false, or a {@code null} domain object stops every later
+ * phase, wherever in the chain the decision sits. Termination through
  * exceptions is covered by {@link OnExceptionTests}.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}

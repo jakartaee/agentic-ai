@@ -104,7 +104,7 @@ public class ConcurrencyTests {
      * then waits for the other workflows so every concurrent workflow's
      * instance is alive at the same time. If the implementation correctly gives
      * each workflow its own instance, the marker read back in {@code @Outcome}
-     * always matches the marker the workflow was triggered with; a shared or
+     * always matches the marker the workflow was triggered with. A shared or
      * thread-unsafe instance would let one workflow overwrite another's field.
      * The action additionally sends the per-workflow marker to the injected
      * {@link LargeLanguageModel} and the outcome reads the conversation back,

@@ -21,11 +21,11 @@ import org.jboss.shrinkwrap.api.spec.WebArchive;
  * Arquillian archive processor that adds the TCK's recorders and test helpers
  * to every testable {@link WebArchive} before it is deployed to the container.
  *
- * <p>Arquillian applies archive processors only to testable deployments, so
- * this processor never sees a {@code @ShouldThrowException} deployment. Such a
- * deployment adds its own test class instead, because its nested fixtures
- * cannot be loaded without it. Arquillian adds the test class to every testable
- * archive.
+ * <p>Arquillian itself adds the test class to every testable archive, and it
+ * applies archive processors only to testable deployments, so this processor
+ * never sees a {@code @ShouldThrowException} deployment. Such a deployment adds
+ * its own test class instead, because its nested fixtures cannot be loaded
+ * without it.
  */
 public class TckArchiveProcessor implements ApplicationArchiveProcessor {
 

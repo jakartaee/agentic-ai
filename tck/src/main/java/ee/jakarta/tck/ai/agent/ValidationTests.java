@@ -160,9 +160,8 @@ public class ValidationTests {
     }
 
     /**
-     * A ConstraintViolationException from failed validation is routed to a
-     * matching {@code
-     * @OnException} method.
+     * A {@code ConstraintViolationException} from failed validation is routed
+     * to a matching {@code @OnException} method.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -182,9 +181,9 @@ public class ValidationTests {
     public record UnhandledValidationEvent(String payload) {}
 
     /**
-     * Like {@link ActionValidatedAgent} but with no {@code @OnException} method,
-     * so a validation failure has no matching handler and must propagate to the
-     * container.
+     * Like {@link ActionValidatedAgent} but with no {@code @OnException}
+     * method, so a validation failure has no matching handler and must
+     * propagate to the container.
      */
     @Agent
     @ApplicationScoped
@@ -206,8 +205,8 @@ public class ValidationTests {
     }
 
     /**
-     * Without a matching {@code @OnException}, the ConstraintViolationException
-     * propagates to the container.
+     * Without a matching {@code @OnException}, the
+     * {@code ConstraintViolationException} propagates to the container.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -255,9 +254,9 @@ public class ValidationTests {
 
     /**
      * A constraint on the {@code @Trigger} event parameter is validated before
-     * the trigger body runs, and the ConstraintViolationException is routed to
-     * {@code @OnException}. Because the handler returns normally, the workflow
-     * continues with the action, as after any other recovered failure.
+     * the trigger body runs, and the {@code ConstraintViolationException} is
+     * routed to {@code @OnException}. Because the handler returns normally, the
+     * workflow continues with the action, as after any other recovered failure.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -309,9 +308,9 @@ public class ValidationTests {
 
     /**
      * A constraint on a {@code @Decision} parameter is validated before the
-     * decision body runs, and the ConstraintViolationException is routed to
-     * {@code @OnException}. Because the handler returns normally, the workflow
-     * continues with the action, as after any other recovered failure.
+     * decision body runs, and the {@code ConstraintViolationException} is
+     * routed to {@code @OnException}. Because the handler returns normally, the
+     * workflow continues with the action, as after any other recovered failure.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -385,7 +384,7 @@ public class ValidationTests {
 
     /**
      * A constraint on an {@code @Outcome} parameter is validated before the
-     * outcome body runs; the ConstraintViolationException is routed to
+     * outcome body runs. The {@code ConstraintViolationException} is routed to
      * {@code @OnException}, and valid input reaches the outcome.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
@@ -433,7 +432,8 @@ public class ValidationTests {
      * would receive the input with {@code @Valid}. When the input is invalid,
      * validation of the handler's parameters fails and the
      * {@code ConstraintViolationException} must propagate to the container
-     * rather than re-enter exception handling; the handler body must not run.
+     * rather than re-enter exception handling, and the handler body must not
+     * run.
      */
     @Agent
     @ApplicationScoped
@@ -462,8 +462,8 @@ public class ValidationTests {
 
     /**
      * A constraint violation on an {@code @OnException} parameter propagates to
-     * the container instead of re-entering exception handling; the handler body
-     * does not run.
+     * the container instead of re-entering exception handling, and the handler
+     * body does not run.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */

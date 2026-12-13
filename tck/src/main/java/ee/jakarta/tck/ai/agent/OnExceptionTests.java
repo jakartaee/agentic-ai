@@ -47,10 +47,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Exception handling with {@code @OnException} (specification sections
- * <em>@OnException</em> and <em>Error Handling</em>): which handler runs, what
- * it receives, what happens when it returns normally or rethrows, and what
- * happens when there is none.
+ * Exception handling (specification sections <em>@OnException</em> and
+ * <em>Error Handling</em>). The tests verify which handler runs and what it
+ * receives, and what happens when it returns normally, when it rethrows and
+ * when there is none.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
  * because {@code @BeforeEach} does not run reliably between methods of an
@@ -395,7 +395,7 @@ public class OnExceptionTests {
         failureEvents.fire(new FailureEvent("x"));
     }
 
-    // The container may rethrow the agent's exception as is or wrapped; the
+    // The container may rethrow the agent's exception as is or wrapped. The
     // spec only says it propagates.
     private static AgentDomainException agentExceptionIn(Throwable thrown) {
         return assertInstanceOf(

@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * An {@code @ApplicationScoped} agent may observe events through a general
  * {@code @Observes} method besides its {@code @Trigger}, and a trigger observes
  * its event whether or not it declares {@code @Observes}, in either scope.
- * {@code EventObservationWorkflowScopedObserverTests} verifies that a
+ * {@link EventObservationWorkflowScopedObserverTests} verifies that a
  * {@code @WorkflowScoped} agent may not have a general observer.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}

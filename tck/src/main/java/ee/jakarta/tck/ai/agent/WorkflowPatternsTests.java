@@ -38,10 +38,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The workflow shapes the specification allows (section <em>Workflow
- * Patterns</em>, and the cardinalities under <em>Workflow Phases and
- * Annotations</em>): every phase but the trigger is optional, actions may be
- * sequential, and decisions and actions may be intermixed.
+ * Workflow patterns (specification section <em>Workflow Patterns</em>, and the
+ * cardinalities under <em>Workflow Phases and Annotations</em>). Every phase
+ * but the trigger is optional, actions may be sequential, and decisions and
+ * actions may be intermixed.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
  * because {@code @BeforeEach} does not run reliably between methods of an

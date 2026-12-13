@@ -111,7 +111,7 @@ public class ExecutionOrderTests {
     /**
      * The trigger runs first and the outcome last regardless of where they are
      * declared, and decisions and actions run in their explicit order.
-     * {@code AnchoredAgent} declares its outcome first, its trigger last, and
+     * {@link AnchoredAgent} declares its outcome first, its trigger last, and
      * orders its action before its decision.
      *
      * <p>Specification sections {@code workflow-execution} and

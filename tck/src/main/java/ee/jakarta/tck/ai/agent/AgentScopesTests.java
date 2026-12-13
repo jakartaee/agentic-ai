@@ -47,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 /**
  * Agent scopes (specification section <em>Agent Scopes</em>).
  * {@code @WorkflowScoped} gives each workflow its own instance, destroyed when
- * the workflow ends however it ends; {@code @ApplicationScoped} shares one
+ * the workflow ends however it ends. {@code @ApplicationScoped} shares one
  * instance across workflows and phases.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
@@ -270,7 +270,7 @@ public class AgentScopesTests {
         try {
             workflowScopedEvents.fire(new WorkflowScopedEvent("workflow-1"));
         } catch (Exception expected) {
-            // the failure propagates to the container
+            // The failure propagates to the container.
         } finally {
             WorkflowScopedAgent.setEnding(WorkflowScopedAgent.Ending.COMPLETES);
         }

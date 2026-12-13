@@ -48,9 +48,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The {@link LargeLanguageModel} facade contract, verified against the
- * implementation's facade, whose model echoes prompts and answers the
- * {@link TckPrompts} as the TCK Reference Guide requires.
+ * Large language model integration (specification section <em>Large Language
+ * Model Integration</em>). The tests call the implementation's own
+ * {@link LargeLanguageModel} facade. For certification, the model behind it
+ * must meet the requirements in the TCK Reference Guide.
  */
 @ExtendWith(ArquillianExtension.class)
 public class LargeLanguageModelTests {
@@ -192,7 +193,7 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * More parameters than {@code {}} placeholders throws
+     * Passing more parameters than {@code {}} placeholders throws
      * {@code IllegalArgumentException}.
      *
      * <p>Specification section {@code prompt-construction}.
@@ -203,7 +204,7 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Fewer parameters than {@code {}} placeholders throws
+     * Passing fewer parameters than {@code {}} placeholders throws
      * {@code IllegalArgumentException}.
      *
      * <p>Specification section {@code prompt-construction}.
@@ -214,7 +215,7 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * More parameters than {@code {}} placeholders on the typed varargs
+     * Passing more parameters than {@code {}} placeholders on the typed varargs
      * overload throws {@code IllegalArgumentException}.
      *
      * <p>Specification section {@code prompt-construction}.
@@ -336,8 +337,8 @@ public class LargeLanguageModelTests {
 
     /**
      * A parameter that JSON Binding maps to a JSON string is substituted as
-     * that string's text, not as its {@code toString()} and not quoted. An
-     * enum arrives as its name.
+     * that string's text, not as its {@code toString()} and not quoted. An enum
+     * arrives as its name.
      *
      * <p>Specification section {@code llm-interface}.
      */
@@ -566,8 +567,8 @@ public class LargeLanguageModelTests {
 
     /**
      * A workflow's conversation ends with the workflow. A second workflow,
-     * started after the first has ended on the same thread and through the
-     * same agent instance, has a conversation holding only its own turn.
+     * started after the first has ended on the same thread and through the same
+     * agent instance, has a conversation holding only its own turn.
      *
      * <p>Specification section {@code llm-conversational-state}.
      */

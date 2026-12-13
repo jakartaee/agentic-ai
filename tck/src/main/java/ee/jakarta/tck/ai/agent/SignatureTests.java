@@ -47,21 +47,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Verifies the public API surface of {@code jakarta.ai.agent} against the
- * signature file shipped in the TCK, using the Jakarta TCK signature
- * test engine.
+ * signature file shipped in the TCK, using the Jakarta TCK signature test
+ * engine.
  *
  * <p>Like every other test, this one deploys to the implementation and runs
  * inside it, so the API it verifies is the {@code jakarta.ai.agent} the
  * implementation provides to applications: the API jar the runtime ships, or
  * the implementation jar if it bundles the API. The deployment carries the
- * signature file and the engine itself, both taken from the test client's
- * class path.
+ * signature file and the engine itself, both taken from the test client's class
+ * path.
  *
  * <p>The check is strict in both directions. A removed, changed <em>or
  * added</em> public member fails it. JDK types are resolved at the Java SE
- * {@value #JAVA_SE_RELEASE} level, the baseline the signature file was
- * recorded against, so the result does not depend on which newer JDK runs
- * the implementation.
+ * {@value #JAVA_SE_RELEASE} level, the baseline the signature file was recorded
+ * against, so the result does not depend on which newer JDK runs the
+ * implementation.
  */
 @ExtendWith(ArquillianExtension.class)
 public class SignatureTests {
@@ -84,8 +84,9 @@ public class SignatureTests {
     }
 
     /**
-     * Run the Jakarta TCK signature test engine in strict static mode against
-     * the recorded jakarta.ai.agent signature file.
+     * The {@code jakarta.ai.agent} API the implementation provides matches the
+     * recorded signature file, checked by the Jakarta TCK signature test engine
+     * in strict static mode.
      *
      * <p>Specification section {@code programming-model}.
      */
@@ -156,8 +157,8 @@ public class SignatureTests {
 
     /**
      * The jar or directory a class was loaded from. A server may report the
-     * code source as a {@code jar:} URL; the file behind it is what the engine
-     * reads.
+     * code source as a {@code jar:} URL, and the engine reads the file behind
+     * it.
      */
     private static Path locationOf(Class<?> type) throws URISyntaxException {
         URI location = type.getProtectionDomain().getCodeSource().getLocation().toURI();

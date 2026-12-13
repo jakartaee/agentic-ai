@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * An agent that inherits a {@code @Trigger} method and declares another must
- * be rejected at deployment time (<em>@Trigger cardinality</em>), because an
+ * An agent that inherits a {@code @Trigger} method and declares another must be
+ * rejected at deployment time (<em>@Trigger cardinality</em>), because an
  * inherited phase method counts as if declared on the agent itself.
  */
 @ExtendWith(ArquillianExtension.class)

@@ -37,8 +37,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Inherited phase methods (specification section <em>Inherited Methods</em>).
- * A phase method declared on a superclass is inherited and participates in the
+ * Inherited phase methods (specification section <em>Inherited Methods</em>). A
+ * phase method declared on a superclass is inherited and participates in the
  * workflow, an unannotated override does not participate, and an annotated
  * override replaces the inherited phase rather than adding a second one.
  *
@@ -70,8 +70,8 @@ public class InheritedMethodsTests {
 
     /**
      * Superclass, not itself an {@code @Agent}, that declares an
-     * {@code @Action}. {@code InheritingAgent} inherits it and
-     * {@code OverridingAgent} overrides it without the annotation.
+     * {@code @Action}. {@link InheritingAgent} inherits it and
+     * {@link OverridingAgent} overrides it without the annotation.
      */
     public static class BaseActionAgent {
 

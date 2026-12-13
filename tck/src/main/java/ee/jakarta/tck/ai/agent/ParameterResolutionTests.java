@@ -41,8 +41,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * How the parameters of phase methods are resolved (specification section
- * <em>Parameter Resolution</em> and its <em>Resolution Order</em>): the
+ * Parameter resolution (specification sections <em>Parameter Resolution</em>
+ * and <em>Resolution Order</em>). A phase method's parameters resolve to the
  * triggering event, the values earlier phases returned, the details of a
  * {@code Result}, the {@code LargeLanguageModel} and CDI beans.
  *
@@ -194,8 +194,8 @@ public class ParameterResolutionTests {
     /**
      * A parameter that matches neither the triggering event, an earlier phase's
      * result nor the {@code LargeLanguageModel} is resolved by CDI injection.
-     * {@code ResolutionOrderAgent}'s action receives the
-     * {@code ResolutionCdiBean} bean.
+     * {@link ResolutionOrderAgent}'s action receives the
+     * {@link ResolutionCdiBean} bean.
      *
      * <p>Specification section {@code resolution-order}.
      */
