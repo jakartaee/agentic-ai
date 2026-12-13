@@ -96,10 +96,10 @@ framework unit tests live in `src/test/java`.
 the root package `ee.jakarta.tck.ai.agent` — `InterceptorsTests` (named
 `CdiBeanTests` until 2026-11-29, although interception was all it tested),
 `AgentScopesTests`, `EventObservationTests`, `ConcurrencyTests`,
-`ParameterResolutionTests`, `ExecutionOrderTests`, `WorkflowPatternsTests`,
-`WorkflowTerminationTests`, `WorkflowContextTests` (a workflow started by an
-event fired from inside another keeps its own context, added 2026-11-29),
-`OnExceptionTests`, `ValidationTests`, `InheritedMethodsTests`,
+`ParameterResolutionTests`, `ExecutionOrderTests`, `WorkflowTerminationTests`,
+`WorkflowContextTests` (a workflow started by an event fired from inside
+another keeps its own context, added 2026-11-29), `OnExceptionTests`,
+`ValidationTests`, `InheritedMethodsTests`,
 `LargeLanguageModelTests`, the eleven one-archive deployment-error classes, and
 `SignatureTests` (with the generated `.sig` beside it). Fixtures (agents,
 events, recorders) are `public static` nested classes and records inside the
