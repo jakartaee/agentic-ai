@@ -55,8 +55,11 @@ describes.
 The TCK has the same shape as the Data and Concurrency TCKs. This repository
 only builds the jar and runs none of its tests — not even the signature test,
 which deploys to the implementation like every other test. Every test is
-executed by the implementation (Payara) from its own repository, all of them,
-`Skipped: 0`. The only thing Surefire runs here is the harness unit test in
+executed by an implementation from its own repository, all of them,
+`Skipped: 0`. For now no implementation is assumed (Reza, 2026-12-13). Payara's
+runner targets the TCK from before November, and Eclipse Conatia on GlassFish is
+not yet official, so neither the guide nor anything else here names or links
+one. The only thing Surefire runs here is the harness unit test in
 `src/test/java`. There is no Weld, no stand-in `LargeLanguageModel`, no run
 mode, no tag, no profile, no marker, no execution condition and no
 `tck.implementation` property — all of that existed before an implementation did
@@ -64,7 +67,7 @@ and was removed as scaffolding. Nothing in the module may exist that an
 implementation is not required to pass. Do not add tests that pass only without
 an implementation, tests that reflect over fixtures instead of exercising the
 implementation, or TCK-owned doubles for things the implementation provides. If
-a spec-dev wants to run the deployed tests, that happens through the
+a spec-dev wants to run the deployed tests, that happens through an
 implementation's runner, like every other spec.
 
 ## Architecture
