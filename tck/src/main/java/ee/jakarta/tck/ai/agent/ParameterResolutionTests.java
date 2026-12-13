@@ -58,22 +58,22 @@ public class ParameterResolutionTests {
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "parameterresolution.war")
                 .addClasses(
-                        LlmParameterAgent.class,
-                        LlmParameterEvent.class,
-                        ResolutionOrderAgent.class,
-                        ResolutionOrderEvent.class,
-                        ResolutionCdiBean.class,
+                        EventParameterAgent.class,
+                        EventParameterEvent.class,
                         DataPropagationAgent.class,
                         DataPropagationEvent.class,
                         TriggerOutput.class,
                         DecisionOutput.class,
                         ActionOutput.class,
+                        SameTypeAgent.class,
+                        SameTypeEvent.class,
+                        SameTypeOutput.class,
                         ResultDetailsAgent.class,
                         ResultDetailsEvent.class,
                         DecisionDetails.class,
-                        SameTypeAgent.class,
-                        SameTypeEvent.class,
-                        SameTypeOutput.class)
+                        LlmAndBeanAgent.class,
+                        LlmAndBeanEvent.class,
+                        ParameterBean.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
@@ -81,29 +81,35 @@ public class ParameterResolutionTests {
     ExecutionTraceRecorder trace;
 
     @Inject
-    Event<LlmParameterEvent> llmParameterEvents;
+    Event<EventParameterEvent> eventParameterEvents;
 
-    public record LlmParameterEvent(String payload) {}
+    public record EventParameterEvent(String payload) {}
 
     @Agent
     @ApplicationScoped
-    public static class LlmParameterAgent {
+    public static class EventParameterAgent {
 
         @Inject
         ExecutionTraceRecorder trace;
 
         @Trigger
-        public void onEvent(@Observes LlmParameterEvent event, LargeLanguageModel llm) {
-            trace.record(Phase.TRIGGER, "onEvent", event, llm);
+        public void onEvent(@Observes EventParameterEvent event) {
+            trace.record(Phase.TRIGGER, "onEvent", event);
         }
 
-        @Action
-        public void act(LlmParameterEvent event, LargeLanguageModel llm) {
-            trace.record(Phase.ACTION, "act", event, llm);
+        @Decision(order = 1)
+        public boolean decide(EventParameterEvent event) {
+            trace.record(Phase.DECISION, "decide", event);
+            return true;
+        }
+
+        @Action(order = 2)
+        public void act(EventParameterEvent event) {
+            trace.record(Phase.ACTION, "act", event);
         }
 
         @Outcome
-        public void finish(LlmParameterEvent event) {
+        public void finish(EventParameterEvent event) {
             trace.record(Phase.OUTCOME, "finish", event);
         }
     }
@@ -116,62 +122,11 @@ public class ParameterResolutionTests {
     @Test
     public void eventPayloadIsPreservedInTrigger() {
         trace.reset();
-        llmParameterEvents.fire(new LlmParameterEvent("my-payload"));
+        eventParameterEvents.fire(new EventParameterEvent("my-payload"));
 
         assertEquals(
-                new LlmParameterEvent("my-payload"), trace.entry(Phase.TRIGGER).args()[0]);
-    }
-
-    /**
-     * The {@code LargeLanguageModel} is resolved as a method parameter of an
-     * {@code @Action}.
-     *
-     * <p>Specification section {@code parameter-resolution}.
-     */
-    @Test
-    public void llmIsResolvedAsActionParameter() {
-        trace.reset();
-        llmParameterEvents.fire(new LlmParameterEvent("payload"));
-
-        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME), trace.phases());
-        assertInstanceOf(LargeLanguageModel.class, trace.entry(Phase.ACTION).args()[1]);
-    }
-
-    @Inject
-    Event<ResolutionOrderEvent> resolutionOrderEvents;
-
-    public record ResolutionOrderEvent(String payload) {}
-
-    @ApplicationScoped
-    public static class ResolutionCdiBean {}
-
-    @Agent
-    @ApplicationScoped
-    public static class ResolutionOrderAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes ResolutionOrderEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Decision(order = 1)
-        public boolean decide(ResolutionOrderEvent event, LargeLanguageModel llm) {
-            trace.record(Phase.DECISION, "decide", event, llm);
-            return true;
-        }
-
-        @Action(order = 2)
-        public void process(ResolutionOrderEvent event, LargeLanguageModel llm, ResolutionCdiBean service) {
-            trace.record(Phase.ACTION, "process", event, llm, service);
-        }
-
-        @Outcome
-        public void finish(ResolutionOrderEvent event, ResolutionCdiBean service) {
-            trace.record(Phase.OUTCOME, "finish", event, service);
-        }
+                new EventParameterEvent("my-payload"),
+                trace.entry(Phase.TRIGGER).args()[0]);
     }
 
     /**
@@ -183,29 +138,12 @@ public class ParameterResolutionTests {
     @Test
     public void triggeringEventIsAvailableInAllDownstreamPhases() {
         trace.reset();
-        resolutionOrderEvents.fire(new ResolutionOrderEvent("event-payload"));
+        eventParameterEvents.fire(new EventParameterEvent("event-payload"));
 
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.OUTCOME), trace.phases());
         for (Object event : trace.argsAt(0)) {
-            assertEquals(new ResolutionOrderEvent("event-payload"), event);
+            assertEquals(new EventParameterEvent("event-payload"), event);
         }
-    }
-
-    /**
-     * A parameter that matches neither the triggering event, an earlier phase's
-     * result nor the {@code LargeLanguageModel} is resolved by CDI injection.
-     * {@link ResolutionOrderAgent}'s action receives the
-     * {@link ResolutionCdiBean} bean.
-     *
-     * <p>Specification section {@code resolution-order}.
-     */
-    @Test
-    public void cdiBeanIsResolvedAsParameter() {
-        trace.reset();
-        resolutionOrderEvents.fire(new ResolutionOrderEvent("test"));
-
-        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.OUTCOME), trace.phases());
-        assertInstanceOf(ResolutionCdiBean.class, trace.entry(Phase.ACTION).args()[2]);
     }
 
     @Inject
@@ -305,67 +243,6 @@ public class ParameterResolutionTests {
     }
 
     @Inject
-    Event<ResultDetailsEvent> resultDetailsEvents;
-
-    public record ResultDetailsEvent(String input) {}
-
-    /**
-     * Carried as the {@code details} of the {@code Result} that the decision
-     * below returns.
-     */
-    public record DecisionDetails(String value) {}
-
-    /**
-     * Its {@code @Decision} returns
-     * {@code new Result(true, new DecisionDetails(...))}, and its
-     * {@code @Action} takes the {@link DecisionDetails}, not the {@link Result}
-     * wrapper.
-     */
-    @Agent
-    @ApplicationScoped
-    public static class ResultDetailsAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes ResultDetailsEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Decision(order = 1)
-        public Result decide(ResultDetailsEvent event) {
-            trace.record(Phase.DECISION, "decide", event);
-            return new Result(true, new DecisionDetails("details:" + event.input()));
-        }
-
-        @Action(order = 2)
-        public void act(DecisionDetails details) {
-            trace.record(Phase.ACTION, "act", details);
-        }
-    }
-
-    /**
-     * The non-{@code null} {@code details} of a {@code Result} returned by a
-     * {@code @Decision} become workflow state, resolvable by their runtime type
-     * in a later phase.
-     *
-     * <p>Specification section {@code decision-return-type}.
-     */
-    @Test
-    public void resultDetailsAreInjectableByRuntimeType() {
-        trace.reset();
-        resultDetailsEvents.fire(new ResultDetailsEvent("input"));
-
-        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION), trace.phases());
-        assertEquals(
-                "details:input",
-                assertInstanceOf(
-                                DecisionDetails.class, trace.entry(Phase.ACTION).args()[0])
-                        .value());
-    }
-
-    @Inject
     Event<SameTypeEvent> sameTypeEvents;
 
     public record SameTypeEvent(String input) {}
@@ -429,5 +306,124 @@ public class ParameterResolutionTests {
                 assertInstanceOf(
                                 SameTypeOutput.class, trace.entry(Phase.OUTCOME).args()[0])
                         .marker());
+    }
+
+    @Inject
+    Event<ResultDetailsEvent> resultDetailsEvents;
+
+    public record ResultDetailsEvent(String input) {}
+
+    /**
+     * Carried as the {@code details} of the {@code Result} that the decision
+     * below returns.
+     */
+    public record DecisionDetails(String value) {}
+
+    /**
+     * Its {@code @Decision} returns
+     * {@code new Result(true, new DecisionDetails(...))}, and its
+     * {@code @Action} takes the {@link DecisionDetails}, not the {@link Result}
+     * wrapper.
+     */
+    @Agent
+    @ApplicationScoped
+    public static class ResultDetailsAgent {
+
+        @Inject
+        ExecutionTraceRecorder trace;
+
+        @Trigger
+        public void onEvent(@Observes ResultDetailsEvent event) {
+            trace.record(Phase.TRIGGER, "onEvent", event);
+        }
+
+        @Decision(order = 1)
+        public Result decide(ResultDetailsEvent event) {
+            trace.record(Phase.DECISION, "decide", event);
+            return new Result(true, new DecisionDetails("details:" + event.input()));
+        }
+
+        @Action(order = 2)
+        public void act(DecisionDetails details) {
+            trace.record(Phase.ACTION, "act", details);
+        }
+    }
+
+    /**
+     * The non-{@code null} {@code details} of a {@code Result} returned by a
+     * {@code @Decision} become workflow state, resolvable by their runtime type
+     * in a later phase.
+     *
+     * <p>Specification section {@code decision-return-type}.
+     */
+    @Test
+    public void resultDetailsAreInjectableByRuntimeType() {
+        trace.reset();
+        resultDetailsEvents.fire(new ResultDetailsEvent("input"));
+
+        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION), trace.phases());
+        assertEquals(
+                "details:input",
+                assertInstanceOf(
+                                DecisionDetails.class, trace.entry(Phase.ACTION).args()[0])
+                        .value());
+    }
+
+    @Inject
+    Event<LlmAndBeanEvent> llmAndBeanEvents;
+
+    public record LlmAndBeanEvent(String payload) {}
+
+    @ApplicationScoped
+    public static class ParameterBean {}
+
+    @Agent
+    @ApplicationScoped
+    public static class LlmAndBeanAgent {
+
+        @Inject
+        ExecutionTraceRecorder trace;
+
+        @Trigger
+        public void onEvent(@Observes LlmAndBeanEvent event, LargeLanguageModel llm) {
+            trace.record(Phase.TRIGGER, "onEvent", event, llm);
+        }
+
+        @Action
+        public void act(LargeLanguageModel llm, ParameterBean bean) {
+            trace.record(Phase.ACTION, "act", llm, bean);
+        }
+    }
+
+    /**
+     * The {@code LargeLanguageModel} is resolved as a parameter of the
+     * {@code @Trigger}, beside the event, and of an {@code @Action}.
+     *
+     * <p>Specification section {@code parameter-resolution}.
+     */
+    @Test
+    public void llmIsResolvedAsParameter() {
+        trace.reset();
+        llmAndBeanEvents.fire(new LlmAndBeanEvent("payload"));
+
+        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
+        assertInstanceOf(LargeLanguageModel.class, trace.entry(Phase.TRIGGER).args()[1]);
+        assertInstanceOf(LargeLanguageModel.class, trace.entry(Phase.ACTION).args()[0]);
+    }
+
+    /**
+     * A parameter that matches neither the triggering event, an earlier phase's
+     * result nor the {@code LargeLanguageModel} is resolved by CDI injection.
+     * {@link LlmAndBeanAgent}'s action receives the {@link ParameterBean} bean.
+     *
+     * <p>Specification section {@code resolution-order}.
+     */
+    @Test
+    public void cdiBeanIsResolvedAsParameter() {
+        trace.reset();
+        llmAndBeanEvents.fire(new LlmAndBeanEvent("payload"));
+
+        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
+        assertInstanceOf(ParameterBean.class, trace.entry(Phase.ACTION).args()[1]);
     }
 }

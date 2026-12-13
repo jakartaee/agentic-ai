@@ -81,19 +81,6 @@ public class LargeLanguageModelTests {
     public record Person(String name, int age) {}
 
     /**
-     * An enum whose {@code toString()} differs from its name, which JSON
-     * Binding uses.
-     */
-    public enum Priority {
-        HIGH;
-
-        @Override
-        public String toString() {
-            return "High priority";
-        }
-    }
-
-    /**
      * Carries one call to make on the facade from inside an agent.
      *
      * @param call the call, given the agent's facade
@@ -124,6 +111,334 @@ public class LargeLanguageModelTests {
             }
             trace.record(Phase.TRIGGER, "onCall", result);
         }
+    }
+
+    /**
+     * {@code {}} placeholders are substituted in declaration order with the
+     * text of each parameter, so a string parameter arrives without JSON
+     * quotes.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void positionalPlaceholdersSubstitutedInOrder() {
+        assertEquals("Hello Alice and Bob", callInsideAgent(llm -> llm.query("Hello {} and {}", "Alice", "Bob")));
+    }
+
+    /**
+     * A string parameter's text is the string itself, so quotes and line breaks
+     * in it reach the model as they are rather than escaped.
+     *
+     * <p>Specification section {@code llm-interface}.
+     */
+    @Test
+    public void stringParameterIsNotEscaped() {
+        assertEquals(
+                "Say: He said \"hi\"\nthen left",
+                callInsideAgent(llm -> llm.query("Say: {}", "He said \"hi\"\nthen left")));
+    }
+
+    /**
+     * An enum whose {@code toString()} differs from its name, which JSON
+     * Binding uses.
+     */
+    public enum Priority {
+        HIGH;
+
+        @Override
+        public String toString() {
+            return "High priority";
+        }
+    }
+
+    /**
+     * A parameter that JSON Binding maps to a JSON string is substituted as
+     * that string's text, not as its {@code toString()} and not quoted. An enum
+     * arrives as its name.
+     *
+     * <p>Specification section {@code llm-interface}.
+     */
+    @Test
+    public void jsonStringParameterSubstitutedAsPlainText() {
+        assertEquals("Priority: HIGH", callInsideAgent(llm -> llm.query("Priority: {}", Priority.HIGH)));
+    }
+
+    /**
+     * A domain object is rendered into the prompt as its JSON Binding
+     * serialization.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void complexObjectSerializedViaJsonBinding() {
+        Person person = new Person("Alice", 30);
+        String rendered = assertInstanceOf(String.class, callInsideAgent(llm -> llm.query("{}", person)));
+
+        assertEquals(person, fromJson(rendered, Person.class));
+    }
+
+    /**
+     * A collection is rendered into the prompt as its JSON Binding
+     * serialization, a JSON array, rather than its {@code toString()}.
+     *
+     * <p>Specification section {@code llm-interface}.
+     */
+    @Test
+    public void collectionSerializedViaJsonBinding() {
+        String rendered = assertInstanceOf(String.class, callInsideAgent(llm -> llm.query("{}", List.of("a", "b"))));
+
+        assertEquals(List.of("a", "b"), fromJson(rendered, List.class));
+    }
+
+    /**
+     * Only the exact token {@code {}} is a placeholder. Other brace usage, such
+     * as {@code {name}} or {@code { }}, remains literal prompt text while the
+     * {@code {}} beside it is substituted.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void otherBracesAreLiteralPromptText() {
+        assertEquals(
+                "{name} and { } stay, x is substituted",
+                callInsideAgent(llm -> llm.query("{name} and { } stay, {} is substituted", "x")));
+    }
+
+    /**
+     * Passing more parameters than {@code {}} placeholders throws
+     * {@code IllegalArgumentException}.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void arityMoreParamsThanPlaceholdersThrows() {
+        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.query("one {} here", "a", "b")));
+    }
+
+    /**
+     * Passing fewer parameters than {@code {}} placeholders throws
+     * {@code IllegalArgumentException}.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void arityFewerParamsThanPlaceholdersThrows() {
+        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.query("two {} and {}", "only")));
+    }
+
+    /**
+     * Passing more parameters than {@code {}} placeholders on the typed varargs
+     * overload throws {@code IllegalArgumentException}.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void arityMismatchOnTypedVarargsOverloadThrows() {
+        assertInstanceOf(
+                IllegalArgumentException.class,
+                callInsideAgent(llm -> llm.query("one {} here", Person.class, "a", "b")));
+    }
+
+    /** A parameter whose JSON Binding serialization always fails. */
+    @JsonbTypeSerializer(NonSerializableParam.Serializer.class)
+    public static class NonSerializableParam {
+
+        public static class Serializer implements JsonbSerializer<NonSerializableParam> {
+            @Override
+            public void serialize(NonSerializableParam obj, JsonGenerator generator, SerializationContext ctx) {
+                throw new JsonbException("intentional serialization failure");
+            }
+        }
+    }
+
+    /**
+     * A parameter JSON Binding cannot serialize throws
+     * {@code IllegalArgumentException}.
+     *
+     * <p>Specification section {@code exceptions}.
+     */
+    @Test
+    public void parameterSerializationFailureThrowsIllegalArgumentException() {
+        assertInstanceOf(
+                IllegalArgumentException.class,
+                callInsideAgent(llm -> llm.query("process {}", new NonSerializableParam())));
+    }
+
+    /**
+     * A parameter JSON Binding cannot serialize on the typed varargs overload
+     * throws {@code IllegalArgumentException}.
+     *
+     * <p>Specification section {@code exceptions}.
+     */
+    @Test
+    public void parameterSerializationFailureOnTypedOverloadThrowsIllegalArgumentException() {
+        assertInstanceOf(
+                IllegalArgumentException.class,
+                callInsideAgent(llm -> llm.query("process {}", Person.class, new NonSerializableParam())));
+    }
+
+    /**
+     * A prompt with no placeholder accepts one parameter, and the prompt
+     * reaches the model unchanged with the parameter's text, here its JSON
+     * Binding serialization, as structured context.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void noPlaceholderSendsSingleParamAsStructuredContext() {
+        Person person = new Person("Alice", 30);
+        String rendered = assertInstanceOf(String.class, callInsideAgent(llm -> llm.query("Analyze this", person)));
+
+        assertTrue(rendered.startsWith("Analyze this\n"), rendered);
+        assertEquals(person, fromJson(rendered.substring("Analyze this\n".length()), Person.class));
+    }
+
+    /**
+     * A string passed as structured context reaches the model as plain text.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void stringStructuredContextIsPlainText() {
+        assertEquals("Summarize\nSome text", callInsideAgent(llm -> llm.query("Summarize", "Some text")));
+    }
+
+    /**
+     * A prompt with no placeholder given more than one parameter throws
+     * {@code IllegalArgumentException}.
+     *
+     * <p>Specification section {@code prompt-construction}.
+     */
+    @Test
+    public void noPlaceholderRejectsMultipleParams() {
+        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.query("Analyze this", "a", "b")));
+    }
+
+    /**
+     * A structured-context parameter JSON Binding cannot serialize throws
+     * {@code IllegalArgumentException}.
+     *
+     * <p>Specification section {@code exceptions}.
+     */
+    @Test
+    public void structuredContextSerializationFailureThrowsIllegalArgumentException() {
+        assertInstanceOf(
+                IllegalArgumentException.class,
+                callInsideAgent(llm -> llm.query("process", new NonSerializableParam())));
+    }
+
+    /**
+     * A structured-context parameter JSON Binding cannot serialize on the typed
+     * varargs overload throws {@code IllegalArgumentException}.
+     *
+     * <p>Specification section {@code exceptions}.
+     */
+    @Test
+    public void structuredContextSerializationFailureOnTypedOverloadThrowsIllegalArgumentException() {
+        assertInstanceOf(
+                IllegalArgumentException.class,
+                callInsideAgent(llm -> llm.query("process", Person.class, new NonSerializableParam())));
+    }
+
+    /**
+     * A typed response is deserialized from the model's JSON text with JSON
+     * Binding.
+     *
+     * <p>Specification section {@code typed-responses}.
+     */
+    @Test
+    public void typedResponseDeserializedViaJsonBinding() {
+        assertEquals(
+                new Person("Bob", 25),
+                callInsideAgent(llm -> llm.query("{\"name\":\"Bob\",\"age\":25}", Person.class)));
+    }
+
+    /**
+     * The typed varargs overload renders the parameters and deserializes the
+     * model's JSON text. A string parameter's text carries no quotes, so the
+     * template quotes its placeholder itself.
+     *
+     * <p>Specification section {@code typed-responses}.
+     */
+    @Test
+    public void typedVarargsResponseDeserializedViaJsonBinding() {
+        assertEquals(
+                new Person("Bob", 25),
+                callInsideAgent(llm -> llm.query("{\"name\":\"{}\",\"age\":{}}", Person.class, "Bob", 25)));
+    }
+
+    /**
+     * A response that cannot be deserialized to the requested type surfaces as
+     * {@code LLMException}.
+     *
+     * <p>Specification section {@code llm-exception}.
+     */
+    @Test
+    public void typeConversionFailurePropagatesAsLlmException() {
+        assertInstanceOf(LLMException.class, callInsideAgent(llm -> llm.query("not json", Person.class)));
+    }
+
+    /**
+     * A response that cannot be deserialized on the typed varargs overload
+     * surfaces as {@code LLMException}.
+     *
+     * <p>Specification section {@code llm-exception}.
+     */
+    @Test
+    public void typeConversionFailureOnTypedVarargsOverloadPropagatesAsLlmException() {
+        assertInstanceOf(LLMException.class, callInsideAgent(llm -> llm.query("not json {}", Person.class, "x")));
+    }
+
+    @Inject
+    Event<ConversationEvent> conversations;
+
+    public record ConversationEvent(String payload) {}
+
+    /**
+     * Queries the model in its trigger and reads the conversation back in its
+     * action, so a test can see which turns the workflow's conversation holds.
+     */
+    @Agent
+    @ApplicationScoped
+    public static class ConversationAgent {
+
+        @Inject
+        LargeLanguageModel llm;
+
+        @Inject
+        ExecutionTraceRecorder trace;
+
+        @Trigger
+        public void onEvent(@Observes ConversationEvent event) {
+            trace.record(Phase.TRIGGER, "onEvent", event);
+            llm.query("turn for {}", event.payload());
+        }
+
+        @Action
+        public void execute(ConversationEvent event) {
+            trace.record(Phase.ACTION, "execute", event, llm.query(TckPrompts.HISTORY));
+        }
+    }
+
+    /**
+     * A workflow's conversation ends with the workflow. A second workflow,
+     * started after the first has ended on the same thread and through the same
+     * agent instance, has a conversation holding only its own turn.
+     *
+     * <p>Specification section {@code llm-conversational-state}.
+     */
+    @Test
+    public void conversationEndsWithItsWorkflow() {
+        trace.reset();
+        conversations.fire(new ConversationEvent("workflow-1"));
+        conversations.fire(new ConversationEvent("workflow-2"));
+
+        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.TRIGGER, Phase.ACTION), trace.phases());
+        assertEquals(
+                List.of("turn for workflow-1", "turn for workflow-2"),
+                trace.entries(Phase.ACTION).stream()
+                        .map(entry -> entry.args()[1])
+                        .toList());
     }
 
     /**
@@ -193,268 +508,6 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * Passing more parameters than {@code {}} placeholders throws
-     * {@code IllegalArgumentException}.
-     *
-     * <p>Specification section {@code prompt-construction}.
-     */
-    @Test
-    public void arityMoreParamsThanPlaceholdersThrows() {
-        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.query("one {} here", "a", "b")));
-    }
-
-    /**
-     * Passing fewer parameters than {@code {}} placeholders throws
-     * {@code IllegalArgumentException}.
-     *
-     * <p>Specification section {@code prompt-construction}.
-     */
-    @Test
-    public void arityFewerParamsThanPlaceholdersThrows() {
-        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.query("two {} and {}", "only")));
-    }
-
-    /**
-     * Passing more parameters than {@code {}} placeholders on the typed varargs
-     * overload throws {@code IllegalArgumentException}.
-     *
-     * <p>Specification section {@code prompt-construction}.
-     */
-    @Test
-    public void arityMismatchOnTypedVarargsOverloadThrows() {
-        assertInstanceOf(
-                IllegalArgumentException.class,
-                callInsideAgent(llm -> llm.query("one {} here", Person.class, "a", "b")));
-    }
-
-    /**
-     * A prompt with no placeholder given more than one parameter throws
-     * {@code IllegalArgumentException}.
-     *
-     * <p>Specification section {@code prompt-construction}.
-     */
-    @Test
-    public void noPlaceholderRejectsMultipleParams() {
-        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.query("Analyze this", "a", "b")));
-    }
-
-    /** A parameter whose JSON Binding serialization always fails. */
-    @JsonbTypeSerializer(NonSerializableParam.Serializer.class)
-    public static class NonSerializableParam {
-
-        public static class Serializer implements JsonbSerializer<NonSerializableParam> {
-            @Override
-            public void serialize(NonSerializableParam obj, JsonGenerator generator, SerializationContext ctx) {
-                throw new JsonbException("intentional serialization failure");
-            }
-        }
-    }
-
-    /**
-     * A parameter JSON Binding cannot serialize throws
-     * {@code IllegalArgumentException}.
-     *
-     * <p>Specification section {@code exceptions}.
-     */
-    @Test
-    public void parameterSerializationFailureThrowsIllegalArgumentException() {
-        assertInstanceOf(
-                IllegalArgumentException.class,
-                callInsideAgent(llm -> llm.query("process {}", new NonSerializableParam())));
-    }
-
-    /**
-     * A parameter JSON Binding cannot serialize on the typed varargs overload
-     * throws {@code IllegalArgumentException}.
-     *
-     * <p>Specification section {@code exceptions}.
-     */
-    @Test
-    public void parameterSerializationFailureOnTypedOverloadThrowsIllegalArgumentException() {
-        assertInstanceOf(
-                IllegalArgumentException.class,
-                callInsideAgent(llm -> llm.query("process {}", Person.class, new NonSerializableParam())));
-    }
-
-    /**
-     * A structured-context parameter JSON Binding cannot serialize throws
-     * {@code IllegalArgumentException}.
-     *
-     * <p>Specification section {@code exceptions}.
-     */
-    @Test
-    public void structuredContextSerializationFailureThrowsIllegalArgumentException() {
-        assertInstanceOf(
-                IllegalArgumentException.class,
-                callInsideAgent(llm -> llm.query("process", new NonSerializableParam())));
-    }
-
-    /**
-     * A structured-context parameter JSON Binding cannot serialize on the typed
-     * varargs overload throws {@code IllegalArgumentException}.
-     *
-     * <p>Specification section {@code exceptions}.
-     */
-    @Test
-    public void structuredContextSerializationFailureOnTypedOverloadThrowsIllegalArgumentException() {
-        assertInstanceOf(
-                IllegalArgumentException.class,
-                callInsideAgent(llm -> llm.query("process", Person.class, new NonSerializableParam())));
-    }
-
-    /**
-     * Unwrapping to a type the facade cannot be unwrapped to throws
-     * {@code IllegalArgumentException}.
-     *
-     * <p>Specification section {@code vendor-specific-access}.
-     */
-    @Test
-    public void unwrapToIncompatibleTypeThrowsIllegalArgumentException() {
-        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.unwrap(String.class)));
-    }
-
-    /**
-     * {@code unwrap(Object.class)} returns the underlying implementation.
-     *
-     * <p>Specification section {@code vendor-specific-access}.
-     */
-    @Test
-    public void unwrapToCompatibleTypeReturnsImplementation() {
-        assertNotNull(callInsideAgent(llm -> llm.unwrap(Object.class)));
-    }
-
-    /**
-     * {@code {}} placeholders are substituted in declaration order with the
-     * text of each parameter, so a string parameter arrives without JSON
-     * quotes.
-     *
-     * <p>Specification section {@code prompt-construction}.
-     */
-    @Test
-    public void positionalPlaceholdersSubstitutedInOrder() {
-        assertEquals("Hello Alice and Bob", callInsideAgent(llm -> llm.query("Hello {} and {}", "Alice", "Bob")));
-    }
-
-    /**
-     * A parameter that JSON Binding maps to a JSON string is substituted as
-     * that string's text, not as its {@code toString()} and not quoted. An enum
-     * arrives as its name.
-     *
-     * <p>Specification section {@code llm-interface}.
-     */
-    @Test
-    public void jsonStringParameterSubstitutedAsPlainText() {
-        assertEquals("Priority: HIGH", callInsideAgent(llm -> llm.query("Priority: {}", Priority.HIGH)));
-    }
-
-    /**
-     * A string parameter's text is the string itself, so quotes and line breaks
-     * in it reach the model as they are rather than escaped.
-     *
-     * <p>Specification section {@code llm-interface}.
-     */
-    @Test
-    public void stringParameterIsNotEscaped() {
-        assertEquals(
-                "Say: He said \"hi\"\nthen left",
-                callInsideAgent(llm -> llm.query("Say: {}", "He said \"hi\"\nthen left")));
-    }
-
-    /**
-     * Only the exact token {@code {}} is a placeholder. Other brace usage, such
-     * as {@code {name}} or {@code { }}, remains literal prompt text while the
-     * {@code {}} beside it is substituted.
-     *
-     * <p>Specification section {@code prompt-construction}.
-     */
-    @Test
-    public void otherBracesAreLiteralPromptText() {
-        assertEquals(
-                "{name} and { } stay, x is substituted",
-                callInsideAgent(llm -> llm.query("{name} and { } stay, {} is substituted", "x")));
-    }
-
-    /**
-     * A prompt with no placeholder accepts one parameter, and the prompt
-     * reaches the model unchanged with the parameter's text, here its JSON
-     * Binding serialization, as structured context.
-     *
-     * <p>Specification section {@code prompt-construction}.
-     */
-    @Test
-    public void noPlaceholderSendsSingleParamAsStructuredContext() {
-        Person person = new Person("Alice", 30);
-        String rendered = assertInstanceOf(String.class, callInsideAgent(llm -> llm.query("Analyze this", person)));
-
-        assertTrue(rendered.startsWith("Analyze this\n"), rendered);
-        assertEquals(person, fromJson(rendered.substring("Analyze this\n".length()), Person.class));
-    }
-
-    /**
-     * A string passed as structured context reaches the model as plain text.
-     *
-     * <p>Specification section {@code prompt-construction}.
-     */
-    @Test
-    public void stringStructuredContextIsPlainText() {
-        assertEquals("Summarize\nSome text", callInsideAgent(llm -> llm.query("Summarize", "Some text")));
-    }
-
-    /**
-     * A domain object is rendered into the prompt as its JSON Binding
-     * serialization.
-     *
-     * <p>Specification section {@code prompt-construction}.
-     */
-    @Test
-    public void complexObjectSerializedViaJsonBinding() {
-        Person person = new Person("Alice", 30);
-        String rendered = assertInstanceOf(String.class, callInsideAgent(llm -> llm.query("{}", person)));
-
-        assertEquals(person, fromJson(rendered, Person.class));
-    }
-
-    /**
-     * A collection is rendered into the prompt as its JSON Binding
-     * serialization, a JSON array, rather than its {@code toString()}.
-     *
-     * <p>Specification section {@code llm-interface}.
-     */
-    @Test
-    public void collectionSerializedViaJsonBinding() {
-        String rendered = assertInstanceOf(String.class, callInsideAgent(llm -> llm.query("{}", List.of("a", "b"))));
-
-        assertEquals(List.of("a", "b"), fromJson(rendered, List.class));
-    }
-
-    /**
-     * A typed response is deserialized from the model's JSON text with JSON
-     * Binding.
-     *
-     * <p>Specification section {@code typed-responses}.
-     */
-    @Test
-    public void typedResponseDeserializedViaJsonBinding() {
-        assertEquals(
-                new Person("Bob", 25),
-                callInsideAgent(llm -> llm.query("{\"name\":\"Bob\",\"age\":25}", Person.class)));
-    }
-
-    /**
-     * The typed varargs overload renders the parameters and deserializes the
-     * model's JSON text. A string parameter's text carries no quotes, so the
-     * template quotes its placeholder itself.
-     *
-     * <p>Specification section {@code typed-responses}.
-     */
-    @Test
-    public void typedVarargsResponseDeserializedViaJsonBinding() {
-        assertEquals(
-                new Person("Bob", 25),
-                callInsideAgent(llm -> llm.query("{\"name\":\"{}\",\"age\":{}}", Person.class, "Bob", 25)));
-    }
-
-    /**
      * A model failure surfaces as {@code LLMException}.
      *
      * <p>Specification section {@code llm-exception}.
@@ -499,25 +552,24 @@ public class LargeLanguageModelTests {
     }
 
     /**
-     * A response that cannot be deserialized to the requested type surfaces as
-     * {@code LLMException}.
+     * {@code unwrap(Object.class)} returns the underlying implementation.
      *
-     * <p>Specification section {@code llm-exception}.
+     * <p>Specification section {@code vendor-specific-access}.
      */
     @Test
-    public void typeConversionFailurePropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, callInsideAgent(llm -> llm.query("not json", Person.class)));
+    public void unwrapToCompatibleTypeReturnsImplementation() {
+        assertNotNull(callInsideAgent(llm -> llm.unwrap(Object.class)));
     }
 
     /**
-     * A response that cannot be deserialized on the typed varargs overload
-     * surfaces as {@code LLMException}.
+     * Unwrapping to a type the facade cannot be unwrapped to throws
+     * {@code IllegalArgumentException}.
      *
-     * <p>Specification section {@code llm-exception}.
+     * <p>Specification section {@code vendor-specific-access}.
      */
     @Test
-    public void typeConversionFailureOnTypedVarargsOverloadPropagatesAsLlmException() {
-        assertInstanceOf(LLMException.class, callInsideAgent(llm -> llm.query("not json {}", Person.class, "x")));
+    public void unwrapToIncompatibleTypeThrowsIllegalArgumentException() {
+        assertInstanceOf(IllegalArgumentException.class, callInsideAgent(llm -> llm.unwrap(String.class)));
     }
 
     @Inject
@@ -532,58 +584,6 @@ public class LargeLanguageModelTests {
     @Test
     public void facadeIsUsableOutsideAgent() {
         assertEquals("Hello Alice", facade.query("Hello {}", "Alice"));
-    }
-
-    @Inject
-    Event<ConversationEvent> conversations;
-
-    public record ConversationEvent(String payload) {}
-
-    /**
-     * Queries the model in its trigger and reads the conversation back in its
-     * action, so a test can see which turns the workflow's conversation holds.
-     */
-    @Agent
-    @ApplicationScoped
-    public static class ConversationAgent {
-
-        @Inject
-        LargeLanguageModel llm;
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes ConversationEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-            llm.query("turn for {}", event.payload());
-        }
-
-        @Action
-        public void execute(ConversationEvent event) {
-            trace.record(Phase.ACTION, "execute", event, llm.query(TckPrompts.HISTORY));
-        }
-    }
-
-    /**
-     * A workflow's conversation ends with the workflow. A second workflow,
-     * started after the first has ended on the same thread and through the same
-     * agent instance, has a conversation holding only its own turn.
-     *
-     * <p>Specification section {@code llm-conversational-state}.
-     */
-    @Test
-    public void conversationEndsWithItsWorkflow() {
-        trace.reset();
-        conversations.fire(new ConversationEvent("workflow-1"));
-        conversations.fire(new ConversationEvent("workflow-2"));
-
-        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.TRIGGER, Phase.ACTION), trace.phases());
-        assertEquals(
-                List.of("turn for workflow-1", "turn for workflow-2"),
-                trace.entries(Phase.ACTION).stream()
-                        .map(entry -> entry.args()[1])
-                        .toList());
     }
 
     private Object callInsideAgent(Function<LargeLanguageModel, Object> call) {

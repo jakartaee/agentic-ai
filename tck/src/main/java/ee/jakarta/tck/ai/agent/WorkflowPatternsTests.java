@@ -187,6 +187,49 @@ public class WorkflowPatternsTests {
     }
 
     @Inject
+    Event<OutcomeOnlyEvent> outcomeOnlyEvents;
+
+    public record OutcomeOnlyEvent(String payload) {}
+
+    @Agent
+    @ApplicationScoped
+    public static class OutcomeOnlyAgent {
+
+        @Inject
+        ExecutionTraceRecorder trace;
+
+        @Trigger
+        public void onEvent(@Observes OutcomeOnlyEvent event) {
+            trace.record(Phase.TRIGGER, "onEvent", event);
+        }
+
+        @Decision
+        public boolean decide(OutcomeOnlyEvent event) {
+            trace.record(Phase.DECISION, "decide", event);
+            return true;
+        }
+
+        @Outcome
+        public void finish() {
+            trace.record(Phase.OUTCOME, "finish");
+        }
+    }
+
+    /**
+     * A {@code @Decision} proceeds directly to the {@code @Outcome} when no
+     * {@code @Action} is declared.
+     *
+     * <p>Specification section {@code workflow-patterns}.
+     */
+    @Test
+    public void decisionProceedsDirectlyToOutcome() {
+        trace.reset();
+        outcomeOnlyEvents.fire(new OutcomeOnlyEvent("test"));
+
+        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.OUTCOME), trace.phases());
+    }
+
+    @Inject
     Event<LinearEvent> linearEvents;
 
     public record LinearEvent(String payload) {}
@@ -237,49 +280,6 @@ public class WorkflowPatternsTests {
 
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.ACTION, Phase.ACTION, Phase.OUTCOME), trace.phases());
         assertEquals(List.of("onEvent", "firstAction", "secondAction", "thirdAction", "finish"), trace.methodNames());
-    }
-
-    @Inject
-    Event<OutcomeOnlyEvent> outcomeOnlyEvents;
-
-    public record OutcomeOnlyEvent(String payload) {}
-
-    @Agent
-    @ApplicationScoped
-    public static class OutcomeOnlyAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes OutcomeOnlyEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Decision
-        public boolean decide(OutcomeOnlyEvent event) {
-            trace.record(Phase.DECISION, "decide", event);
-            return true;
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
-        }
-    }
-
-    /**
-     * A {@code @Decision} proceeds directly to the {@code @Outcome} when no
-     * {@code @Action} is declared.
-     *
-     * <p>Specification section {@code workflow-patterns}.
-     */
-    @Test
-    public void decisionProceedsDirectlyToOutcome() {
-        trace.reset();
-        outcomeOnlyEvents.fire(new OutcomeOnlyEvent("test"));
-
-        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.OUTCOME), trace.phases());
     }
 
     @Inject

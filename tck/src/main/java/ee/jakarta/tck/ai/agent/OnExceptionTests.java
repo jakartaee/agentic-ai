@@ -233,20 +233,6 @@ public class OnExceptionTests {
     }
 
     /**
-     * An exception rethrown from a handler ends the workflow before the
-     * {@code @Outcome} and propagates to the container.
-     *
-     * <p>Specification section {@code error-handling}.
-     */
-    @Test
-    public void rethrowFromHandlerTerminatesWorkflow() {
-        Throwable thrown = assertThrows(Throwable.class, () -> fire(FailingPhase.ACTION, HandlerResponse.RETHROWS));
-
-        agentExceptionIn(thrown);
-        assertFalse(trace.phases().contains(Phase.OUTCOME));
-    }
-
-    /**
      * The handler receives the very exception instance that was thrown.
      *
      * <p>Specification section {@code onexception-parameters}.
@@ -257,20 +243,6 @@ public class OnExceptionTests {
 
         AgentDomainException cause = agentExceptionIn(thrown);
         assertSame(cause, trace.entry(Phase.ON_EXCEPTION).args()[0]);
-    }
-
-    /**
-     * An exception thrown inside a handler propagates to the container without
-     * re-entering the handler.
-     *
-     * <p>Specification section {@code error-handling}.
-     */
-    @Test
-    public void handlerExceptionPropagatesWithoutRecursion() {
-        Throwable thrown = assertThrows(Throwable.class, () -> fire(FailingPhase.ACTION, HandlerResponse.THROWS_NEW));
-
-        agentExceptionIn(thrown);
-        assertEquals(1, trace.entries(Phase.ON_EXCEPTION).size());
     }
 
     /**
@@ -286,6 +258,34 @@ public class OnExceptionTests {
         TraceEntry handler = trace.entry(Phase.ON_EXCEPTION);
         assertInstanceOf(AgentDomainException.class, handler.args()[0]);
         assertEquals(new FailureEvent("x"), handler.args()[1]);
+    }
+
+    /**
+     * An exception rethrown from a handler ends the workflow before the
+     * {@code @Outcome} and propagates to the container.
+     *
+     * <p>Specification section {@code error-handling}.
+     */
+    @Test
+    public void rethrowFromHandlerTerminatesWorkflow() {
+        Throwable thrown = assertThrows(Throwable.class, () -> fire(FailingPhase.ACTION, HandlerResponse.RETHROWS));
+
+        agentExceptionIn(thrown);
+        assertFalse(trace.phases().contains(Phase.OUTCOME));
+    }
+
+    /**
+     * An exception thrown inside a handler propagates to the container without
+     * re-entering the handler.
+     *
+     * <p>Specification section {@code error-handling}.
+     */
+    @Test
+    public void handlerExceptionPropagatesWithoutRecursion() {
+        Throwable thrown = assertThrows(Throwable.class, () -> fire(FailingPhase.ACTION, HandlerResponse.THROWS_NEW));
+
+        agentExceptionIn(thrown);
+        assertEquals(1, trace.entries(Phase.ON_EXCEPTION).size());
     }
 
     @Inject
