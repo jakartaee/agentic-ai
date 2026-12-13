@@ -56,7 +56,7 @@ When an agent is `@WorkflowScoped`:
 When an agent is `@ApplicationScoped`, a single instance is shared across
 all workflows. Each invocation still runs in an isolated workflow context.
 Because a single instance may handle multiple concurrent workflow
-invocations, `@ApplicationScoped` agents must be thread-safe; the agent
+invocations, `@ApplicationScoped` agents must be thread-safe. The agent
 itself must either be stateless or guard any shared state with
 appropriate concurrency controls.
 
@@ -68,10 +68,10 @@ appropriate concurrency controls.
   `@OnException`) execute sequentially (see the Execution Order rules
   in xref:agent-lifecycle[Annotations and Lifecycle]).
 - **`@WorkflowScoped` agents** — a workflow context typically executes
-  on a single thread; the agent instance is therefore not exposed to
+  on a single thread, so the agent instance is not exposed to
   concurrent invocation by the runtime.
 - **`@ApplicationScoped` agents** — the same instance may serve
-  concurrent workflows; the agent must be thread-safe (see above).
+  concurrent workflows, so the agent must be thread-safe (see above).
 - **`LargeLanguageModel`** — implementations must be thread-safe within
   a single workflow context and must not leak conversational state
   across concurrent workflow contexts. See
@@ -185,6 +185,6 @@ public class LifecycleAwareAgent {
 
 The `LargeLanguageModel` interface is provided as a CDI bean by the
 implementation and is injected like any other bean. Its
-conversational state lifecycle aligns with workflow context boundaries; see
+conversational state lifecycle aligns with workflow context boundaries. See
 xref:llm-conversational-state[Conversational State and Threading] for the
 full contract.

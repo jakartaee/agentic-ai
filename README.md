@@ -280,8 +280,8 @@ That said, a separate full-fledged Jakarta LLM API is also conceivable in the
 future.
 
 Put another way, this does not compete with LangChain4j or Spring AI — it
-standardizes. Those are excellent single-vendor libraries; Jakarta Agentic AI is
-a *specification*: you program against `jakarta.ai.agent` and switch
+standardizes. Those are excellent single-vendor libraries. Jakarta Agentic AI is
+a *specification*. You program against `jakarta.ai.agent` and switch
 implementations or providers without rewriting. An implementation may even use
 LangChain4j or Spring AI underneath, and `unwrap()` exists precisely to reach
 what the facade does not expose.

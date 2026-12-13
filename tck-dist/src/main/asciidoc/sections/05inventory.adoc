@@ -6,8 +6,8 @@ The {APILongName} TCK is distributed as a zip file that contains everything
 needed to run and certify an implementation.
 Every release, milestones included, is published on
 https://download.eclipse.org/agentic-ai/[download.eclipse.org] in a
-directory named for its version, with a SHA-256 checksum; the certification
-request asks for that checksum.
+directory named for its version, with a SHA-256 checksum.
+The certification request asks for that checksum.
 The latest build of the next release is published there too, in a directory
 whose name ends in `-SNAPSHOT`, and is replaced on every change.
 It lets an implementation try the distribution before it is released.
@@ -67,15 +67,16 @@ workflows, and a helper that searches an exception's cause chain.
 Every test's documentation states what it verifies and names the specification
 section whose assertions it verifies, by the section's anchor.
 In the terms of the Jakarta EE TCK Process, an assertion is a testable statement
-of the specification; the tests verify assertions, and a challenge names the
-test by class and method and quotes the assertion it claims the test misreads.
+of the specification.
+The tests verify assertions, and a challenge names the test by class and method
+and quotes the assertion it claims the test misreads.
 
 ==== API signature file
 
 `artifacts/jakarta.ai.agent.sig_{APIVersion}` records the public signature of
 the `{APIPackage}` package for this release.
-It is included for reference; the copy the signature test uses is inside the TCK
-jar.
+It is included for reference.
+The copy the signature test uses is inside the TCK jar.
 
 ==== What is not included
 

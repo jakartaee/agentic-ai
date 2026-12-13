@@ -3,7 +3,7 @@
 This is the Technology Compatibility Kit (TCK) for Jakarta Agentic AI,
 distributed under the Eclipse Foundation Technology Compatibility Kit License
 (see `LICENSE`). Only a run of this distribution can support a claim of
-compatibility; the EPL-licensed copy of the TCK jar on Maven Central carries no
+compatibility. The EPL-licensed copy of the TCK jar on Maven Central carries no
 such standing.
 
 Contents:

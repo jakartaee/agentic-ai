@@ -34,11 +34,11 @@ import java.lang.annotation.Target;
  * determined by the following precedence rules, applied in order:
  * <ol>
  *   <li><strong>{@link jakarta.annotation.Priority @Priority} on the
- *       method</strong> — the annotation value is the sort key; lower
- *       values execute first.</li>
+ *       method</strong> — the annotation value is the sort key, and
+ *       lower values execute first.</li>
  *   <li><strong>{@link #order()} attribute</strong> — used as the sort key
- *       when {@code @Priority} is absent on the method; lower values
- *       execute first.</li>
+ *       when {@code @Priority} is absent on the method, and lower
+ *       values execute first.</li>
  *   <li><strong>Source declaration order</strong> — used when no action
  *       or decision method in the agent declares either {@code @Priority}
  *       or an explicit {@code order}. In this case, methods execute in
@@ -150,7 +150,7 @@ public @interface Action {
      * {@code order} or declares {@code @Priority}, all other {@code @Action}
      * and {@code @Decision} methods in that agent must also declare one.
      *
-     * @return the sort key for this action; lower values execute first
+     * @return the sort key for this action. Lower values execute first.
      */
     int order() default 0;
 }

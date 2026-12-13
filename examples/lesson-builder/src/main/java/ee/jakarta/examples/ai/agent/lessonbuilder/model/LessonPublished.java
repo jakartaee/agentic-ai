@@ -13,6 +13,6 @@
 package ee.jakarta.examples.ai.agent.lessonbuilder.model;
 
 /**
- * Fired when the teacher publishes a lesson; triggers {@code CatalogAgent}.
+ * Fired when the teacher publishes a lesson. It triggers {@code CatalogAgent}.
  */
 public record LessonPublished(Lesson lesson) {}

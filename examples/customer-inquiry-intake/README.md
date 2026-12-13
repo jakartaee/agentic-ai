@@ -2,7 +2,7 @@
 
 A customer-facing contact form backed by a single-agent pipeline. The
 customer types what they have (even just a message) and clicks **Prepare
-inquiry**; the agent runs end-to-end — pulling the sender's name and email
+inquiry**. The agent runs end-to-end — pulling the sender's name and email
 out of the message if they aren't already filled in, inferring the sender's
 company from the business-email domain, picking a routing category,
 drafting a subject line, and rewriting the message in a tone that matches
@@ -12,7 +12,7 @@ confirming.
 ## Configure the LLM
 
 The LLM provider is selected via MicroProfile Config. The example defaults to
-**Anthropic (Claude) on Google Cloud Vertex AI**; the system prompt lives in
+**Anthropic (Claude) on Google Cloud Vertex AI**. The system prompt lives in
 config and is reused as the Anthropic prompt-cache prefix:
 
 ```properties
@@ -33,8 +33,8 @@ payara.agentic.llm.system=You are an intake assistant for a customer-facing cont
 
 ## Prerequisites
 
-- JDK 21+ and Maven 3.9+ (JDK 21 is what Payara 7 itself requires to run; the
-  example code compiles at Java 17)
+- JDK 21+ and Maven 3.9+ (JDK 21 is what Payara 7 itself requires to run, and
+  the example code compiles at Java 17)
 - Payara Server Community 7.2026.8 or newer, which bundles Jakarta Agentic AI.
   Download, start and `asadmin` setup are in
   [Set up the environment](../README.md#set-up-the-environment-payara-server-community).
@@ -63,5 +63,5 @@ and click **Prepare inquiry**.
 ## Verify and troubleshoot
 
 Watch `$PAYARA_HOME/glassfish/domains/domain1/logs/server.log` while you use the
-example; each agent logs its phases. If answers look canned, the LLM provider is
+example. Each agent logs its phases. If answers look canned, the LLM provider is
 not configured. See [Troubleshooting](../README.md#troubleshooting).

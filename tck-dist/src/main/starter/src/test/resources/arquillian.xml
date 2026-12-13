@@ -5,7 +5,7 @@
                                 http://www.jboss.org/schema/arquillian/arquillian_1_0.xsd">
 
     <!-- TODO: configure the container adapter declared in pom.xml. The
-         property names are defined by the adapter; this is a typical shape
+         property names are defined by the adapter. This is a typical shape
          for a remote application server. -->
     <!--
     <container qualifier="runtime" default="true">

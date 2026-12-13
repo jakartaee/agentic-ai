@@ -10,7 +10,7 @@ implementation and pass 100% of both:
 
 Both run in a single execution.
 The signature test is an ordinary {TCKTestPlatform} test class in the TCK jar
-and runs alongside the other tests; no separate plugin execution or
+and runs alongside the other tests. No separate plugin execution or
 configuration is required.
 
 === Java SE Level

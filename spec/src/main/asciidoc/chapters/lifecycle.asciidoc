@@ -110,7 +110,7 @@ event is the most common parameter.
 
 Trigger methods support two return patterns:
 
-- **Void** — initialization with side effects only; no data is passed
+- **Void** — initialization with side effects only, and no data is passed
   forward.
 - **Domain object** — the returned object becomes part of workflow state
   and is available for injection into later phases.
@@ -170,7 +170,7 @@ the following order:
 Parameters may declare Jakarta Validation constraints (`@Valid`, `@NotNull`,
 `@NotEmpty`, `@Size`, etc). Validation occurs before parameter injection and
 workflow method invocation. If validation fails, a
-`ConstraintViolationException` is raised; it can be caught by an
+`ConstraintViolationException` is raised. It can be caught by an
 `@OnException` method or propagated to the container.
 
 `ConstraintViolationException` is a runtime exception, so explicit handling
@@ -213,12 +213,13 @@ details object:
 public record Result(boolean success, Object details) {}
 ----
 +
-- `success == true` proceeds; `success == false` terminates.
+- `success == true` proceeds.
+- `success == false` terminates.
 - `details` (if non-`null`) becomes part of workflow state and is
 available for injection by its runtime type into later steps.
 
 **Domain object**::
-- Non-`null` — proceed; the returned object becomes part of workflow state.
+- Non-`null` — proceed, and the returned object becomes part of workflow state.
 - `null` — terminate the workflow.
 
 [source,java]
@@ -338,9 +339,9 @@ as needed. The runtime determines their order using the following rules,
 in decreasing precedence:
 
 . **`@Priority` on the method** — `jakarta.annotation.Priority` value is the
-  sort key; lower values execute first.
+  sort key, and lower values execute first.
 . **`order` attribute on the `@Action` and `@Decision` annotations** — used as
-  the sort key when `@Priority` is absent; lower values execute first.
+  the sort key when `@Priority` is absent, and lower values execute first.
 . **Source declaration order** — fallback when no `@Action` or `@Decision`
   method in the agent declares `@Priority` or an explicit `order`.
 
@@ -513,7 +514,7 @@ once the workflow terminates.
 
 Each lifecycle annotation marks a method as participating in a single
 workflow phase. A method must not declare more than one of `@Trigger`,
-`@Decision`, `@Action`, `@Outcome`, or `@OnException`; combining two or
+`@Decision`, `@Action`, `@Outcome`, or `@OnException`. Combining two or
 more of them on the same method is a deployment error.
 
 [[inherited-methods]]
@@ -522,7 +523,7 @@ more of them on the same method is a deployment error.
 Phase methods declared on a superclass are inherited by an agent subclass
 and participate in the workflow as if declared on the subclass itself. A method
 that overrides an inherited phase method participates only when the overriding
-method is itself annotated; following Java semantics, phase annotations are
+method is itself annotated. Following Java semantics, phase annotations are
 not implicitly carried onto an unannotated override.
 
 [[workflow-patterns]]

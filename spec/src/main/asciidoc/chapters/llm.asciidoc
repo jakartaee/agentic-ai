@@ -21,7 +21,7 @@ underlying SDK.
 interface, allows access to vendor-specific APIs when needed, following the
 `EntityManager.unwrap()` pattern from Jakarta Persistence.
 
-**Evolution**:: LLM technologies evolve rapidly; the facade insulates
+**Evolution**:: LLM technologies evolve rapidly, and the facade insulates
 applications from those changes. The facade could be evolved into a
 separate specification in the future.
 
@@ -48,7 +48,7 @@ See the API Javadoc for the full method signatures, parameter semantics,
 and per-overload behavioral requirements.
 
 Implementations are provided as CDI beans and injected like any other
-bean; see
+bean. See
 xref:llm-as-cdi-bean[LargeLanguageModel as a CDI Bean] for the injection
 contract.
 

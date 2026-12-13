@@ -290,7 +290,7 @@ public class OnboardingAgent {
 
     @Decision
     public boolean isEmailActive(UserInvitation invitation) {
-        // Format was validated by @Email on UserInvitation; here we confirm
+        // Format was validated by @Email on UserInvitation. Here we confirm
         // the address is actually reachable.
         return emailService.isActiveEmail(invitation.getEmail());
     }

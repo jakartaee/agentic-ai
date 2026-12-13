@@ -5,8 +5,8 @@
 A small Maven project controls the TCK's lifecycle. It declares the TCK and your
 Arquillian adapter as dependencies and lets Surefire discover the tests inside
 the TCK jar.
-The `starter/` directory of the distribution is such a project; copy it and
-complete the two `TODO` items.
+The `starter/` directory of the distribution is such a project.
+Copy it and complete the two `TODO` items.
 
 === Installing the TCK artifacts
 
@@ -32,8 +32,8 @@ include::{starterLoc}/pom.xml[tag=testClientDep]
 
 The adapter is specific to your runtime and is the one item the starter cannot
 supply.
-A managed or remote adapter runs the Test Server as a separate process; an
-embedded adapter runs it in the Test Client JVM, in which case the
+A managed or remote adapter runs the Test Server as a separate process.
+An embedded adapter runs it in the Test Client JVM, in which case the
 implementation and everything it needs must be on the Test Client class path.
 
 === Configuring {TCKTestPlatform}

@@ -39,7 +39,7 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
  * <h2>Example Usage</h2>
  * <pre>{@code
  * @Agent
- * @WorkflowScoped   // the default; shown for clarity
+ * @WorkflowScoped   // the default, shown for clarity
  * public class DocumentationAgent {
  *
  *     @Inject

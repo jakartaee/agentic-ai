@@ -51,7 +51,7 @@ import java.lang.annotation.Target;
  *       container</li>
  * </ul>
  * <p>
- * Parameters can declare Jakarta Validation constraints; however, constraint
+ * Parameters can declare Jakarta Validation constraints. However, constraint
  * violations are typically not appropriate for exception handlers. If
  * validation of exception handler parameters fails, the validation exception is
  * propagated to the container.

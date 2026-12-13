@@ -210,7 +210,7 @@ PY
 
                         # Create the GitHub Release for the tag pushed by the
                         # previous stage. On a retry the release already exists
-                        # and GitHub answers 422; reuse it rather than failing,
+                        # and GitHub answers 422. Reuse it rather than failing,
                         # so the stage is idempotent.
                         STATUS="$(gh_api POST "$API/releases" release-request.json)"
                         if [ "$STATUS" = "201" ]; then
@@ -239,7 +239,7 @@ PY
                         # Upload each staged asset, tagging its metadata with
                         # the appropriate MIME type. Note: GitHub always serves
                         # release asset downloads as octet-stream/attachment
-                        # regardless of what we set here; this only affects the
+                        # regardless of what we set here. This only affects the
                         # value reported by the API and shown in tooling.
                         for asset in release-assets/*; do
                             name="$(basename "$asset")"

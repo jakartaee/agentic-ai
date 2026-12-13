@@ -6,5 +6,5 @@ This is the first release of the {APILongName} TCK.
 
 Like other Jakarta EE TCKs, this TCK is run in full by a compatible
 implementation from that implementation's own repository.
-The specification repository only builds the TCK; it has no implementation to
+The specification repository only builds the TCK. It has no implementation to
 deploy to, so it runs none of the tests.

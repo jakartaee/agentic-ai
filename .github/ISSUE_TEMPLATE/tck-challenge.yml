@@ -8,8 +8,8 @@ body:
       value: |
         > Before filing a challenge, read the
         > [Jakarta EE TCK Process](https://jakarta.ee/committees/specification/tckprocess),
-        > which may be updated occasionally. Specifications are the sole source of truth;
-        > a challenge claims that a test does not conform to the specification.
+        > which may be updated occasionally. Specifications are the sole source of truth.
+        > A challenge claims that a test does not conform to the specification.
   - type: input
     id: specification
     validations:

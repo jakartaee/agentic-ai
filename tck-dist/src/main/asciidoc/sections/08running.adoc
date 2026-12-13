@@ -20,5 +20,5 @@ To run a single class while setting up, for example the signature test:
 $ mvn clean verify -Dtest=SignatureTests
 ----
 
-A partial run is a development convenience only; a compatibility claim requires
-the whole suite.
+A partial run is a development convenience only.
+A compatibility claim requires the whole suite.

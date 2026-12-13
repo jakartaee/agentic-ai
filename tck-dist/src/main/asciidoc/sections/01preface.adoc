@@ -5,9 +5,7 @@ Compatibility Kit (TCK) that verifies the compatibility of an implementation of
 the {APILongName} specification.
 
 The specification defines a vendor-neutral programming model for AI agents on
-Jakarta EE: agent classes, the trigger, decision, action, outcome and
-exception-handling phases of a workflow, the workflow scope, and the
-`LargeLanguageModel` facade.
+Jakarta EE.
 
 === Licensing
 

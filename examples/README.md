@@ -20,7 +20,7 @@ Located in `customer-inquiry-intake/`, a deployable web application: a
 customer-facing contact form backed by a single-agent pipeline. On submit,
 the agent enriches the sender's identity from the message, infers the
 sender's company from the business-email domain, classifies the inquiry,
-drafts a subject line, and polishes the message in that tone; the customer
+drafts a subject line, and polishes the message in that tone. The customer
 reviews the prepared record before confirming. Each phase receives the
 earlier results it declares as parameters. See its
 [README](customer-inquiry-intake/README.md).
@@ -71,7 +71,7 @@ teacher back to fix a mismatch or merge a duplicate. See its
 | `ask-agent` | WAR | Yes, start here | Ollama `gemma3:4b` (local) | Ollama |
 | `customer-inquiry-intake` | WAR | Yes | Claude on Vertex AI | GCP credentials, or switch to Ollama / Anthropic |
 | `lesson-builder` | WAR | Yes | Claude on Vertex AI | GCP credentials, or switch to Ollama / Anthropic |
-| `fraud-detection` | JAR | No, compile-only | n/a | Illustrates the API; has no REST endpoint, event source or config |
+| `fraud-detection` | JAR | No, compile-only | n/a | Illustrates the API. It has no REST endpoint, event source or config |
 | `docs-agent` | JAR | No, compile-only | n/a | Same as `fraud-detection` |
 
 `fraud-detection` and `docs-agent` have no web layer: nothing fires their
@@ -88,15 +88,15 @@ Do this once, whatever example you pick. No prior Payara knowledge is assumed.
 |---|---|---|
 | JDK | 21 or newer to run Payara 7 (the examples compile at Java 17) | `java -version` |
 | Maven | 3.9+ | `mvn -v` |
-| Payara Server Community | **7.2026.8 or newer** (the first release with Jakarta Agentic AI; the latest at the time of writing is 7.2026.10) | see step 2 |
+| Payara Server Community | **7.2026.8 or newer** (the first release with Jakarta Agentic AI, while the latest at the time of writing is 7.2026.10) | see step 2 |
 | `curl` | any | `curl --version` |
 
 Payara Server Community is, for now, the **first implementation** of the Jakarta
 Agentic AI specification, and the examples are written to run on it. The
 specification is still at milestone 1 (`1.0.0-M1`), so the API and Payara's
-support for it may change between releases; use the latest Payara Community.
+support for it may change between releases. Use the latest Payara Community.
 Agentic AI is **already bundled** in Payara Community 7, so there is no separate
-runtime module to install. Payara 7 is Jakarta EE 11; the examples are built
+runtime module to install. Payara 7 is Jakarta EE 11. The examples are built
 against the EE 10 API and run unchanged.
 
 The `payara.agentic.llm.*` configuration keys used below are Payara-specific.
@@ -118,7 +118,7 @@ asadmin start-domain                     # starts domain1: HTTP 8080, admin cons
 asadmin list-applications                # "Nothing to list." means the server is up
 ```
 
-`asadmin` is not installed globally; every `asadmin` command in these READMEs
+`asadmin` is not installed globally. Every `asadmin` command in these READMEs
 assumes the `PATH` line above. Stop the server with `asadmin stop-domain`.
 
 > **Set LLM credentials before `start-domain`**, if the example you picked
@@ -138,7 +138,7 @@ mvn -pl examples/ask-agent -am clean package
 
 Use `clean`: stale `target/` directories can leave old WARs behind. For example
 `course-content-studio.war`, `quickstart.war` and `tutorial-generator.war` may
-linger from older builds; `mvn clean` does not remove them because those
+linger from older builds, and `mvn clean` does not remove them because those
 directories are no longer modules. Delete the directories, or deploy only the
 WAR you just built.
 
@@ -156,7 +156,7 @@ Payara picks the backend from MicroProfile Config keys prefixed
 |---|---|---|
 | `ollama` | A local Ollama (<https://ollama.com>), no key, no cost | `model`, `ollama.base-url` (default `http://localhost:11434`) |
 | `anthropic` (alias `claude`) | An Anthropic API key | `anthropic.api-key` or env `ANTHROPIC_API_KEY` |
-| `vertex` | Claude on Google Vertex AI and `gcloud auth application-default login` | `vertex.project-id` or env `ANTHROPIC_VERTEX_PROJECT_ID`; `vertex.region` or env `CLOUD_ML_REGION` (default `global`) |
+| `vertex` | Claude on Google Vertex AI and `gcloud auth application-default login` | `vertex.project-id` or env `ANTHROPIC_VERTEX_PROJECT_ID`, and `vertex.region` or env `CLOUD_ML_REGION` (default `global`) |
 | `none` / unset | Nothing | Returns a fixed placeholder response |
 
 **An unset or misspelled provider does not fail the deployment.** It silently
@@ -208,12 +208,12 @@ These examples have no unit or integration tests of their own, so there is no
 
 | Example | Check | Expected |
 |---|---|---|
-| `ask-agent` | `curl -s localhost:8080/ask-agent/api/ask -H 'Content-Type: application/json' -d '{"question":"What is Jakarta EE in one sentence?"}'` | `200` with `{"question":...,"answer":...}`; the log shows all four phases |
+| `ask-agent` | `curl -s localhost:8080/ask-agent/api/ask -H 'Content-Type: application/json' -d '{"question":"What is Jakarta EE in one sentence?"}'` | `200` with `{"question":...,"answer":...}`. The log shows all four phases |
 | `ask-agent` | same call with `{"question":""}` | `400` `{"message":"A question is required."}` |
 | `ask-agent` | repeat the first question | Same answer. `@Decision` returns `false` for a question already answered, so the LLM is not called again |
 | `ask-agent` | stop Ollama, ask a new question | `503` `{"message":"The LLM backend is unavailable..."}` |
 | `customer-inquiry-intake` | open <http://localhost:8080/customer-inquiry-intake/> and follow its README | A prepared record with name, email, company, category, subject and polished message |
-| `lesson-builder` | open <http://localhost:8080/lesson-builder/> and follow its README | A generated lesson draft; after publishing, a **Catalog** entry, or a halt for a duplicate or title mismatch |
+| `lesson-builder` | open <http://localhost:8080/lesson-builder/> and follow its README | A generated lesson draft. After publishing, a **Catalog** entry, or a halt for a duplicate or title mismatch |
 
 Local models can take tens of seconds per phase, especially on first use while
 the model loads. The first request is often much slower than the rest.
@@ -225,9 +225,9 @@ The specification's own conformance suite lives in the `tck` module. See
 
 | Symptom | Likely cause and fix |
 |---|---|
-| `asadmin: command not found` | `$PAYARA_HOME/bin` is not on the `PATH`; see step 2 |
+| `asadmin: command not found` | `$PAYARA_HOME/bin` is not on the `PATH`. See step 2 |
 | `Could not resolve ... jakarta.agentic-ai-api:1.0.0-SNAPSHOT` | You built from inside `examples/` or a module directory. Build from the root with `-am` |
-| Deploy succeeds but answers look fixed or canned | Provider is `none`: the key is missing or misspelled. Check the properties file, and any `PAYARA_AGENTIC_LLM_*` variables you exported |
+| Deploy succeeds but answers look fixed or canned | Provider is `none`, because the key is missing or misspelled. Check the properties file, and any `PAYARA_AGENTIC_LLM_*` variables you exported |
 | `503` / LLM unavailable | Ollama is not running, the model is not pulled, or `ollama.base-url` is wrong |
 | `IllegalStateException` at deploy naming a key | The provider needs a credential (for example `anthropic.api-key`). The message names the exact key or variable |
 | Vertex `401`/`403`, or no project | `gcloud auth application-default login` was not run, or `ANTHROPIC_VERTEX_PROJECT_ID` / `CLOUD_ML_REGION` were exported *after* the domain started. Restart the domain from that shell |

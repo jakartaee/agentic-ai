@@ -6,8 +6,9 @@
   Test Server.
 . **Maven** — Apache Maven 3.9.0 or later.
 . **A Jakarta EE runtime** — Jakarta EE 10 or later, with your {APILongName}
-  implementation installed. Any profile that provides CDI and Jakarta JSON
-  Binding suffices.
+  implementation installed.
+  Any profile that provides CDI, Jakarta JSON Binding and Jakarta Validation
+  suffices, such as the Web Profile.
 . **An Arquillian container adapter** for that runtime.
 
 === Testing Frameworks
@@ -29,8 +30,9 @@ setting up the runner.
   coordinates `{SigPluginGAV}`) — verifies that the `{APIPackage}` API the Test
   Server provides matches the signature file recorded for this release. It is a
   transitive dependency of the TCK jar, and the signature test carries it into
-  its own deployment; no action is needed. An exact version is required because
-  signature test tools differ in small ways.
+  its own deployment, so no action is needed.
+  An exact version is required because signature test tools differ in small
+  ways.
 
 === What the TCK supplies inside each deployment
 

@@ -99,7 +99,7 @@ Jakarta EE component.
 
 **Validation**::
 - Jakarta Validation — constraint annotations on agent lifecycle method
-  parameters; see
+  parameters, described in
   xref:jakarta-validation-constraints[Jakarta Validation Constraints].
 
 **Data access**::
@@ -112,7 +112,8 @@ Jakarta EE component.
 
 **Data serialization**::
 - Jakarta JSON Binding — used by `LargeLanguageModel` for prompt parameters and
-  typed responses; see xref:llm-integration[Large Language Model Integration].
+  typed responses, described in
+  xref:llm-integration[Large Language Model Integration].
 
 **Messaging and integration**::
 - Jakarta Messaging — publish and consume messages (a future trigger
@@ -120,7 +121,7 @@ Jakarta EE component.
 
 **REST integration**::
 - Jakarta RESTful Web Services — expose agents through REST resources or consume
-  external services; a REST `POST` endpoint is an anticipated future trigger
+  external services. A REST `POST` endpoint is an anticipated future trigger
   source
 
 **Asynchronous operations**::
