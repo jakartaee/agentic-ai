@@ -62,4 +62,4 @@ The bean the tests receive is the implementation's own facade, and the TCK
 verifies it: placeholder substitution, JSON Binding conversion, exception
 mapping and conversational state are all asserted against the implementation.
 For those tests to be deterministic, the model behind the facade must behave as
-<<Additional Certification Requirements>> specifies during the TCK run.
+<<model-behind-the-facade>> specifies during the TCK run.

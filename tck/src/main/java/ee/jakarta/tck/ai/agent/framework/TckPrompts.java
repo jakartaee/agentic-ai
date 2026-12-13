@@ -15,9 +15,9 @@ package ee.jakarta.tck.ai.agent.framework;
 /**
  * The tokens the model behind the implementation's {@code LargeLanguageModel}
  * must recognize during a TCK run. The required behavior is defined in the TCK
- * Reference Guide under "Additional Certification Requirements". These
- * constants exist so the tests, the fixtures and the guide name the same
- * strings.
+ * Reference Guide, chapter "TCK Test Requirements", under "The model behind
+ * LargeLanguageModel". These constants exist so the tests, the fixtures and
+ * the guide name the same strings.
  */
 public final class TckPrompts {
 

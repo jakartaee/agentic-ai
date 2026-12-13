@@ -196,7 +196,12 @@ stereotype: `defaultScopeIsWorkflowScoped`,
   is injected and verified. Determinism comes from a certification requirement
   on the model behind it, defined by the constants in `framework/TckPrompts`
   (named `TckModel` until 2026-11-29, which read as a TCK-owned model) and the
-  guide's "Additional Certification Requirements": a rendered prompt containing
+  guide's "The model behind `LargeLanguageModel`". That section sits under "TCK
+  Test Requirements" because it is a condition of a valid run, as Persistence
+  puts what its run needs in its setup chapters. Until 2026-12-13 it was
+  "Additional Certification Requirements" in the certification chapter, which
+  no other Jakarta TCK guide has, and the certification chapter now only says
+  to confirm it in the request's matching field. A rendered prompt containing
   `TckPrompts.FAIL` fails (→ `LLMException`), a prompt equal to
   `TckPrompts.HISTORY` returns the conversation's prior rendered prompts one per
   line, anything else is echoed verbatim, followed by a newline and the

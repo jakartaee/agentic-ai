@@ -65,7 +65,8 @@ body:
     attributes:
       label: Additional specification certification requirements
       description: |
-        Any additional items the TCK Reference Guide requires for a certification request, or "None".
+        State that the model behind LargeLanguageModel answered as the TCK Reference Guide's
+        "The model behind LargeLanguageModel" section specifies during the run.
   - type: textarea
     id: javaRuntime
     validations:

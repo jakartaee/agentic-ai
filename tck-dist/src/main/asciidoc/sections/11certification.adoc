@@ -25,36 +25,7 @@ the results summary, the Java runtime and environment used, acceptance of the
 {licenseURL}[{license}] and an attestation that all TCK requirements, including
 the rules in <<Rules for {APILongName} Products>>, have been met.
 
-=== Additional Certification Requirements
-
-For the TCK run, the model behind the implementation's `LargeLanguageModel` must
-answer as the table below says.
-
-The _rendered prompt_ is the prompt with its placeholders filled in, such as
-`turn:wf-0` for `query("turn:{}", "wf-0")`.
-
-[cols="1,2"]
-|===
-|When the rendered prompt |The model
-
-|contains `[tck:fail]`
-|causes an error to emit instead of a response, as a failing model service
-would.
-The TCK checks that the facade then throws `LLMException`.
-
-|is exactly `[tck:history]`
-|returns the prompts rendered earlier in the same workflow, oldest first and one
-per line, or an empty string if there were none.
-A history request is not itself added to the history.
-The TCK checks that each workflow keeps its own conversation.
-
-|matches neither row above
-|returns the rendered prompt unchanged.
-If a parameter was passed as structured context, a newline and the parameter's
-text follow the prompt.
-The TCK checks exactly what the facade sent, and chooses the answer a phase
-receives by choosing the prompt.
-|===
-
-The two tokens are the constants `FAIL` and `HISTORY` of
-`ee.jakarta.tck.ai.agent.framework.TckPrompts`.
+The template's _Additional specification certification requirements_ field
+asks for anything this guide requires beyond those items.
+For {APILongName}, state there that the model behind `LargeLanguageModel`
+answered as <<model-behind-the-facade>> specifies.
