@@ -38,6 +38,7 @@ import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 
 import java.util.List;
 
@@ -71,8 +72,6 @@ public class ValidationTests {
                         ActionValidationEvent.class,
                         OutcomeValidatedAgent.class,
                         OutcomeValidationEvent.class,
-                        UnhandledValidatedAgent.class,
-                        UnhandledValidationEvent.class,
                         HandlerValidatedAgent.class,
                         HandlerValidationEvent.class,
                         HandlerInput.class,
@@ -115,30 +114,21 @@ public class ValidationTests {
         public void act(TriggerValidationEvent event) {
             trace.record(Phase.ACTION, "act", event);
         }
-
-        @OnException
-        public void onInvalid(ConstraintViolationException ex) {
-            trace.record(Phase.ON_EXCEPTION, "onInvalid", ex);
-        }
     }
 
     /**
      * A constraint on the {@code @Trigger} event parameter is validated before
-     * the trigger body runs, and the {@code ConstraintViolationException} is
-     * routed to {@code @OnException}. Because the handler returns normally, the
-     * workflow continues with the action, as after any other recovered failure.
+     * the trigger body runs. The agent has no {@code @OnException} method, so
+     * the {@code ConstraintViolationException} propagates to the container.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
     @Test
     public void invalidTriggerEventIsValidatedBeforeTrigger() {
         trace.reset();
-        triggerEvents.fire(new TriggerValidationEvent(null));
+        assertConstraintViolationPropagates(() -> triggerEvents.fire(new TriggerValidationEvent(null)));
 
-        assertEquals(List.of(Phase.ON_EXCEPTION, Phase.ACTION), trace.phases());
-        assertInstanceOf(
-                ConstraintViolationException.class,
-                trace.entry(Phase.ON_EXCEPTION).args()[0]);
+        assertEquals(List.of(), trace.phases());
     }
 
     @Inject
@@ -169,30 +159,21 @@ public class ValidationTests {
         public void act(InputData data) {
             trace.record(Phase.ACTION, "act", data);
         }
-
-        @OnException
-        public void onInvalid(ConstraintViolationException ex) {
-            trace.record(Phase.ON_EXCEPTION, "onInvalid", ex);
-        }
     }
 
     /**
      * A constraint on a {@code @Decision} parameter is validated before the
-     * decision body runs, and the {@code ConstraintViolationException} is
-     * routed to {@code @OnException}. Because the handler returns normally, the
-     * workflow continues with the action, as after any other recovered failure.
+     * decision body runs. The agent has no {@code @OnException} method, so the
+     * {@code ConstraintViolationException} propagates to the container.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
     @Test
     public void invalidDecisionParameterIsValidatedBeforeDecision() {
         trace.reset();
-        decisionEvents.fire(new DecisionValidationEvent(null));
+        assertConstraintViolationPropagates(() -> decisionEvents.fire(new DecisionValidationEvent(null)));
 
-        assertEquals(List.of(Phase.TRIGGER, Phase.ON_EXCEPTION, Phase.ACTION), trace.phases());
-        assertInstanceOf(
-                ConstraintViolationException.class,
-                trace.entry(Phase.ON_EXCEPTION).args()[0]);
+        assertEquals(List.of(Phase.TRIGGER), trace.phases());
     }
 
     @Inject
@@ -233,8 +214,9 @@ public class ValidationTests {
 
     /**
      * A constraint on an {@code @Action} parameter is validated before the
-     * action body runs, and the {@code ConstraintViolationException} is routed
-     * to {@code @OnException} instead.
+     * action body runs. The {@code ConstraintViolationException} goes through
+     * the workflow's error handling like any exception a phase throws, so the
+     * agent's {@code @OnException} method receives it.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
@@ -282,29 +264,21 @@ public class ValidationTests {
         public void finish(@Valid InputData data) {
             trace.record(Phase.OUTCOME, "finish", data);
         }
-
-        @OnException
-        public void onInvalid(ConstraintViolationException ex) {
-            trace.record(Phase.ON_EXCEPTION, "onInvalid", ex);
-        }
     }
 
     /**
      * A constraint on an {@code @Outcome} parameter is validated before the
-     * outcome body runs, and the {@code ConstraintViolationException} is routed
-     * to {@code @OnException} instead.
+     * outcome body runs. The agent has no {@code @OnException} method, so the
+     * {@code ConstraintViolationException} propagates to the container.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
     @Test
     public void invalidOutcomeParameterIsValidatedBeforeOutcome() {
         trace.reset();
-        outcomeEvents.fire(new OutcomeValidationEvent(null));
+        assertConstraintViolationPropagates(() -> outcomeEvents.fire(new OutcomeValidationEvent(null)));
 
-        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.ON_EXCEPTION), trace.phases());
-        assertInstanceOf(
-                ConstraintViolationException.class,
-                trace.entry(Phase.ON_EXCEPTION).args()[0]);
+        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
     }
 
     /**
@@ -330,51 +304,6 @@ public class ValidationTests {
         trace.reset();
         outcomeEvents.fire(new OutcomeValidationEvent("ok"));
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.OUTCOME), trace.phases());
-    }
-
-    @Inject
-    Event<UnhandledValidationEvent> unhandledEvents;
-
-    public record UnhandledValidationEvent(String payload) {}
-
-    /**
-     * Like {@link ActionValidatedAgent} but with no {@code @OnException}
-     * method, so a validation failure has no matching handler and must
-     * propagate to the container.
-     */
-    @Agent
-    @ApplicationScoped
-    public static class UnhandledValidatedAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public InputData onEvent(@Observes UnhandledValidationEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-            return new InputData(event.payload());
-        }
-
-        @Action
-        public void act(@Valid InputData data) {
-            trace.record(Phase.ACTION, "act", data);
-        }
-    }
-
-    /**
-     * Without a matching {@code @OnException}, the
-     * {@code ConstraintViolationException} propagates to the container.
-     *
-     * <p>Specification section {@code jakarta-validation-constraints}.
-     */
-    @Test
-    public void invalidInputPropagatesWithoutHandler() {
-        trace.reset();
-        Throwable thrown =
-                assertThrows(Throwable.class, () -> unhandledEvents.fire(new UnhandledValidationEvent(null)));
-
-        assertInstanceOf(ConstraintViolationException.class, Causes.first(thrown, ConstraintViolationException.class));
-        assertEquals(List.of(Phase.TRIGGER), trace.phases());
     }
 
     @Inject
@@ -450,5 +379,10 @@ public class ValidationTests {
                 Causes.first(thrown, ConstraintViolationException.class, AgentDomainException.class),
                 "The validation exception, not the handled one, must propagate");
         assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
+    }
+
+    private static void assertConstraintViolationPropagates(Executable fire) {
+        Throwable thrown = assertThrows(Throwable.class, fire);
+        assertInstanceOf(ConstraintViolationException.class, Causes.first(thrown, ConstraintViolationException.class));
     }
 }
