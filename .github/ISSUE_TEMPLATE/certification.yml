@@ -65,8 +65,9 @@ body:
     attributes:
       label: Additional specification certification requirements
       description: |
-        State that the model behind LargeLanguageModel answered as the TCK Reference Guide's
-        "The model behind LargeLanguageModel" section specifies during the run.
+        Specification projects may require additional items, defined in their TCK documentation
+        under the section labeled "Additional Certification Requirements". Jakarta Agentic AI has
+        none, so enter None.
   - type: textarea
     id: javaRuntime
     validations:

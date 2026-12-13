@@ -19,6 +19,3 @@ Certification requests are tracked as issues labeled `certification` in the
 {ExistingCertifications}[specification repository].
 File one with the
 {RequestCertification}[Compatibility Certification Request issue template].
-In its _Additional specification certification requirements_ field, state that
-the model behind `LargeLanguageModel` answered as <<model-behind-the-facade>>
-specifies.

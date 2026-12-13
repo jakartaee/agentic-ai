@@ -196,16 +196,19 @@ stereotype: `defaultScopeIsWorkflowScoped`,
 
 **Test infrastructure** (not specification tests):
 - The TCK deploys **no** `LargeLanguageModel`. The implementation's own facade
-  is injected and verified. Determinism comes from a certification requirement
-  on the model behind it, defined by the constants in `framework/TckPrompts`
-  (named `TckModel` until 2026-11-29, which read as a TCK-owned model) and the
-  guide's "The model behind `LargeLanguageModel`". That section sits under "TCK
-  Test Requirements" because it is a condition of a valid run, as Persistence
-  puts what its run needs in its setup chapters. Until 2026-12-13 it was
-  "Additional Certification Requirements" in the certification chapter, which
-  the Persistence, Data and Concurrency guides do not have, and the
-  certification chapter now only says to confirm it in the request's matching
-  field. A rendered prompt containing `TckPrompts.FAIL` fails (→
+  is injected and verified. Determinism comes from how the model behind it is
+  set up, defined by the constants in `framework/TckPrompts` (named `TckModel`
+  until 2026-11-29, which read as a TCK-owned model) and the guide's "Setting up
+  the model" in the runner chapter, as Concurrency describes the server
+  configuration its run needs in its runner chapter. It is setup, not an
+  additional certification requirement (Reza, 2026-12-13). A run passes only if
+  the model answers as specified, so the results already show it, whereas the
+  TCK Process's example of an additional requirement is information a result
+  cannot show. The guide therefore has no "Additional Certification
+  Requirements" section, and the request template's matching field says to
+  enter None. Earlier on 2026-12-13 the guide still had that section, and the
+  definition then briefly sat under "TCK Test Requirements" with a statement
+  asked for in the request. A rendered prompt containing `TckPrompts.FAIL` fails (→
   `LLMException`), a prompt equal to `TckPrompts.HISTORY` returns the
   conversation's prior rendered prompts one per line, anything else is echoed
   verbatim, followed by a newline and the structured-context parameter's text

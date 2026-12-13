@@ -59,7 +59,7 @@ test, `SignatureTests`.
 The agents and events each class deploys are nested in that class.
 `ee.jakarta.tck.ai.agent.framework`:: The test infrastructure: the Arquillian
 extension that adds the TCK's helpers to every testable deployment, the
-`TckPrompts` constants naming the tokens of <<model-behind-the-facade>>,
+`TckPrompts` constants naming the tokens <<Setting up the model>> describes,
 the trace and lifecycle recorders, the coordinator that runs concurrent
 workflows, and a helper that searches an exception's cause chain.
 
