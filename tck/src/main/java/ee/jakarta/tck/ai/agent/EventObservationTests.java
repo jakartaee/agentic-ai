@@ -188,7 +188,8 @@ public class EventObservationTests {
      * parameter carries no {@code @Observes} is still invoked by the triggering
      * event and runs the workflow.
      *
-     * <p>Specification section {@code cdi-events}.
+     * <p>Specification sections {@code cdi-events} and
+     * {@code pattern-trigger-action}.
      */
     @Test
     public void workflowScopedTriggerWithoutObservesRunsWorkflow() {

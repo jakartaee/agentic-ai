@@ -168,7 +168,8 @@ public class ExecutionOrderTests {
      * {@code @Action} and {@code @Decision} methods execute by ascending
      * {@code order} attribute, not source declaration order.
      *
-     * <p>Specification section {@code execution-order}.
+     * <p>Specification sections {@code execution-order} and
+     * {@code pattern-intermixed}.
      */
     @Test
     public void orderAttributeIsHonored() {
@@ -273,7 +274,8 @@ public class ExecutionOrderTests {
      * When a method declares both, {@code @Priority} takes precedence over the
      * {@code order} attribute.
      *
-     * <p>Specification section {@code execution-order}.
+     * <p>Specification sections {@code execution-order} and
+     * {@code pattern-sequential-phases}.
      */
     @Test
     public void priorityTakesPrecedenceOverOrder() {

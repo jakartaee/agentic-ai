@@ -14,7 +14,6 @@ package ee.jakarta.tck.ai.agent;
 
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder;
 import ee.jakarta.tck.ai.agent.framework.ExecutionTraceRecorder.Phase;
-import jakarta.ai.agent.Action;
 import jakarta.ai.agent.Agent;
 import jakarta.ai.agent.Decision;
 import jakarta.ai.agent.Outcome;
@@ -38,10 +37,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Workflow patterns (specification section <em>Workflow Patterns</em>, and the
- * cardinalities under <em>Workflow Phases and Annotations</em>). Every phase
- * but the trigger is optional, actions may be sequential, and decisions and
- * actions may be intermixed.
+ * Workflow patterns (specification section <em>Workflow Patterns</em>). Only the
+ * {@code @Trigger} is required, so a trigger alone is a complete workflow and
+ * any other phase may be left out. The patterns the section illustrates run in
+ * other classes, trigger and action in {@link EventObservationTests} and
+ * sequential and intermixed phases in {@link ExecutionOrderTests}.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
  * because {@code @BeforeEach} does not run reliably between methods of an
@@ -55,18 +55,7 @@ public class WorkflowPatternsTests {
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "workflowpatterns.war")
                 .addClasses(
-                        MinimalistAgent.class,
-                        MinimalistEvent.class,
-                        TriggerActionAgent.class,
-                        TriggerActionEvent.class,
-                        NoOutcomeAgent.class,
-                        NoOutcomeEvent.class,
-                        LinearAgent.class,
-                        LinearEvent.class,
-                        OutcomeOnlyAgent.class,
-                        OutcomeOnlyEvent.class,
-                        IntermixedAgent.class,
-                        IntermixedEvent.class)
+                        MinimalistAgent.class, MinimalistEvent.class, OutcomeOnlyAgent.class, OutcomeOnlyEvent.class)
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
@@ -106,87 +95,6 @@ public class WorkflowPatternsTests {
     }
 
     @Inject
-    Event<TriggerActionEvent> triggerActionEvents;
-
-    public record TriggerActionEvent(String payload) {}
-
-    /** The Trigger + Action pattern, with no decision and no outcome. */
-    @Agent
-    @ApplicationScoped
-    public static class TriggerActionAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes TriggerActionEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Action
-        public void act(TriggerActionEvent event) {
-            trace.record(Phase.ACTION, "act", event);
-        }
-    }
-
-    /**
-     * An agent with only a {@code @Trigger} and an {@code @Action} is a
-     * complete workflow. The action runs after the trigger, and the workflow
-     * completes without an outcome.
-     *
-     * <p>Specification section {@code pattern-trigger-action}.
-     */
-    @Test
-    public void triggerAndActionWorkflowCompletes() {
-        trace.reset();
-        triggerActionEvents.fire(new TriggerActionEvent("test"));
-
-        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION), trace.phases());
-    }
-
-    @Inject
-    Event<NoOutcomeEvent> noOutcomeEvents;
-
-    public record NoOutcomeEvent(String payload) {}
-
-    @Agent
-    @ApplicationScoped
-    public static class NoOutcomeAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes NoOutcomeEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Decision(order = 1)
-        public boolean decide(NoOutcomeEvent event) {
-            trace.record(Phase.DECISION, "decide", event);
-            return true;
-        }
-
-        @Action(order = 2)
-        public void act(NoOutcomeEvent event) {
-            trace.record(Phase.ACTION, "act", event);
-        }
-    }
-
-    /**
-     * A workflow without an {@code @Outcome} completes after its last action.
-     *
-     * <p>Specification section {@code workflow-patterns}.
-     */
-    @Test
-    public void workflowWithoutOutcomeCompletes() {
-        trace.reset();
-        noOutcomeEvents.fire(new NoOutcomeEvent("test"));
-
-        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION), trace.phases());
-    }
-
-    @Inject
     Event<OutcomeOnlyEvent> outcomeOnlyEvents;
 
     public record OutcomeOnlyEvent(String payload) {}
@@ -219,7 +127,8 @@ public class WorkflowPatternsTests {
      * A {@code @Decision} proceeds directly to the {@code @Outcome} when no
      * {@code @Action} is declared.
      *
-     * <p>Specification section {@code workflow-patterns}.
+     * <p>Specification sections {@code workflow-patterns} and
+     * {@code action-cardinality}.
      */
     @Test
     public void decisionProceedsDirectlyToOutcome() {
@@ -227,122 +136,5 @@ public class WorkflowPatternsTests {
         outcomeOnlyEvents.fire(new OutcomeOnlyEvent("test"));
 
         assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.OUTCOME), trace.phases());
-    }
-
-    @Inject
-    Event<LinearEvent> linearEvents;
-
-    public record LinearEvent(String payload) {}
-
-    @Agent
-    @ApplicationScoped
-    public static class LinearAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes LinearEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Action(order = 1)
-        public void firstAction(LinearEvent event) {
-            trace.record(Phase.ACTION, "firstAction", event);
-        }
-
-        @Action(order = 2)
-        public void secondAction(LinearEvent event) {
-            trace.record(Phase.ACTION, "secondAction", event);
-        }
-
-        @Action(order = 3)
-        public void thirdAction(LinearEvent event) {
-            trace.record(Phase.ACTION, "thirdAction", event);
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
-        }
-    }
-
-    /**
-     * Several explicitly ordered {@code @Action} phases execute sequentially
-     * without any {@code @Decision}.
-     *
-     * <p>Specification section {@code pattern-sequential-phases}.
-     */
-    @Test
-    public void sequentialActionsExecuteInOrder() {
-        trace.reset();
-        linearEvents.fire(new LinearEvent("test"));
-
-        assertEquals(List.of(Phase.TRIGGER, Phase.ACTION, Phase.ACTION, Phase.ACTION, Phase.OUTCOME), trace.phases());
-        assertEquals(List.of("onEvent", "firstAction", "secondAction", "thirdAction", "finish"), trace.methodNames());
-    }
-
-    @Inject
-    Event<IntermixedEvent> intermixedEvents;
-
-    public record IntermixedEvent(String payload) {}
-
-    @Agent
-    @ApplicationScoped
-    public static class IntermixedAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes IntermixedEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Decision(order = 1)
-        public boolean firstDecide(IntermixedEvent event) {
-            trace.record(Phase.DECISION, "firstDecide", event);
-            return true;
-        }
-
-        @Action(order = 2)
-        public void firstAction(IntermixedEvent event) {
-            trace.record(Phase.ACTION, "firstAction", event);
-        }
-
-        @Decision(order = 3)
-        public boolean secondDecide(IntermixedEvent event) {
-            trace.record(Phase.DECISION, "secondDecide", event);
-            return true;
-        }
-
-        @Action(order = 4)
-        public void secondAction(IntermixedEvent event) {
-            trace.record(Phase.ACTION, "secondAction", event);
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
-        }
-    }
-
-    /**
-     * Alternating {@code @Decision} and {@code @Action} phases all execute, in
-     * their explicit order, through to the {@code @Outcome}.
-     *
-     * <p>Specification section {@code pattern-intermixed}.
-     */
-    @Test
-    public void intermixedDecisionsAndActionsExecuteInOrder() {
-        trace.reset();
-        intermixedEvents.fire(new IntermixedEvent("test"));
-
-        assertEquals(
-                List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.DECISION, Phase.ACTION, Phase.OUTCOME),
-                trace.phases());
-        assertEquals(
-                List.of("onEvent", "firstDecide", "firstAction", "secondDecide", "secondAction", "finish"),
-                trace.methodNames());
     }
 }
