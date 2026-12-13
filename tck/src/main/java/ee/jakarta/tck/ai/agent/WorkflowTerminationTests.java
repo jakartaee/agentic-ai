@@ -93,7 +93,7 @@ public class WorkflowTerminationTests {
             trace.record(Phase.TRIGGER, "onEvent", event);
         }
 
-        @Decision(order = 1)
+        @Decision
         public Result decide(ResultTerminationEvent event) {
             trace.record(Phase.DECISION, "decide", event);
             return "proceed".equals(event.payload())
@@ -154,7 +154,7 @@ public class WorkflowTerminationTests {
             trace.record(Phase.TRIGGER, "onEvent", event);
         }
 
-        @Decision(order = 1)
+        @Decision
         public ObjectTerminationDecision decide(ObjectTerminationEvent event) {
             trace.record(Phase.DECISION, "decide", event);
             return null;
