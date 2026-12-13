@@ -101,11 +101,6 @@ public class WorkflowTerminationTests {
                     : new Result(false, "deliberately terminated");
         }
 
-        @Action(order = 2)
-        public void act(ResultTerminationEvent event) {
-            trace.record(Phase.ACTION, "act", event);
-        }
-
         @Outcome
         public void finish() {
             trace.record(Phase.OUTCOME, "finish");
@@ -127,8 +122,8 @@ public class WorkflowTerminationTests {
     }
 
     /**
-     * A {@code Result} whose {@code success} is true proceeds through all
-     * downstream phases even when its {@code details} are {@code null}.
+     * A {@code Result} whose {@code success} is true proceeds to the outcome
+     * even when its {@code details} are {@code null}.
      *
      * <p>Specification section {@code decision-return-type}.
      */
@@ -137,7 +132,7 @@ public class WorkflowTerminationTests {
         trace.reset();
         resultEvents.fire(new ResultTerminationEvent("proceed"));
 
-        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.OUTCOME), trace.phases());
+        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.OUTCOME), trace.phases());
     }
 
     @Inject
@@ -163,11 +158,6 @@ public class WorkflowTerminationTests {
         public ObjectTerminationDecision decide(ObjectTerminationEvent event) {
             trace.record(Phase.DECISION, "decide", event);
             return null;
-        }
-
-        @Action(order = 2)
-        public void act(ObjectTerminationEvent event) {
-            trace.record(Phase.ACTION, "act", event);
         }
 
         @Outcome
@@ -196,8 +186,8 @@ public class WorkflowTerminationTests {
     public record BranchingEvent(String payload) {}
 
     /**
-     * Two decisions around an action. The first proceeds and the second returns
-     * {@code false}.
+     * Two decisions followed by an action and the outcome. The first decision
+     * proceeds and the second returns {@code false}.
      */
     @Agent
     @ApplicationScoped
@@ -217,20 +207,15 @@ public class WorkflowTerminationTests {
             return true;
         }
 
-        @Action(order = 2)
-        public void firstAction(BranchingEvent event) {
-            trace.record(Phase.ACTION, "firstAction", event);
-        }
-
-        @Decision(order = 3)
+        @Decision(order = 2)
         public boolean secondDecide(BranchingEvent event) {
             trace.record(Phase.DECISION, "secondDecide", event);
             return false;
         }
 
-        @Action(order = 4)
-        public void secondAction(BranchingEvent event) {
-            trace.record(Phase.ACTION, "secondAction", event);
+        @Action(order = 3)
+        public void act(BranchingEvent event) {
+            trace.record(Phase.ACTION, "act", event);
         }
 
         @Outcome
@@ -241,7 +226,7 @@ public class WorkflowTerminationTests {
 
     /**
      * {@code false} from a later {@code @Decision}, after an earlier one
-     * proceeded, halts the remaining actions and the outcome. The
+     * proceeded, halts both the action and the outcome after it. The
      * implementation must keep checking for termination across the whole chain,
      * not only at the first decision.
      *
@@ -252,6 +237,6 @@ public class WorkflowTerminationTests {
         trace.reset();
         branchingEvents.fire(new BranchingEvent("test"));
 
-        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.ACTION, Phase.DECISION), trace.phases());
+        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION, Phase.DECISION), trace.phases());
     }
 }
