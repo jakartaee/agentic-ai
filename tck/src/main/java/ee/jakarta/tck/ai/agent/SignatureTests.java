@@ -58,10 +58,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * path.
  *
  * <p>The check is strict in both directions. A removed, changed <em>or
- * added</em> public member fails it. JDK types are resolved at the Java SE
- * {@value #JAVA_SE_RELEASE} level, the baseline the signature file was recorded
- * against, so the result does not depend on which newer JDK runs the
- * implementation.
+ * added</em> public class or member fails it, and so does any class in a
+ * subpackage of {@code jakarta.ai.agent}, since the API has none. JDK types are
+ * resolved at the Java SE {@value #JAVA_SE_RELEASE} level, the baseline the
+ * signature file was recorded against, so the result does not depend on which
+ * newer JDK runs the implementation.
  */
 @ExtendWith(ArquillianExtension.class)
 public class SignatureTests {
@@ -111,7 +112,7 @@ public class SignatureTests {
                 "-Static",
                 "-FileName",
                 signatureFile.toString(),
-                "-PackageWithoutSubpackages",
+                "-Package",
                 PACKAGE,
                 "-BootCP",
                 Integer.toString(JAVA_SE_RELEASE),
