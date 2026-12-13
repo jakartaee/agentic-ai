@@ -115,28 +115,14 @@ public class ParameterResolutionTests {
     }
 
     /**
-     * The {@code @Trigger} receives the triggering event, payload intact.
+     * The triggering event, payload intact, is a parameter of every phase, the
+     * trigger included.
      *
-     * <p>Specification section {@code trigger-parameters}.
+     * <p>Specification sections {@code trigger-parameters} and
+     * {@code parameter-resolution}.
      */
     @Test
-    public void eventPayloadIsPreservedInTrigger() {
-        trace.reset();
-        eventParameterEvents.fire(new EventParameterEvent("my-payload"));
-
-        assertEquals(
-                new EventParameterEvent("my-payload"),
-                trace.entry(Phase.TRIGGER).args()[0]);
-    }
-
-    /**
-     * The triggering event is resolved as a parameter of every downstream
-     * phase. Decision, action and outcome all receive it.
-     *
-     * <p>Specification section {@code parameter-resolution}.
-     */
-    @Test
-    public void triggeringEventIsAvailableInAllDownstreamPhases() {
+    public void triggeringEventIsResolvedInEveryPhase() {
         trace.reset();
         eventParameterEvents.fire(new EventParameterEvent("event-payload"));
 
