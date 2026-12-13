@@ -10,7 +10,10 @@ milestones included, is published with its SHA-256 to
 `download.eclipse.org/agentic-ai/<version>/`. The latest build of the next
 release is published the same way to a `<version>-SNAPSHOT` directory, replaced
 on every change to `main`, so implementations can try it before it is released.
-Only a final release can be used to certify.
+Only a final release can be used to certify. Once the Jakarta EE Specification
+Committee approves a final release, it publishes a signed copy under
+`download.eclipse.org/jakartaee/agentic-ai/`, which the specification page
+links.
 
 ## Building
 

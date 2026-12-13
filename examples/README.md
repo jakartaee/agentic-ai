@@ -88,7 +88,7 @@ Do this once, whatever example you pick. No prior Payara knowledge is assumed.
 |---|---|---|
 | JDK | 21 or newer to run Payara 7 (the examples compile at Java 17) | `java -version` |
 | Maven | 3.9+ | `mvn -v` |
-| Payara Server Community | **7.2026.8 or newer** (the first release with Jakarta Agentic AI, while the latest at the time of writing is 7.2026.10) | see step 2 |
+| Payara Server Community | **7.2026.8 or newer** (the first release with Jakarta Agentic AI, with 7.2026.10 the latest at the time of writing) | see step 2 |
 | `curl` | any | `curl --version` |
 
 Payara Server Community is, for now, the **first implementation** of the Jakarta

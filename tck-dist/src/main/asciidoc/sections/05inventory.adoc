@@ -9,9 +9,12 @@ https://download.eclipse.org/agentic-ai/[download.eclipse.org] in a
 directory named for its version, with a SHA-256 checksum.
 The certification request asks for that checksum.
 The latest build of the next release is published there too, in a directory
-whose name ends in `-SNAPSHOT`, and is replaced on every change.
+whose name ends in `-SNAPSHOT`, and is replaced with each new build.
 It lets an implementation try the distribution before it is released.
 Only a final release can be used to certify.
+Once the Jakarta EE Specification Committee approves a final release, it
+publishes a signed copy under `download.eclipse.org/jakartaee/agentic-ai/`,
+which the specification page links.
 The source is in the {APIGitSite}[specification repository].
 
 === The TCK Environment

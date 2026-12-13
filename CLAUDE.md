@@ -200,27 +200,27 @@ stereotype: `defaultScopeIsWorkflowScoped`,
   Test Requirements" because it is a condition of a valid run, as Persistence
   puts what its run needs in its setup chapters. Until 2026-12-13 it was
   "Additional Certification Requirements" in the certification chapter, which
-  no other Jakarta TCK guide has, and the certification chapter now only says
-  to confirm it in the request's matching field. A rendered prompt containing
-  `TckPrompts.FAIL` fails (→ `LLMException`), a prompt equal to
-  `TckPrompts.HISTORY` returns the conversation's prior rendered prompts one per
-  line, anything else is echoed verbatim, followed by a newline and the
-  structured-context parameter's text when one was passed (since 2026-11-29, so
-  the TCK verifies that the context reaches the model. Before, the echo left it
-  out and an implementation could drop it). Tests derive decisions and
-  observations from the echo. `LargeLanguageModelTests` exercises the facade
-  from inside an agent phase, as applications use it. Reza does not want the
-  TCK to encourage calling it outside an agent (2026-11-29), so do not move the
-  stateless tests to direct calls although they would pass. A test passes the
-  call as a lambda to `callInsideAgent`, which fires an `LlmCallEvent` that
-  `LlmCallAgent` runs in its trigger (`probe`, `LlmProbeEvent` and
-  `LlmProbeAgent` until 2026-11-29). The event carries a `Function` rather than
-  call data because the tests target exact overloads, including deliberately
-  null arguments, which data could not tell apart. The one exception is
-  `facadeIsUsableOutsideAgent` (`facadeIsUsableOutsideWorkflowContext` until
-  2026-11-29), which calls it from the test method to verify that the facade
-  works outside an agent, where the spec leaves conversational state undefined
-  (added 2026-11-22). Never use
+  the Persistence, Data and Concurrency guides do not have, and the
+  certification chapter now only says to confirm it in the request's matching
+  field. A rendered prompt containing `TckPrompts.FAIL` fails (→
+  `LLMException`), a prompt equal to `TckPrompts.HISTORY` returns the
+  conversation's prior rendered prompts one per line, anything else is echoed
+  verbatim, followed by a newline and the structured-context parameter's text
+  when one was passed. That last part dates from 2026-11-29, so the TCK verifies
+  that the context reaches the model. Before, the echo left it out and an
+  implementation could drop it. Tests derive decisions and observations from the
+  echo. `LargeLanguageModelTests` exercises the facade from inside an agent
+  phase, as applications use it. Reza does not want the TCK to encourage calling
+  it outside an agent (2026-11-29), so do not move the stateless tests to direct
+  calls although they would pass. A test passes the call as a lambda to
+  `callInsideAgent`, which fires an `LlmCallEvent` that `LlmCallAgent` runs in
+  its trigger (`probe`, `LlmProbeEvent` and `LlmProbeAgent` until 2026-11-29).
+  The event carries a `Function` rather than call data because the tests target
+  exact overloads, including deliberately null arguments, which data could not
+  tell apart. The one exception is `facadeIsUsableOutsideAgent`
+  (`facadeIsUsableOutsideWorkflowContext` until 2026-11-29), which calls it from
+  the test method to verify that the facade works outside an agent, where the
+  spec leaves conversational state undefined (added 2026-11-22). Never use
   `TckPrompts.HISTORY` outside a workflow. Do not reintroduce a TCK-owned
   `LargeLanguageModel` anywhere — it would test the TCK instead of the
   implementation.
@@ -236,8 +236,8 @@ stereotype: `defaultScopeIsWorkflowScoped`,
   (an unused `entries()` was removed on 2026-11-29), so tests cannot stream over
   it. A method that is not a phase, such as a general observer, records with
   `record(methodName, args...)`. Its entry has no phase, appears in
-  `methodNames()` and is left out of `phases()` (added 2026-11-29. Before, the
-  general observer in `EventObservationTests` recorded under `TRIGGER`).
+  `methodNames()` and is left out of `phases()` (added 2026-11-29). Before, the
+  general observer in `EventObservationTests` recorded under `TRIGGER`.
 - `LifecycleRecorder` — `@ApplicationScoped` CDI bean, a generic utility rather
   than a fixture (moved out of `AgentScopesTests` on 2026-11-23). A bean calls
   `postConstruct(Its.class)` from `@PostConstruct` and keeps the returned id,
@@ -269,16 +269,16 @@ stereotype: `defaultScopeIsWorkflowScoped`,
 - `SignatureTests` — a deployed test like every other. Its `@Deployment` carries
   the `.sig` signature file and the Jakarta TCK signature engine
   (`jakarta.tck:sigtest-maven-plugin`, a compile dependency with the Maven layer
-  excluded. Only `com/sun/tdk/` and `META-INF/sigtest*` are repackaged into the
-  archive, the latter being the engine's bundled Java SE API data) and runs the
-  engine inside the implementation against the `jakarta.ai.agent` the server
-  provides to applications, strict in both directions, JDK types pinned to Java
-  SE 17 via `-BootCP`. Data and Concurrency deploy their signature tests too. A
-  client-side run would only verify whatever API jar the runner itself put on
-  its class path. Do not move it back to the client and do not reintroduce a
-  plugin-only `strictcheck` execution as the sole check.
-- The `.sig` signature file is **not committed** ("baseline" was the term from
-  the committed-file era. The tool and Concurrency say "signature file"). The
+  excluded, of which only `com/sun/tdk/` and `META-INF/sigtest*` are repackaged
+  into the archive, the latter being the engine's bundled Java SE API data) and
+  runs the engine inside the implementation against the `jakarta.ai.agent` the
+  server provides to applications, strict in both directions, JDK types pinned
+  to Java SE 17 via `-BootCP`. Data and Concurrency deploy their signature tests
+  too. A client-side run would only verify whatever API jar the runner itself
+  put on its class path. Do not move it back to the client and do not
+  reintroduce a plugin-only `strictcheck` execution as the sole check.
+- The `.sig` signature file is **not committed**. "Baseline" was the term from
+  the committed-file era, and the tool and Concurrency say "signature file". The
   `tck` build generates it from the API (sigtest `generate` goal, default
   `process-classes` phase) into `target/classes`, so it ships in the jar and can
   never disagree with the API. Data and Concurrency commit theirs and regenerate
@@ -287,8 +287,8 @@ stereotype: `defaultScopeIsWorkflowScoped`,
   the PR, and the file's only consumer is an implementation's run. `tck-dist`
   copies the reference `.sig` from `tck/target/classes`. Two traps, verified the
   same day: the plugin's `check` goal is not strict (it passes when a public
-  method is *added*. Only the `-Static` engine run is), and generation is not
-  byte-stable across JDKs (class order differs under 21 vs 17 with no API
+  method is *added*, which the `-Static` engine run rejects), and generation is
+  not byte-stable across JDKs (class order differs under 21 vs 17 with no API
   change), so never compare `.sig` files textually or commit one expecting a
   clean diff.
 
