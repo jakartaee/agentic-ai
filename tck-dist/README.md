@@ -7,10 +7,10 @@ License (EFTL).
 
 Use a published distribution rather than building one. Every release,
 milestones included, is published with its SHA-256 to
-`download.eclipse.org/ee4j/agentic-ai/<version>/`. The latest build of the
-next release is published the same way to a `<version>-SNAPSHOT` directory,
-replaced on every change to `main`, so implementations can try it before it is
-released. Only a final release can be used to certify.
+`download.eclipse.org/agentic-ai/<version>/`. The latest build of the next
+release is published the same way to a `<version>-SNAPSHOT` directory, replaced
+on every change to `main`, so implementations can try it before it is released.
+Only a final release can be used to certify.
 
 ## Building
 

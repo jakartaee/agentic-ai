@@ -78,7 +78,7 @@ pipeline {
                                     set -eu
                                     TCK_ZIP="agentic-ai-tck-${TCK_VERSION}-dist.zip"
                                     HOST="genie.agentic-ai@projects-storage.eclipse.org"
-                                    TARGET="/home/data/httpd/download.eclipse.org/ee4j/agentic-ai/${TCK_VERSION}"
+                                    TARGET="/home/data/httpd/download.eclipse.org/agentic-ai/${TCK_VERSION}"
 
                                     (cd tck-dist/target && sha256sum "${TCK_ZIP}" > "${TCK_ZIP}.sha256")
                                     ssh -o BatchMode=yes "$HOST" "mkdir -p '${TARGET}'"
@@ -89,7 +89,7 @@ pipeline {
                                         mv -f '${TCK_ZIP}.part' '${TCK_ZIP}' && \\
                                         mv -f '${TCK_ZIP}.sha256.part' '${TCK_ZIP}.sha256'"
                                     echo "Published" \\
-                                        "https://download.eclipse.org/ee4j/agentic-ai/${TCK_VERSION}/${TCK_ZIP}"
+                                        "https://download.eclipse.org/agentic-ai/${TCK_VERSION}/${TCK_ZIP}"
                                 '''
                             }
                         }

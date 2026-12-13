@@ -107,7 +107,7 @@ print(assets.get(sys.argv[1], ""))' "$name")"
                             done
                             (cd tck-download && sha256sum -c "$TCK_ZIP.sha256")
 
-                            DOWNLOADS="/home/data/httpd/download.eclipse.org/ee4j/agentic-ai"
+                            DOWNLOADS="/home/data/httpd/download.eclipse.org/agentic-ai"
                             TARGET="${DOWNLOADS}/${RELEASE_VERSION}"
                             # A final release supersedes the snapshots of its
                             # version, which the snapshot job publishes beside
@@ -122,7 +122,7 @@ print(assets.get(sys.argv[1], ""))' "$name")"
                             ssh -o BatchMode=yes genie.agentic-ai@projects-storage.eclipse.org "mkdir -p '${TARGET}'"
                             scp -o BatchMode=yes "tck-download/${TCK_ZIP}" "tck-download/${TCK_ZIP}.sha256" \\
                                 "genie.agentic-ai@projects-storage.eclipse.org:${TARGET}/"
-                            echo "Published https://download.eclipse.org/ee4j/agentic-ai/${RELEASE_VERSION}/${TCK_ZIP}"
+                            echo "Published https://download.eclipse.org/agentic-ai/${RELEASE_VERSION}/${TCK_ZIP}"
                             if [ "$PRERELEASE" = "false" ]; then
                                 ssh -o BatchMode=yes genie.agentic-ai@projects-storage.eclipse.org \\
                                     "rm -rf '${SNAPSHOTS}'"
