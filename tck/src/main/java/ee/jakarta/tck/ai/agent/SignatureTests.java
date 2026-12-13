@@ -46,14 +46,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies the public API surface of {@code jakarta.ai.agent} against the
- * signature file shipped in the TCK, using the Jakarta TCK signature test
- * engine.
+ * Verifies that the {@code jakarta.ai.agent} API the implementation provides to
+ * applications matches the signature file shipped in the TCK, using the Jakarta
+ * TCK signature test engine.
  *
  * <p>Like every other test, this one deploys to the implementation and runs
- * inside it, so the API it verifies is the {@code jakarta.ai.agent} the
- * implementation provides to applications: the API jar the runtime ships, or
- * the implementation jar if it bundles the API. The deployment carries the
+ * inside it. The engine examines the jar or directory the application loads
+ * {@link Agent} from, which is the API jar the runtime ships or the
+ * implementation jar if it bundles the API. The deployment carries the
  * signature file and the engine itself, both taken from the test client's class
  * path.
  *
@@ -86,8 +86,7 @@ public class SignatureTests {
 
     /**
      * The {@code jakarta.ai.agent} API the implementation provides matches the
-     * recorded signature file, checked by the Jakarta TCK signature test engine
-     * in strict static mode.
+     * recorded signature file.
      *
      * <p>Specification section {@code programming-model}.
      */
