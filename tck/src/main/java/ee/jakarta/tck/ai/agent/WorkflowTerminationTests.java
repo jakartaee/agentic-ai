@@ -42,7 +42,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Workflow termination (specification section <em>Workflow Termination</em>). A
  * {@code @Decision} that returns {@code false}, a {@code Result} whose
  * {@code success} is false, or a {@code null} domain object stops every later
- * phase, wherever in the chain the decision sits. Termination through
+ * phase, wherever in the chain the decision sits. The {@code Result} and
+ * {@code null} cases stop at the first decision, and {@code false} stops at a
+ * later one, after an earlier decision proceeded. Termination through
  * exceptions is covered by {@link OnExceptionTests}.
  *
  * <p>Uses {@code @TestInstance(PER_CLASS)} with inline {@code trace.reset()}
@@ -57,8 +59,6 @@ public class WorkflowTerminationTests {
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "workflowtermination.war")
                 .addClasses(
-                        BooleanTerminationAgent.class,
-                        BooleanTerminationEvent.class,
                         ResultTerminationAgent.class,
                         ResultTerminationEvent.class,
                         ObjectTerminationAgent.class,
@@ -71,53 +71,6 @@ public class WorkflowTerminationTests {
 
     @Inject
     ExecutionTraceRecorder trace;
-
-    @Inject
-    Event<BooleanTerminationEvent> booleanEvents;
-
-    public record BooleanTerminationEvent(String payload) {}
-
-    @Agent
-    @ApplicationScoped
-    public static class BooleanTerminationAgent {
-
-        @Inject
-        ExecutionTraceRecorder trace;
-
-        @Trigger
-        public void onEvent(@Observes BooleanTerminationEvent event) {
-            trace.record(Phase.TRIGGER, "onEvent", event);
-        }
-
-        @Decision(order = 1)
-        public boolean decide(BooleanTerminationEvent event) {
-            trace.record(Phase.DECISION, "decide", event);
-            return false;
-        }
-
-        @Action(order = 2)
-        public void act(BooleanTerminationEvent event) {
-            trace.record(Phase.ACTION, "act", event);
-        }
-
-        @Outcome
-        public void finish() {
-            trace.record(Phase.OUTCOME, "finish");
-        }
-    }
-
-    /**
-     * {@code false} from a {@code @Decision} halts all downstream phases.
-     *
-     * <p>Specification section {@code workflow-termination}.
-     */
-    @Test
-    public void booleanFalseTerminatesWorkflow() {
-        trace.reset();
-        booleanEvents.fire(new BooleanTerminationEvent("x"));
-
-        assertEquals(List.of(Phase.TRIGGER, Phase.DECISION), trace.phases());
-    }
 
     @Inject
     Event<ResultTerminationEvent> resultEvents;

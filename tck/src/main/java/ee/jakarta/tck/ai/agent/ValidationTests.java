@@ -282,8 +282,8 @@ public class ValidationTests {
     }
 
     /**
-     * Valid parameters pass validation, and every phase runs normally, whichever
-     * phase declares the constraint.
+     * Valid parameters pass validation, and every phase runs normally,
+     * whichever phase declares the constraint.
      *
      * <p>Specification section {@code jakarta-validation-constraints}.
      */
