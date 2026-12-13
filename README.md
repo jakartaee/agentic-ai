@@ -302,9 +302,9 @@ candidate for future versions.
 ### Why CDI events as the trigger, and not a method I call directly?
 Decoupling — the firer does not need to know the agent — and it is
 infrastructure that every Jakarta EE runtime already provides. It also enables
-natural fan-out: one event can trigger several agents. The specification already
-anticipates other trigger sources in the future, such as Jakarta Messaging, REST
-endpoints, and programmatic invocation.
+natural fan-out, since one event can trigger several agents. The specification
+already anticipates other trigger sources in the future, such as Jakarta
+Messaging, REST endpoints, and programmatic invocation.
 
 ### Can multiple agents collaborate?
 Yes, through events. One agent's `@Action` or `@Outcome` can inject an

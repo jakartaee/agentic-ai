@@ -152,7 +152,7 @@ the case its agent shows, so it sorts beside that section:
 plus `TriggerCardinalityInheritedTests` and `OutcomeCardinalityInheritedTests`
 (added 2026-11-29, an inherited phase method plus a declared one). The
 `@ShouldThrowException` on the deployment and the `…IsRejected` method name mark
-them. They stay separate classes rather than joining their section class: a
+them. They stay separate classes rather than joining their section class. A
 broken agent nested in a section class would be deployed in that class's valid
 archive, because `addClass` brings member classes along. Folding them in would
 take `managed = false` deployments, a `Deployer`, `@RunAsClient` tests and
@@ -171,7 +171,7 @@ concern, and name any new test class after the spec section it covers.
 **Annotations:** test classes carry plain
 `@ExtendWith(ArquillianExtension.class)` and test methods plain `@Test`, as in
 the Transactions and Enterprise Beans TCKs. There is no `@Assertion`,
-`@Deployed`, `@Standalone`, JUnit tag or logging extension: the ids mapped to
+`@Deployed`, `@Standalone`, JUnit tag or logging extension. The ids mapped to
 nothing outside the TCK, nothing consumed the structured form, and with one
 category of test nothing selects by tag. What a test verifies and the spec
 subsection whose assertions it verifies are the method's javadoc
@@ -181,7 +181,7 @@ repeated sub-headings prefixed by their parent, e.g. `trigger-cardinality`), so
 cite the most specific one. "Assertion" is the TCK Process's word for a testable
 statement of the specification — tests *verify* assertions. Never call the tests
 themselves assertions. A challenge names a test by class and method and quotes
-the assertion at issue. There are no reflection-based structural tests: the
+the assertion at issue. There are no reflection-based structural tests. The
 strict signature file already covers targets, retention, members and
 meta-annotations, and Data/Concurrency have no such layer either. Nor are there
 tests of what CDI guarantees for any managed bean (constructor injection,
@@ -208,8 +208,8 @@ stereotype: `defaultScopeIsWorkflowScoped`,
   Requirements" section, and the request template's matching field says to
   enter None. Earlier on 2026-12-13 the guide still had that section, and the
   definition then briefly sat under "TCK Test Requirements" with a statement
-  asked for in the request. A rendered prompt containing `TckPrompts.FAIL` fails (→
-  `LLMException`), a prompt equal to `TckPrompts.HISTORY` returns the
+  asked for in the request. A rendered prompt containing `TckPrompts.FAIL` fails
+  (→ `LLMException`), a prompt equal to `TckPrompts.HISTORY` returns the
   conversation's prior rendered prompts one per line, anything else is echoed
   verbatim, followed by a newline and the structured-context parameter's text
   when one was passed. That last part dates from 2026-11-29, so the TCK verifies

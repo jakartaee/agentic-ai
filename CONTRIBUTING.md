@@ -85,7 +85,7 @@ After changing dependencies, regenerate the manifest and commit it:
 If the Dash API times out, the plugin leaves `DEPENDENCIES` truncated. Restore
 it with `git checkout -- DEPENDENCIES` and run again. A failed CI run uploads
 the generated file as the `DEPENDENCIES` artifact. Review of a dependency is
-requested at https://gitlab.eclipse.org/eclipsefdn/emo-team/iplab/-/issues.
+requested at https://gitlab.eclipse.org/eclipsefdn/emo-team/iplab/-/issues/new.
 
 ## Contact
 

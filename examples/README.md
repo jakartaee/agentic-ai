@@ -74,7 +74,7 @@ teacher back to fix a mismatch or merge a duplicate. See its
 | `fraud-detection` | JAR | No, compile-only | n/a | Illustrates the API. It has no REST endpoint, event source or config |
 | `docs-agent` | JAR | No, compile-only | n/a | Same as `fraud-detection` |
 
-`fraud-detection` and `docs-agent` have no web layer: nothing fires their
+`fraud-detection` and `docs-agent` have no web layer. Nothing fires their
 `@Trigger` event, so deploying them does nothing. Read them as annotated code
 samples. Each deployable example also has its own README.
 
