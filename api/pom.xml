@@ -41,9 +41,18 @@
                 <artifactId>bnd-maven-plugin</artifactId>
                 <version>7.3.0</version>
                 <configuration>
+                    <!--
+                        The API uses only NormalScope, Stereotype and
+                        AnnotationLiteral from CDI, which CDI 5 keeps
+                        unchanged, so the bundle accepts CDI 4 and 5. The
+                        range bnd derives from the compile dependency ends
+                        before 5, and the bundle would not resolve on a CDI 5
+                        runtime such as GlassFish 9.
+                    -->
                     <bnd><![CDATA[
 Bundle-SymbolicName: ${project.artifactId}
 Export-Package: jakarta.ai.agent
+Import-Package: jakarta.enterprise.*;version="[4.0,6)", *
 ]]></bnd>
                 </configuration>
                 <executions>
