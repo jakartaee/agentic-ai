@@ -57,12 +57,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Like every other test, this one deploys to the implementation and runs
  * inside it. The engine examines the jar or directory the application loads
- * {@link Agent} from, which is the API jar the runtime ships or the
- * implementation jar if it bundles the API. A jar the runtime reports under a
- * URL that is not a file system path, such as a virtual file system URL for a
- * jar inside the deployment, is read through that URL and copied into a
- * temporary jar for the engine. The deployment carries the signature file and
- * the engine itself, both taken from the test client's class path.
+ * {@link Agent} from, which is the API jar or the implementation jar that
+ * bundles the API, whether the runtime ships it or the deployment carries it.
+ * The deployment also carries the signature file and the engine itself, both
+ * taken from the test client's class path.
  *
  * <p>The check is strict in both directions. A removed, changed <em>or
  * added</em> public class or member fails it, and so does any class in a
@@ -195,7 +193,8 @@ public class SignatureTests {
         try {
             return Path.of(location);
         } catch (FileSystemNotFoundException | IllegalArgumentException e) {
-            // Not a file system path: copy it through its URL below.
+            // The location is not a file system path, so copy it through its
+            // URL below.
         }
         try {
             Path copy = Files.createTempFile("jakarta.ai.agent", ".jar");

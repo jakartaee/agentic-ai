@@ -278,11 +278,18 @@ stereotype: `defaultScopeIsWorkflowScoped`,
   excluded, of which only `com/sun/tdk/` and `META-INF/sigtest*` are repackaged
   into the archive, the latter being the engine's bundled Java SE API data) and
   runs the engine inside the implementation against the `jakarta.ai.agent` the
-  server provides to applications, strict in both directions, JDK types pinned
-  to Java SE 17 via `-BootCP`. Data and Concurrency deploy their signature tests
-  too. A client-side run would only verify whatever API jar the runner itself
-  put on its class path. Do not move it back to the client and do not
-  reintroduce a plugin-only `strictcheck` execution as the sole check.
+  application loads, strict in both directions, JDK types pinned to Java SE 17
+  via `-BootCP`. That API may come from the runtime or from the deployment, as
+  with an implementation bundled in `WEB-INF/lib`. A location with no file
+  system path, such as WildFly's `vfs:` URL for a jar in the deployment, is
+  copied entry by entry into a temporary jar for the engine (PR #107 by
+  Emmanuel Hugonnet, 2026-12-18). Before, the test demanded a file system
+  location, which forced a WildFly implementation shipped inside the
+  application to install the API as a server module. Do not remove the copy as
+  redundant. Data and Concurrency deploy their signature tests too. A
+  client-side run would only verify whatever API jar the runner itself put on
+  its class path. Do not move it back to the client and do not reintroduce a
+  plugin-only `strictcheck` execution as the sole check.
 - The `.sig` signature file is **not committed**. "Baseline" was the term from
   the committed-file era, and the tool and Concurrency say "signature file". The
   `tck` build generates it from the API (sigtest `generate` goal, default
