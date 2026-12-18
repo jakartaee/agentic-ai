@@ -20,6 +20,10 @@ same {TCKTestPlatform} execution, with no plugin configuration:
 . Inside the Test Server it locates the jar or directory that supplies
   `{APIPackage}.Agent`, plus the one that supplies the CDI types the API refers
   to.
+  If the Test Server reports one of them under a URL that is not a file system
+  path, such as a virtual file system URL for a jar inside the deployment, the
+  test reads that jar through its URL and copies it into a temporary jar for
+  the engine.
 . It runs the engine in strict static mode over those locations, resolving JDK
   types at the Java SE {JavaVersion} level.
 
