@@ -344,18 +344,34 @@ Challenges and certification requests use the
 - Java SE 17 and Jakarta EE 10 are the baseline, declared once in the root pom:
   `maven.compiler.release` for the language level (enforced by
   `maven-enforcer-plugin`) and `jakarta.ee.version` for the platform.
-- Modules depend on the **platform umbrella**
-  `jakarta.platform:jakarta.jakartaee-api`, never on individual Jakarta APIs.
-  Declare it with no `<version>` and no `<scope>` — both come from the root
-  `dependencyManagement` (`provided`). CDI, JSON-P and JSON-B all arrive through
-  it. Do not add `cdi-api`, `json-api` or `json.bind-api` back as direct
-  dependencies.
+- The minimum target runtime is Jakarta EE 10 or higher in the Core Profile with
+  Jakarta Validation, the Web Profile or the Platform (decided 2026-12-18).
+  Validation is a standalone spec a Core Profile runtime can add, and the
+  runtime validates phase parameters with a plain `Validator`. The spec uses no
+  CDI Full-only feature, so CDI Lite suffices. Validation is required, never
+  optional. Jakarta Messaging is planned as a trigger source and may well be
+  optional, which would keep the floor. How the TCK would cover an optional
+  feature, given the no-tags rule above, is deferred until Messaging arrives
+  (Reza, 2026-12-18). "Full Platform" is not an official name, so write "the
+  Platform".
+- `api` and `tck` compile against that floor, the **Core Profile umbrella**
+  `jakarta.platform:jakarta.jakartaee-core-api` (`tck` also declares
+  `jakarta.validation:jakarta.validation-api`), so nothing outside it can creep
+  in. They used the Platform umbrella until 2026-12-18. The examples are
+  applications and keep `jakarta.platform:jakarta.jakartaee-api`. Declare each
+  with no `<version>` and no `<scope>` — both come from the root
+  `dependencyManagement` (`provided`, Validation at `jakarta.validation.version`,
+  the version Jakarta EE 10 includes). Validation is the only individual Jakarta
+  API declared. CDI, JSON-P and JSON-B arrive through the umbrella, so do not
+  add `cdi-api`, `json-api` or `json.bind-api` as direct dependencies. The Core
+  Profile umbrella carries the whole `cdi-api` jar, as there is no CDI Lite jar,
+  so the compiler cannot keep CDI Full-only types out.
 - Do not swap the umbrella for an import of
   `jakarta.platform:jakarta.jakartaee-bom`. Its `cdi-api` entry has a wildcard
   `<exclusion>` that strips the transitive CDI modules and breaks
   `requires jakarta.cdi` in `module-info.java`.
-- The umbrella jar has no `module-info` and no `Automatic-Module-Name`, so
-  maven-compiler-plugin puts it on the classpath while the modular API jars
+- The umbrella jars have no `module-info` and no `Automatic-Module-Name`, so
+  maven-compiler-plugin puts them on the classpath while the modular API jars
   (including `cdi-api`) go on the module path. That is why
   `requires jakarta.cdi` in `api` still resolves even though `cdi-api` is no
   longer declared directly.

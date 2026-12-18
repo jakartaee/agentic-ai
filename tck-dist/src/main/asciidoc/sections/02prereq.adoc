@@ -4,10 +4,9 @@
   Use the same JDK for the Test Client and the Test Server throughout a
   certification run, and report its `java -version` with the results.
 . **Maven** — Apache Maven 3.9.0 or later.
-. **A Jakarta EE runtime** — Jakarta EE 10 or later, with your {APILongName}
+. **A Jakarta EE runtime** — Jakarta EE 10 or later, in the Core Profile with
+  Jakarta Validation, the Web Profile or the Platform, with your {APILongName}
   implementation installed.
-  Any profile that provides CDI, Jakarta JSON Binding and Jakarta Validation
-  suffices, such as the Web Profile.
 . **An
   https://arquillian.org/guides/developing_a_container_adapter/[Arquillian adapter]**
   for that runtime, which <<Configuring Arquillian>> describes.

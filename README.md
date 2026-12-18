@@ -185,6 +185,7 @@ public class FraudDetectionAgent {
 
 * Java SE 17 or higher
 * Jakarta EE 10 or higher
+* Jakarta EE Core Profile with Jakarta Validation, Web Profile or Platform
 
 ## Standalone Specification
 

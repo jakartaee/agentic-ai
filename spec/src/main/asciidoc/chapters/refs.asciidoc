@@ -10,8 +10,8 @@
   https://docs.oracle.com/en/java/javase/17/
 
 [[ref-jakartaee10]]
-* *Jakarta EE Platform 10*,
-  https://jakarta.ee/specifications/platform/10/
+* *Jakarta EE Core Profile 10*,
+  https://jakarta.ee/specifications/coreprofile/10/
 
 [[ref-cdi]]
 * *Jakarta Contexts and Dependency Injection 4.0*,

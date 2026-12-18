@@ -59,6 +59,7 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <jakarta.ee.version>10.0.0</jakarta.ee.version>
+        <jakarta.validation.version>3.0.2</jakarta.validation.version>
         <cyclonedx.skip>true</cyclonedx.skip>
         <spec.version>1.0</spec.version>
         <!-- Draft | Final Release -->
@@ -69,6 +70,20 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- api and tck compile against the minimum target, the Core Profile
+                 with Jakarta Validation. The examples use the Platform. -->
+            <dependency>
+                <groupId>jakarta.platform</groupId>
+                <artifactId>jakarta.jakartaee-core-api</artifactId>
+                <version>${jakarta.ee.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.validation</groupId>
+                <artifactId>jakarta.validation-api</artifactId>
+                <version>${jakarta.validation.version}</version>
+                <scope>provided</scope>
+            </dependency>
             <dependency>
                 <groupId>jakarta.platform</groupId>
                 <artifactId>jakarta.jakartaee-api</artifactId>
