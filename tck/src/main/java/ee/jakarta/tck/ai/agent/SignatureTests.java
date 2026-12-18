@@ -33,12 +33,17 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.FileSystemNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
+import java.util.jar.JarInputStream;
+import java.util.jar.JarOutputStream;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -53,9 +58,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Like every other test, this one deploys to the implementation and runs
  * inside it. The engine examines the jar or directory the application loads
  * {@link Agent} from, which is the API jar the runtime ships or the
- * implementation jar if it bundles the API. The deployment carries the
- * signature file and the engine itself, both taken from the test client's class
- * path.
+ * implementation jar if it bundles the API. A jar the runtime reports under a
+ * URL that is not a file system path, such as a virtual file system URL for a
+ * jar inside the deployment, is read through that URL and copied into a
+ * temporary jar for the engine. The deployment carries the signature file and
+ * the engine itself, both taken from the test client's class path.
  *
  * <p>The check is strict in both directions. A removed, changed <em>or
  * added</em> public class or member fails it, and so does any class in a
@@ -93,17 +100,22 @@ public class SignatureTests {
     @Test
     public void apiMatchesRecordedSignature() throws IOException, URISyntaxException {
         Path signatureFile = Files.createTempFile("jakarta.ai.agent", ".sig");
+        // A list, because each location below that is not a file system path
+        // gets its own temporary jar. Usually only the API's is copied, but the
+        // CDI API can come from the deployment as well.
+        List<Path> copies = new ArrayList<>();
         try {
             try (InputStream in = SignatureTests.class.getClassLoader().getResourceAsStream(SIGNATURE_RESOURCE)) {
                 assertNotNull(in, "Signature file " + SIGNATURE_RESOURCE + " is missing from the deployment");
                 Files.copy(in, signatureFile, StandardCopyOption.REPLACE_EXISTING);
             }
-            Path apiLocation = locationOf(Agent.class);
+            URI apiLocation = locationOf(Agent.class);
             // The CDI types the API extends and is annotated with must be
             // resolvable too.
             String classpath = Stream.of(
                             apiLocation, locationOf(NormalScope.class), locationOf(AnnotationLiteral.class))
                     .distinct()
+                    .map(location -> fileSystemPath(location, copies))
                     .map(Path::toString)
                     .collect(Collectors.joining(File.pathSeparator));
 
@@ -128,6 +140,9 @@ public class SignatureTests {
                             + System.lineSeparator() + report);
         } finally {
             Files.deleteIfExists(signatureFile);
+            for (Path copy : copies) {
+                Files.deleteIfExists(copy);
+            }
         }
     }
 
@@ -138,7 +153,7 @@ public class SignatureTests {
      */
     private static JavaArchive signatureEngine() {
         JavaArchive engine = ShrinkWrap.create(JavaArchive.class, "sigtest.jar");
-        try (JarFile jar = new JarFile(locationOf(SignatureTest.class).toFile())) {
+        try (JarFile jar = new JarFile(Path.of(locationOf(SignatureTest.class)).toFile())) {
             Enumeration<JarEntry> entries = jar.entries();
             while (entries.hasMoreElements()) {
                 JarEntry entry = entries.nextElement();
@@ -160,18 +175,58 @@ public class SignatureTests {
      * code source as a {@code jar:} URL, and the engine reads the file behind
      * it.
      */
-    private static Path locationOf(Class<?> type) throws URISyntaxException {
+    private static URI locationOf(Class<?> type) throws URISyntaxException {
         URI location = type.getProtectionDomain().getCodeSource().getLocation().toURI();
         if ("jar".equals(location.getScheme())) {
             String inner = location.getSchemeSpecificPart();
             int separator = inner.indexOf("!/");
             location = URI.create(separator == -1 ? inner : inner.substring(0, separator));
         }
+        return location;
+    }
+
+    /**
+     * A file system path the engine can read for a code source location. A
+     * location with no file system path, such as a virtual file system URL for
+     * a jar inside the deployment, is copied into a temporary jar, which is
+     * added to {@code copies} for the caller to delete.
+     */
+    private static Path fileSystemPath(URI location, List<Path> copies) {
         try {
             return Path.of(location);
-        } catch (RuntimeException e) {
-            throw new IllegalStateException(
-                    type.getName() + " was not loaded from a file system location: " + location, e);
+        } catch (FileSystemNotFoundException | IllegalArgumentException e) {
+            // Not a file system path: copy it through its URL below.
+        }
+        try {
+            Path copy = Files.createTempFile("jakarta.ai.agent", ".jar");
+            copies.add(copy);
+            copyJar(location, copy);
+            return copy;
+        } catch (IOException | RuntimeException e) {
+            throw new IllegalStateException("Cannot read the classes at " + location + " through its URL", e);
+        }
+    }
+
+    /**
+     * Copies the jar a URL serves into {@code copy}, entry by entry, because a
+     * virtual file system may stream the jar's entries rather than its bytes.
+     */
+    private static void copyJar(URI location, Path copy) throws IOException {
+        int files = 0;
+        try (InputStream in = location.toURL().openStream();
+                JarInputStream source = in instanceof JarInputStream stream ? stream : new JarInputStream(in);
+                JarOutputStream target = new JarOutputStream(Files.newOutputStream(copy))) {
+            for (JarEntry entry = source.getNextJarEntry(); entry != null; entry = source.getNextJarEntry()) {
+                if (!entry.isDirectory()) {
+                    target.putNextEntry(new JarEntry(entry.getName()));
+                    source.transferTo(target);
+                    target.closeEntry();
+                    files++;
+                }
+            }
+        }
+        if (files == 0) {
+            throw new IOException(location + " is not a jar readable through its URL");
         }
     }
 }
