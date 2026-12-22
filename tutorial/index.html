@@ -174,7 +174,7 @@ configurations will be standardized as well.</p>
 <p>📖 This tutorial gives you basic orientation and runnable examples. The
 <strong>single source of truth</strong> for the programming model is the
 specification itself, which is short and meant to be read by everyone: <a
-href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html"
+href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-RC1.html"
 target="_blank" rel="noopener">read the Jakarta Agentic AI 1.0 specification
 →</a>. Throughout, &quot;Read the specification →&quot; links take you to the
 exact section.</p>
@@ -344,7 +344,7 @@ public class QuestionAgent {
 }</code></pre>
 <p>The runtime discovers the bean, wires the phases into a workflow and passes
 data between them by type. <a
-href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#programming-model"
+href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-RC1.html#programming-model"
 target="_blank" rel="noopener">Read the specification → the programming
 model</a>.</p>
 
@@ -366,10 +366,10 @@ model</a>.</p>
 </ul>
 <p>Decisions and actions may be intermixed, and data flows between phases by
 return type — no manual parameter passing. <a
-href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#agent-lifecycle"
+href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-RC1.html#agent-lifecycle"
 target="_blank" rel="noopener">Read the specification → the agent lifecycle</a>
 and <a
-href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#_execution_order"
+href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-RC1.html#execution-order"
 target="_blank" rel="noopener">execution order</a>.</p>
 
 <h2>Scopes</h2>
@@ -379,7 +379,7 @@ one workflow execution, ideal for state shared only across phases without
 leaking between concurrent runs. <code>@ApplicationScoped</code> agents are
 shared, but their LLM conversation is still isolated per workflow, so two
 concurrent executions never mix history. <a
-href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#_workflowscoped"
+href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-RC1.html#workflowscoped"
 target="_blank" rel="noopener">Read the specification → scopes</a>.</p>
 
 <h2>The LargeLanguageModel facade</h2>
@@ -388,7 +388,7 @@ talk to an LLM. <code>query(...)</code> takes a prompt with <code>{}</code>
 placeholders and returns text. An overload maps the response to a typed object
 via JSON-B. If the facade does not expose something you need,
 <code>unwrap(...)</code> reaches the underlying implementation. <a
-href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#llm-integration"
+href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-RC1.html#llm-integration"
 target="_blank" rel="noopener">Read the specification → LLM integration</a>.</p>
 
 <h2>Errors</h2>
@@ -398,13 +398,13 @@ typed <code>query</code> that cannot be mapped to the requested type also raises
 any other errors (including invalid parameters that Jakarta Validation detects)
 in an <code>@OnException</code> method with clear semantics: return normally to
 continue the workflow, rethrow to stop it. <a
-href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#_exceptions"
+href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-RC1.html#exceptions"
 target="_blank" rel="noopener">Read the specification → exceptions</a>.</p>
 
 <p>That is the whole basic model. For the complete, authoritative rules —
 annotations, return patterns, ordering, cardinalities — and for more worked
 examples, go to the specification: <a
-href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-M1.html#examples"
+href="https://jakarta.ee/specifications/agentic-ai/1.0/jakarta-agentic-ai-1.0.0-RC1.html#examples"
 target="_blank" rel="noopener">read the specification → examples</a>.</p>
 
 <p>Next, let's get a runtime under things and put the API to work.</p>
