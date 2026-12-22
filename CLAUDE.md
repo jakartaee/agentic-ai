@@ -323,9 +323,14 @@ so `${project.version}` becomes the released TCK version. The module is
 `pom`-packaged and never published to Maven Central (`maven.deploy.skip` and
 `skipPublishing` both set). Every release's zip, milestones included, goes to
 `download.eclipse.org/agentic-ai/<version>/` with a SHA-256, copied there by
-the release Jenkins job (`ci/release/Jenkinsfile`) from the assets the staging
-job attached to the GitHub release (final releases only until 2026-12-13, as
-Persistence and Validation publish milestones). The snapshot job
+the staging Jenkins job (`ci/staging/Jenkinsfile`) after it attaches the same
+files to the GitHub release (final releases only until 2026-12-13, as
+Persistence and Validation publish milestones). It is published at staging
+because the release review and the certification request cite the staged zip
+there while the API waits in staging for the ballot. Until 2026-12-22 the
+release job copied it, alongside the Central promotion, so a final release could
+not be staged as the review requires. The release job now only checks that the
+zip there matches the GitHub release's checksum. The snapshot job
 (`ci/snapshot-publish/Jenkinsfile`) also copies each snapshot zip to
 `<version>-SNAPSHOT/` there, replacing the last, and the release job deletes
 that directory when the final release of its version is published. Only the

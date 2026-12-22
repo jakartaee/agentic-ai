@@ -5,7 +5,8 @@
 The {APILongName} TCK is distributed as a zip file.
 Every release, milestones included, is published on
 https://download.eclipse.org/agentic-ai/[download.eclipse.org] in a
-directory named for its version, with a SHA-256 checksum.
+directory named for its version, with a SHA-256 checksum, as soon as it is
+staged for release.
 The certification request asks for that checksum.
 The latest build of the next release is published there too, in a directory
 whose name ends in `-SNAPSHOT`, and is replaced with each new build.

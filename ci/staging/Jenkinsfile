@@ -186,10 +186,8 @@ pipeline {
                             "release-assets/jakarta.agentic-ai-api-${RELEASE_VERSION}-javadoc.jar"
 
                         # The EFTL TCK distribution and the SHA-256 the
-                        # certification request asks for. The release job
-                        # copies both to download.eclipse.org. Attaching them
-                        # here already makes a staged version available to
-                        # implementations before it is released.
+                        # certification request asks for. The next stage
+                        # copies both to download.eclipse.org.
                         TCK_ZIP="agentic-ai-tck-${RELEASE_VERSION}.zip"
                         cp "tck-dist/target/${TCK_ZIP}" "release-assets/${TCK_ZIP}"
                         (cd release-assets && sha256sum "${TCK_ZIP}" > "${TCK_ZIP}.sha256")
@@ -284,6 +282,44 @@ for a in json.load(open(sys.argv[1])):
                         done
 
                         echo "GitHub Release ${RELEASE_VERSION} published with all assets."
+                    '''
+                }
+            }
+        }
+        // The release review and the certification request both cite the
+        // staged TCK on download.eclipse.org, while the API waits in staging
+        // until the ballot, so the zip is published here rather than by the
+        // release job. It is the zip attached to the GitHub release. A
+        // restaged version replaces it, and any other file in the directory
+        // is removed. The files are copied under temporary names and then
+        // renamed, so a download in progress never sees a partly written zip.
+        stage('Publish TCK to download.eclipse.org') {
+            when {
+                beforeAgent true
+                triggeredBy cause: "UserIdCause"
+            }
+            environment {
+                RELEASE_VERSION = "${params.RELEASE_VERSION}"
+            }
+            steps {
+                sshagent(['projects-storage.eclipse.org-bot-ssh']) {
+                    sh '''
+                        set -eu
+                        TCK_ZIP="agentic-ai-tck-${RELEASE_VERSION}.zip"
+                        HOST="genie.agentic-ai@projects-storage.eclipse.org"
+                        TARGET="/home/data/httpd/download.eclipse.org/agentic-ai/${RELEASE_VERSION}"
+
+                        ssh -o BatchMode=yes "$HOST" "mkdir -p '${TARGET}'"
+                        scp -o BatchMode=yes "release-assets/${TCK_ZIP}" "$HOST:${TARGET}/${TCK_ZIP}.part"
+                        scp -o BatchMode=yes "release-assets/${TCK_ZIP}.sha256" \\
+                            "$HOST:${TARGET}/${TCK_ZIP}.sha256.part"
+                        ssh -o BatchMode=yes "$HOST" "cd '${TARGET}' && \\
+                            mv -f '${TCK_ZIP}.part' '${TCK_ZIP}' && \\
+                            mv -f '${TCK_ZIP}.sha256.part' '${TCK_ZIP}.sha256' && \\
+                            sha256sum -c '${TCK_ZIP}.sha256' && \\
+                            find . -maxdepth 1 -type f ! -name '${TCK_ZIP}' \\
+                                ! -name '${TCK_ZIP}.sha256' -delete"
+                        echo "Published https://download.eclipse.org/agentic-ai/${RELEASE_VERSION}/${TCK_ZIP}"
                     '''
                 }
             }
