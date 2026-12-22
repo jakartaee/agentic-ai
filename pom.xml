@@ -49,6 +49,7 @@
 
     <developers>
         <developer>
+            <id>agentic-ai</id>
             <name>Jakarta Agentic AI Developers</name>
             <email>agentic-ai-dev@eclipse.org</email>
             <organization>Eclipse Foundation</organization>
