@@ -93,8 +93,8 @@ Do this once, whatever example you pick. No prior Payara knowledge is assumed.
 
 Payara Server Community is, for now, the **first implementation** of the Jakarta
 Agentic AI specification, and the examples are written to run on it. The
-specification is still at milestone 1 (`1.0.0-M1`), so the API and Payara's
-support for it may change between releases. Use the latest Payara Community.
+specification is at release candidate 1 (`1.0.0-RC1`), so the API and Payara's
+support for it may still change before 1.0. Use the latest Payara Community.
 Agentic AI is **already bundled** in Payara Community 7, so there is no separate
 runtime module to install. Payara 7 is Jakarta EE 11. The examples are built
 against the EE 10 API and run unchanged.
