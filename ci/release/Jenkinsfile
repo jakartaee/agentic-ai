@@ -33,7 +33,7 @@ pipeline {
         string(
                 name: 'RELEASE_VERSION',
                 defaultValue: '',
-                description: 'The staged version to promote to Maven Central, e.g. 1.0.0-M1.',
+                description: 'The staged version to promote to Maven Central, e.g. 1.0.0-RC1.',
                 trim: true
         )
         booleanParam(
