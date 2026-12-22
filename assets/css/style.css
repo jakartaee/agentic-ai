@@ -6,16 +6,16 @@
  * components that stylesheet has no equivalent for live here.
  */
 
-/* ---------- milestone banner ---------- */
+/* ---------- release banner ---------- */
 
-.milestone-banner {
+.release-banner {
   margin: 0 0 30px;
   padding: 15px 20px;
   background: #f7f8f9;
   border-left: 4px solid #f7941e;
   line-height: 1.6;
 }
-.milestone-banner .label {
+.release-banner .label {
   margin-right: 8px;
   font-family: Menlo, Consolas, "Liberation Mono", monospace;
   vertical-align: baseline;
