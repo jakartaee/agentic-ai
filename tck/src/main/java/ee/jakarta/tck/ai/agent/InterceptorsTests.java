@@ -85,8 +85,6 @@ public class InterceptorsTests {
     @Inherited
     public @interface AgentInterceptorBinding {}
 
-    // Enabled with @Priority because CDI Lite does not support enabling
-    // interceptors in beans.xml.
     @AgentInterceptorBinding
     @Interceptor
     @Priority(Interceptor.Priority.APPLICATION)
