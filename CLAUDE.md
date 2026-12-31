@@ -377,7 +377,13 @@ Challenges and certification requests use the
   API declared. CDI, JSON-P and JSON-B arrive through the umbrella, so do not
   add `cdi-api`, `json-api` or `json.bind-api` as direct dependencies. The Core
   Profile umbrella carries the whole `cdi-api` jar, as there is no CDI Lite jar,
-  so the compiler cannot keep CDI Full-only types out.
+  so the compiler cannot keep CDI Full-only types out. Nor can anything catch a
+  CDI Full-only `beans.xml`, so the TCK keeps to CDI Lite by hand. Its
+  interceptors are enabled with `@Priority`, never with `<interceptors>` in
+  `beans.xml`, which only CDI Full supports, and every deployment's `beans.xml`
+  is empty. `InterceptorsTests` enabled its interceptor in `beans.xml`, and so
+  failed on a Core Profile runtime, until PR #110 by Emmanuel Hugonnet
+  (2026-12-31).
 - Do not swap the umbrella for an import of
   `jakarta.platform:jakarta.jakartaee-bom`. Its `cdi-api` entry has a wildcard
   `<exclusion>` that strips the transitive CDI modules and breaks
