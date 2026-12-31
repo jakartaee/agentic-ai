@@ -20,8 +20,9 @@ $ ./artifact-install.sh
 
 === Test Client dependencies
 
-The Test Client needs the TCK, the API, {TCKTestPlatform}, the Arquillian
-{TCKTestPlatform} integration and an Arquillian adapter for your runtime.
+The Test Client needs the TCK, the API, the Jakarta EE Core Profile and Jakarta
+Validation APIs, {TCKTestPlatform}, the Arquillian {TCKTestPlatform}
+integration and an Arquillian adapter for your runtime.
 
 [source,xml]
 ----

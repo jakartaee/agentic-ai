@@ -25,6 +25,7 @@
 
         <jakarta.agentic-ai.version>${project.version}</jakarta.agentic-ai.version>
         <jakarta.ee.version>10.0.0</jakarta.ee.version>
+        <jakarta.validation.version>3.0.2</jakarta.validation.version>
         <junit.version>5.11.0</junit.version>
         <arquillian.version>1.10.0.Final</arquillian.version>
         <arquillian.jakarta.version>10.0.0.Final</arquillian.jakarta.version>
@@ -77,8 +78,14 @@
         </dependency>
         <dependency>
             <groupId>jakarta.platform</groupId>
-            <artifactId>jakarta.jakartaee-api</artifactId>
+            <artifactId>jakarta.jakartaee-core-api</artifactId>
             <version>${jakarta.ee.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+            <version>${jakarta.validation.version}</version>
             <scope>test</scope>
         </dependency>
 
