@@ -20,6 +20,7 @@ import jakarta.ai.agent.Decision;
 import jakarta.ai.agent.OnException;
 import jakarta.ai.agent.Outcome;
 import jakarta.ai.agent.Trigger;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -31,7 +32,7 @@ import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.junit5.ArquillianExtension;
 import org.jboss.shrinkwrap.api.Archive;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
-import org.jboss.shrinkwrap.api.asset.StringAsset;
+import org.jboss.shrinkwrap.api.asset.EmptyAsset;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -61,21 +62,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class InterceptorsTests {
 
-    // Enables AgentInterceptorImpl, which therefore carries no @Priority.
-    // Enabling it both ways would enable it twice.
-    private static final String BEANS_XML = """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <beans xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                   xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
-                       https://jakarta.ee/xml/ns/jakartaee/beans_4_0.xsd"
-                   version="4.0">
-                <interceptors>
-                    <class>%s</class>
-                </interceptors>
-            </beans>
-            """.formatted(AgentInterceptorImpl.class.getName());
-
     @Deployment
     public static Archive<?> createDeployment() {
         return ShrinkWrap.create(WebArchive.class, "interceptors.war")
@@ -84,7 +70,7 @@ public class InterceptorsTests {
                         InterceptedEvent.class,
                         AgentInterceptorBinding.class,
                         AgentInterceptorImpl.class)
-                .addAsWebInfResource(new StringAsset(BEANS_XML), "beans.xml");
+                .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
     @Inject
@@ -99,8 +85,11 @@ public class InterceptorsTests {
     @Inherited
     public @interface AgentInterceptorBinding {}
 
+    // Enabled with @Priority because CDI Lite does not support enabling
+    // interceptors in beans.xml.
     @AgentInterceptorBinding
     @Interceptor
+    @Priority(Interceptor.Priority.APPLICATION)
     public static class AgentInterceptorImpl {
 
         @Inject
